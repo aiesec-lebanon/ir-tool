@@ -16,6 +16,7 @@ import {
   wholeId,
 } from '../shared/domain.ts';
 import { PERIODS } from '../shared/exchange.ts';
+import { newImport } from '../shared/import.ts';
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
 import { logError } from './log.ts';
@@ -129,6 +130,19 @@ const api = new Hono<App>()
   .delete('/offices/:officeId/communications/:id', async (c) => {
     const id = wholeId.safeParse(c.req.param('id'));
     return id.success ? c.json(await c.var.store.deleteCommunication(id.data)) : notFound(c);
+  })
+  .get('/offices/:officeId/imports', async (c) => c.json(await c.var.store.imports()))
+  .post('/offices/:officeId/imports', body(newImport), async (c) => {
+    const { talks } = c.req.valid('json');
+    const partners = new Set(talks.map(({ partnerId }) => partnerId));
+    if (![...partners].every((id) => canPartner(c.var.officeId, id, c.var.directory.all)))
+      return c.json({ error: 'unknown_partner' as const }, 422);
+    const result = await c.var.store.import(c.var.session.id, talks);
+    return 'error' in result ? c.json(result, 422) : c.json(result, 201);
+  })
+  .delete('/offices/:officeId/imports/:id', async (c) => {
+    const id = wholeId.safeParse(c.req.param('id'));
+    return id.success ? c.json(await c.var.store.takeBack(id.data)) : notFound(c);
   })
   .delete('/offices/:officeId/partners/:partnerId', async (c) => {
     const partnerId = wholeId.safeParse(c.req.param('partnerId'));

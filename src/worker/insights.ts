@@ -17,7 +17,7 @@ export function insightsOf(db: Db, period: number) {
       .select({
         assigneeId: t.followUps.assigneeId,
         programme,
-        days: sql<number>`cast(round((${t.followUps.completedAt} - ${t.followUps.createdAt}) * 1.0 / ${DAY}) as integer)`,
+        days: sql<number>`max(0, cast(round((${t.followUps.completedAt} - ${t.followUps.createdAt}) * 1.0 / ${DAY}) as integer))`,
       })
       .from(t.followUps)
       .innerJoin(t.communications, eq(t.followUps.communicationId, t.communications.id))

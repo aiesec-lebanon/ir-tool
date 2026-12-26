@@ -1,42 +1,18 @@
 import { runInDurableObject } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
-import { generateSignedCookie } from 'hono/cookie';
 import { describe, expect, it, vi } from 'vitest';
 import { newCommunication } from '../../src/shared/domain.ts';
 import { monthsBack } from '../../src/shared/exchange.ts';
 import { loadDirectory } from '../../src/worker/directory.ts';
 import type { OfficeStore } from '../../src/worker/office-store.ts';
-import { placeOf, storeFor } from '../../src/worker/stores.ts';
+import { placeOf } from '../../src/worker/stores.ts';
 import { lc, mc } from '../fake-expa/world.ts';
+import { as, enter, store } from './people.ts';
 
 const [BEIRUT, BYBLOS, CAIRO, KRAKOW] = [lc('Beirut'), lc('Byblos'), lc('Cairo'), lc('Krakow')];
 const [LEBANON, EGYPT] = [mc('Lebanon'), mc('Egypt')];
 const [AI, MIDDLE_EAST_AND_AFRICA, EUROPE] = [1626, 1632, 1629];
 
-async function as(held: number[], id = 1, exp = Date.now() + 60_000) {
-  const session = JSON.stringify({ id, name: 'Test', held, exp });
-  const cookie = await generateSignedCookie('session', session, env.SESSION_SECRET, {
-    prefix: 'host',
-    path: '/',
-    secure: true,
-  });
-  return (method: string, path: string, body?: unknown) =>
-    exports.default.fetch(`https://ir.test/api${path}`, {
-      method,
-      headers: {
-        cookie: cookie.split(';')[0] as string,
-        origin: 'https://ir.test',
-        'content-type': 'application/json',
-      },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    });
-}
-const store = async (officeId: number) => storeFor(officeId, (await loadDirectory(env)).all);
-const enter = async (officeId: number, id: number) =>
-  (await store(officeId)).enter(
-    { id: officeId, type: officeId > 1000 ? 'lc' : 'mc', mcId: LEBANON },
-    { id, name: `P${id}` },
-  );
 const call = (partnerId: number, assigneeId = 1) => ({
   partnerId,
   type: 'call',

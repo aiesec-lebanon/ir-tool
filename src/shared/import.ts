@@ -8,9 +8,13 @@ const imported = newCommunication.extend({
   followUp: newFollowUp.extend({ doneOn: day.nullable() }).nullable(),
 });
 export type ImportedTalk = z.infer<typeof imported>;
-export const newImport = z.object({ rows: z.array(imported).min(1).max(MOST_ROWS) });
+export const newImport = z.object({ talks: z.array(imported).min(1).max(MOST_ROWS) });
 
 const NEXT = 'Next: ';
+
+/** What makes it the same talk: its own words, or its next step when it has none. */
+export const gist = (notes: string, what?: string) =>
+  notes.replace(/(^|\n)Next: .*$/, '') || notes || (what ? withNext('', what) : '');
 
 /** A next step that opens no follow-up moves to the end of the notes. */
 export function withNext(notes: string, what: string) {

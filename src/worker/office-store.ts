@@ -11,6 +11,7 @@ import type {
   Status,
 } from '../shared/domain.ts';
 import { FIRST_MONTHS, monthsBack, STAGES } from '../shared/exchange.ts';
+import type { ImportedTalk } from '../shared/import.ts';
 import migrations from './db/migrations/migrations.js';
 import * as t from './db/schema.ts';
 import {
@@ -24,6 +25,7 @@ import {
   type Tally,
 } from './exchange.ts';
 import { outgoingPage, type Sender } from './expa.ts';
+import { addTalks, importsOf, removeEmptyPartners, removeTalks, withoutKnown } from './imports.ts';
 import { insightsOf } from './insights.ts';
 import { logError } from './log.ts';
 
@@ -172,6 +174,31 @@ export class OfficeStore extends DurableObject<Env> {
     return this.change(() => this.db.delete(t.partnerships).where(eq(t.partnerships.id, id)).run());
   }
 
+  imports() {
+    return importsOf(this.db);
+  }
+
+  import(authorId: number, talks: ImportedTalk[]) {
+    if (!talks.every(({ followUp }) => !followUp || this.isMember(followUp.assigneeId)))
+      return { error: 'assignee_not_member' as const };
+    const id = Math.max(Date.now(), (this.imports()[0]?.id ?? 0) + 1);
+    const fresh = withoutKnown(this.db, talks);
+    const home = this.change(() => {
+      const partners = new Set(fresh.map(({ partnerId }) => partnerId));
+      for (const partnerId of partners) this.addPartner(partnerId, new Date(id));
+      addTalks(this.db, id, authorId, fresh);
+      for (const partnerId of partners) this.refreshLastOn(partnerId);
+    });
+    return { ...home, imported: { id, added: fresh.length, already: talks.length - fresh.length } };
+  }
+
+  takeBack(importId: number) {
+    return this.change(() => {
+      for (const partnerId of removeTalks(this.db, importId)) this.refreshLastOn(partnerId);
+      removeEmptyPartners(this.db, importId);
+    });
+  }
+
   override async alarm() {
     const self = this.ctx.storage.kv.get<Sender>('self');
     if (!self) return;
@@ -212,12 +239,12 @@ export class OfficeStore extends DurableObject<Env> {
     });
   }
 
-  private addPartner(id: number) {
+  private addPartner(id: number, createdAt = new Date()) {
     const known = this.db.select({ id: t.partnerships.id }).from(t.partnerships).where(eq(t.partnerships.id, id)).get();
     if (known) return;
     this.db
       .insert(t.partnerships)
-      .values({ id, approved: approvedAt(this.db, id), createdAt: new Date() })
+      .values({ id, approved: approvedAt(this.db, id), createdAt })
       .run();
   }
 
