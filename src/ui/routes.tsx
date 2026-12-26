@@ -6,6 +6,7 @@ import { nav } from './copy.ts';
 import { OfficeBar } from './frame/Bar.tsx';
 import { Frame } from './frame/Frame.tsx';
 import { Headline } from './frame/Headline.tsx';
+import { NetworkPage } from './network/page.tsx';
 import { rememberOffice, startAt } from './offices.ts';
 import { Choose } from './pages/Choose.tsx';
 import { Broken, NoAccess, NotFound, Privacy } from './pages/Plain.tsx';
@@ -77,7 +78,12 @@ const office = createRoute({
   },
 });
 const page = (title: string) => () => <Frame words={<Headline>{title}</Headline>} />;
-const start_ = createRoute({ getParentRoute: () => office, path: '/', component: page(nav.network) });
+const waiting = createRoute({
+  getParentRoute: () => office,
+  path: '/',
+  validateSearch: z.object({ who: z.literal('team').optional().catch(undefined) }),
+  component: NetworkPage,
+});
 const lcs = createRoute({
   getParentRoute: () => office,
   path: '/lcs',
@@ -102,7 +108,7 @@ const tree = root.addChildren([
   signIn,
   privacy,
   noAccess,
-  signedIn.addChildren([start, choose, office.addChildren([start_, lcs, partner, insights, importer])]),
+  signedIn.addChildren([start, choose, office.addChildren([waiting, lcs, partner, insights, importer])]),
 ]);
 
 export const router = createRouter({ routeTree: tree, scrollRestoration: true, defaultPreload: false });

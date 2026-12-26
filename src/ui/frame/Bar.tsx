@@ -1,9 +1,12 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Link, type LinkProps } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
+import { useEffect } from 'react';
 import { canEdit, canView, mcOf } from '../../shared/access.ts';
-import { me, network } from '../api.ts';
+import { home, me, network } from '../api.ts';
 import { nav, spoken } from '../copy.ts';
+import { useToday } from '../days.ts';
+import { lateOnes } from '../network/headline.ts';
 import { officeName } from '../offices.ts';
 import { Account } from './Account.tsx';
 
@@ -25,11 +28,29 @@ function useHome(officeId: number): { to: LinkProps; choose: boolean } {
   return { to: { to: '/o/$officeId', params: { officeId } }, choose: false };
 }
 
+/** How many of my own follow-ups are late, here and in the browser's tab. */
+function useLate(officeId: number, own: boolean) {
+  const { id } = useSuspenseQuery(me).data;
+  const { data } = useQuery({ ...home(officeId), enabled: own });
+  const today = useToday();
+  const mine = own ? (data?.openFollowUps.filter(({ assigneeId }) => assigneeId === id) ?? []) : [];
+  const late = lateOnes(mine, today).length;
+  useEffect(() => {
+    document.title = nav.tabTitle(late);
+    return () => {
+      document.title = nav.tabTitle(0);
+    };
+  }, [late]);
+  return late;
+}
+
 export function OfficeBar({ officeId }: { officeId: number }) {
   const { held } = useSuspenseQuery(me).data;
   const offices = useSuspenseQuery(network).data;
   const { to, choose } = useHome(officeId);
   const name = officeName(officeId, offices);
+  const own = canEdit(held, officeId, offices.open);
+  const late = useLate(officeId, own);
   const params = { officeId };
   return (
     <header className="bar ae-body">
@@ -38,10 +59,15 @@ export function OfficeBar({ officeId }: { officeId: number }) {
         {name}
         {choose && <ChevronDown size={18} aria-hidden />}
       </Link>
-      {!canEdit(held, officeId, offices.open) && <span className="ae-body-sm muted">{nav.viewOnly}</span>}
+      {!own && <span className="ae-body-sm muted">{nav.viewOnly}</span>}
       <nav aria-label={spoken.main}>
         <Link to="/o/$officeId" params={params} activeOptions={{ exact: true, includeSearch: false }}>
           {nav.network}
+          {late > 0 && (
+            <span className="count" role="img" aria-label={spoken.lateCount(late)}>
+              {late}
+            </span>
+          )}
         </Link>
         {offices.all.get(officeId)?.type === 'mc' && (
           <Link to="/o/$officeId/lcs" params={params}>

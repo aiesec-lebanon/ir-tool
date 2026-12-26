@@ -316,6 +316,15 @@ h1.ae-h1 {
 }
 
 /* Follow-ups */
+.whose {
+  margin-top: var(--ae-space-5);
+}
+.hint {
+  margin-top: var(--ae-space-3);
+}
+.whole {
+  white-space: nowrap;
+}
 .dues {
   margin-top: var(--ae-space-4);
 }
@@ -354,6 +363,7 @@ h1.ae-h1 {
   border-radius: 50%;
   background: var(--ae-surface);
   color: transparent;
+  transition: background-color var(--ae-duration-fast) var(--ae-ease-standard);
 }
 .tick:hover {
   border-color: var(--ae-ink);
@@ -363,6 +373,27 @@ h1.ae-h1 {
   border-color: var(--ae-ink);
   background: var(--ae-ink);
   color: var(--ae-on-ink);
+}
+
+/* Toasts */
+.ae-toast {
+  --_tone-text: var(--ae-text);
+  align-items: center;
+}
+.ae-toast.ae-tone-danger {
+  --_tone-text: var(--ae-danger-text);
+}
+.ae-toast__title.ae-label {
+  font: 400 16px / 24px var(--font-sans);
+}
+.ae-toast .ae-toast__action {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ae-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Map */
