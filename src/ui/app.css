@@ -59,6 +59,15 @@ button {
   height: 10px;
   border-radius: 50%;
 }
+.swatch[data-programme="gv"] {
+  background: var(--ae-gv);
+}
+.swatch[data-programme="gta"] {
+  background: var(--ae-gta);
+}
+.swatch[data-programme="gte"] {
+  background: var(--ae-gte);
+}
 .ring {
   flex: none;
   display: block;
@@ -586,6 +595,58 @@ h1.ae-h1 {
 }
 .plain-table tr[data-late] td {
   font-weight: 700;
+}
+
+/* Partners, listed */
+.listed {
+  padding: 88px var(--ae-space-5) var(--ae-space-6);
+}
+.partners thead th:is(:first-child, :nth-child(5)) {
+  width: 18%;
+}
+.partners[data-lcs] thead th:first-child {
+  width: 26%;
+}
+.partners[data-lcs] thead th:nth-child(n + 2):nth-child(-n + 4) {
+  width: 14%;
+}
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ae-space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+.sort svg {
+  opacity: 0;
+}
+:is(.sort:hover, .sort:focus-visible, [aria-sort] > .sort) svg {
+  opacity: 1;
+}
+.partners__who {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-3);
+}
+.partners__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.partners__name small {
+  margin-inline-start: 6px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.stands {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ae-space-2);
+}
+.stroke {
+  flex: none;
 }
 
 /* Partner */

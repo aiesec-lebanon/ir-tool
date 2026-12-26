@@ -10,40 +10,66 @@ import { Segment } from '../frame/Segment.tsx';
 import { fullName, placeOf } from '../offices.ts';
 import { FollowUps } from './FollowUps.tsx';
 import { headline } from './headline.ts';
+import { PartnerList } from './PartnerList.tsx';
+import { Programmes } from './Programmes.tsx';
+import { viewsOf } from './partners.ts';
+import type { NetworkSearch } from './search.ts';
 
 export function NetworkPage() {
   const { officeId } = useParams({ from: '/signed-in/o/$officeId' });
   const { data, isError } = useQuery(home(officeId));
-  if (data) return <Frame words={<Waits officeId={officeId} home={data} />} />;
+  if (data) return <Shown officeId={officeId} home={data} />;
   return <Frame words={isError ? <Headline>{problems.broken.title}</Headline> : <Waiting lines={6} />} />;
 }
 
-function Waits({ officeId, home }: { officeId: number; home: Home }) {
+function Shown({ officeId, home }: { officeId: number; home: Home }) {
   const { held, id } = useSuspenseQuery(me).data;
   const offices = useSuspenseQuery(network).data;
-  const { who = 'mine' } = useSearch({ from: '/signed-in/o/$officeId/' });
+  const { who = 'mine', off = [], sort = 'lastTalked' } = useSearch({ from: '/signed-in/o/$officeId/' });
   const navigate = useNavigate({ from: '/o/$officeId' });
+  const change = (search: Partial<NetworkSearch>) =>
+    navigate({ search: (old) => ({ ...old, ...search }), replace: true, resetScroll: false });
   const today = useToday();
   const own = canEdit(held, officeId, offices.open);
   const team = !own || who === 'team';
   const shown = home.openFollowUps.filter(({ assigneeId }) => team || assigneeId === id);
+  const partners = viewsOf(home.partners, shown, offices, today, off);
   return (
-    <>
-      <Says home={home} shown={shown} officeId={officeId} today={today} />
-      {own && home.openFollowUps.length > 0 && (
-        <div className="whose">
-          <Segment
-            label={spoken.whose}
-            options={{ mine: words.mine, team: words.team }}
-            value={who}
-            onChange={(next) =>
-              navigate({ search: (old) => ({ ...old, who: next === 'team' ? next : undefined }), replace: true })
-            }
-          />
-        </div>
-      )}
-      <FollowUps officeId={officeId} followUps={shown} members={home.members} mayTick={own} showWho={team} />
-    </>
+    <Frame
+      words={
+        <>
+          <Says home={home} shown={shown} officeId={officeId} today={today} />
+          {own && home.openFollowUps.length > 0 && (
+            <div className="whose">
+              <Segment
+                label={spoken.whose}
+                options={{ mine: words.mine, team: words.team }}
+                value={who}
+                onChange={(next) => change({ who: next === 'team' ? next : undefined })}
+              />
+            </div>
+          )}
+          <FollowUps officeId={officeId} followUps={shown} members={home.members} mayTick={own} showWho={team} />
+        </>
+      }
+      picture={
+        home.partners.length > 0 && (
+          <>
+            <div className="toolbar">
+              <Programmes off={off} onChange={(next) => change({ off: next.length > 0 ? next : undefined })} />
+            </div>
+            <div className="listed">
+              <PartnerList
+                officeId={officeId}
+                partners={partners}
+                sort={sort}
+                onSort={(next) => change({ sort: next === 'lastTalked' ? undefined : next })}
+              />
+            </div>
+          </>
+        )
+      }
+    />
   );
 }
 
