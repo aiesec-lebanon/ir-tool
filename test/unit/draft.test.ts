@@ -1,0 +1,92 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { newCommunication } from '../../src/shared/domain.ts';
+import {
+  type Draft,
+  draftKey,
+  forget,
+  hasText,
+  keep,
+  missing,
+  onlyProgramme,
+  pickUp,
+  toConversation,
+} from '../../src/ui/log/draft.ts';
+
+const start: Draft = {
+  partnerId: null,
+  type: null,
+  topic: null,
+  programme: null,
+  occurredOn: '2027-01-11',
+  notes: '',
+  next: null,
+  what: '',
+  assigneeId: 1,
+};
+const full: Draft = {
+  ...start,
+  partnerId: 103,
+  type: 'call',
+  topic: 'partnership_deal',
+  programme: 'gta',
+  notes: ' They signed. ',
+  next: '2027-01-14',
+  what: ' Post both places ',
+};
+
+describe('what a conversation needs', () => {
+  it('is asked for from top to bottom', () => {
+    expect(missing(start)).toEqual(['with', 'how', 'about', 'next']);
+    expect(missing({ ...full, what: '  ' })).toEqual(['what']);
+    expect(missing({ ...full, next: 'nothing', what: '' })).toEqual([]);
+    expect(missing({ ...full, programme: null, notes: '' })).toEqual([]);
+  });
+
+  it('becomes what the server accepts', () => {
+    const conversation = toConversation(full);
+    expect(newCommunication.parse(conversation)).toEqual(conversation);
+    expect(conversation).toMatchObject({
+      notes: 'They signed.',
+      followUp: { what: 'Post both places', dueOn: '2027-01-14', assigneeId: 1 },
+    });
+    expect(toConversation({ ...full, next: 'nothing' })?.followUp).toBeNull();
+    expect(toConversation(start)).toBeNull();
+  });
+
+  it('starts with the programme of a partner that has only one', () => {
+    const partner = { id: 1, gv: null, gta: null, gte: null, lastOn: null, approved: 0 };
+    expect(onlyProgramme({ ...partner, gta: 'paused' })).toBe('gta');
+    expect(onlyProgramme({ ...partner, gv: 'active', gta: 'paused' })).toBeNull();
+    expect(onlyProgramme(partner)).toBeNull();
+    expect(onlyProgramme(undefined)).toBeNull();
+  });
+});
+
+describe('a draft', () => {
+  const kept = new Map<string, string>();
+  beforeEach(() => {
+    kept.clear();
+    vi.stubGlobal('sessionStorage', {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => kept.set(key, value),
+      removeItem: (key: string) => kept.delete(key),
+    });
+  });
+
+  it('is kept once it holds text, and only for the same person, office and partner', () => {
+    const key = draftKey(1, 148, 103);
+    keep(key, full);
+    expect(pickUp(key, start)).toEqual(full);
+    for (const other of [draftKey(2, 148, 103), draftKey(1, 1481, 103), draftKey(1, 148, null)])
+      expect(pickUp(other, start)).toEqual(start);
+    forget(key);
+    expect(pickUp(key, start)).toEqual(start);
+  });
+
+  it('goes when its text is taken out again', () => {
+    keep('a', full);
+    keep('a', { ...full, notes: '', next: 'nothing' });
+    expect(kept.size).toBe(0);
+    expect(hasText({ ...full, notes: '', next: 'nothing' })).toBe(false);
+  });
+});
