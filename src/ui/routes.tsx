@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import { z } from 'zod';
-import { canEdit, canPartner, canView } from '../shared/access.ts';
+import { canPartner, canView } from '../shared/access.ts';
 import { readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
 import { nav } from './copy.ts';
@@ -81,6 +81,7 @@ const office = createRoute({
   validateSearch: z.object({
     log: z.literal('1').optional().catch(undefined),
     with: wholeId.optional().catch(undefined),
+    edit: wholeId.optional().catch(undefined),
   }),
   beforeLoad: ({ context: { held, offices }, params: { officeId } }) => {
     if (!canView(held, officeId, offices.open)) throw redirect({ to: '/no-access' });
@@ -88,16 +89,13 @@ const office = createRoute({
   },
   component: function Office() {
     const { officeId } = office.useParams();
-    const { held, offices } = office.useRouteContext();
     return (
       <>
         <OfficeBar officeId={officeId} />
         <Outlet />
-        {canEdit(held, officeId, offices.open) && (
-          <Suspense>
-            <LogPanel officeId={officeId} />
-          </Suspense>
-        )}
+        <Suspense>
+          <LogPanel officeId={officeId} />
+        </Suspense>
       </>
     );
   },

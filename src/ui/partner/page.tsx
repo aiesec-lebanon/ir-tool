@@ -1,13 +1,15 @@
 import { keepPreviousData, useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { Link, useParams } from '@tanstack/react-router';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { canEdit } from '../../shared/access.ts';
 import { type Home, home, me, network, partnership } from '../api.ts';
-import { network as map, problems, partner as words } from '../copy.ts';
+import { useRemovePartner } from '../changes.ts';
+import { log, network as map, problems, partner as words } from '../copy.ts';
 import { ago, useToday } from '../days.ts';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
+import { Question } from '../frame/Question.tsx';
 import { viewsOf } from '../network/partners.ts';
 import { placeOf } from '../offices.ts';
 import { Ring } from '../ring/Ring.tsx';
@@ -80,6 +82,7 @@ function Shown({ officeId, partnerId, home }: { officeId: number; partnerId: num
             </div>
           </div>
           <Statuses officeId={officeId} partnerId={partnerId} statuses={view.statuses} mayEdit={mayEdit} />
+          {mayEdit && data && <Remove {...{ officeId, partnerId, name }} talks={data.total} />}
         </>
       }
       picture={
@@ -101,5 +104,41 @@ function Shown({ officeId, partnerId, home }: { officeId: number; partnerId: num
         )
       }
     />
+  );
+}
+
+function Remove({
+  officeId,
+  partnerId,
+  name,
+  talks,
+}: {
+  officeId: number;
+  partnerId: number;
+  name: string;
+  talks: number;
+}) {
+  const [asking, setAsking] = useState(false);
+  const remove = useRemovePartner(officeId);
+  const navigate = useNavigate();
+  return (
+    <>
+      <button type="button" className="remove ae-body-sm muted" onClick={() => setAsking(true)}>
+        {words.remove}
+      </button>
+      <Question
+        open={asking}
+        title={words.removeTitle(name)}
+        why={words.removeWhy(talks)}
+        stay={log.keep}
+        go={words.remove}
+        busy={remove.isPending}
+        failed={remove.isError}
+        onStay={() => setAsking(false)}
+        onGo={() =>
+          remove.mutate(partnerId, { onSuccess: () => navigate({ to: '/o/$officeId', params: { officeId } }) })
+        }
+      />
+    </>
   );
 }

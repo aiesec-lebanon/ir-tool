@@ -8,8 +8,8 @@ import { Avatar } from '../aiesec/Avatar.tsx';
 import { Button } from '../aiesec/Button.tsx';
 import { Calendar } from '../aiesec/Calendar.tsx';
 import { Toast, useToast } from '../aiesec/Toast.tsx';
-import { type Home, me, network } from '../api.ts';
-import { useLog } from '../changes.ts';
+import { type Home, me, network, type Partnership } from '../api.ts';
+import { useSave } from '../changes.ts';
 import { search as finder, PROGRAMME, spoken, TOPIC, TYPE, log as words } from '../copy.ts';
 import { addDays, dayName, dueWhen, useToday } from '../days.ts';
 import { viewsOf } from '../network/partners.ts';
@@ -20,6 +20,7 @@ import { entries } from '../search/find.ts';
 import { Ask, Choice } from './Ask.tsx';
 import {
   type Draft,
+  draftOf,
   type Field,
   forget,
   keep,
@@ -40,40 +41,50 @@ type Props = {
   officeId: number;
   home: Home;
   about: number | null;
+  /** The one to change. Without it, a new one. */
+  talk: Partnership['communications'][number] | undefined;
   /** Where the draft is kept. */
   kept: string;
   onClose: () => void;
   onSaved: () => void;
+  onDelete: () => void;
 };
 
-export function Conversation({ officeId, home, about, kept, onClose, onSaved }: Props) {
+export function Conversation({ officeId, home, about, talk, kept, onClose, onSaved, onDelete }: Props) {
   const { id: myId } = useSuspenseQuery(me).data;
   const offices = useSuspenseQuery(network).data;
   const today = useToday();
   const toast = useToast();
-  const log = useLog(officeId);
+  const log = useSave(officeId, talk?.id);
   const form = useRef<HTMLFormElement>(null);
   const whatField = useRef<HTMLInputElement>(null);
   const ids = useId();
   const [tried, setTried] = useState(false);
 
   const partnerOf = (id: number | null) => home.partners.find((partner) => partner.id === id);
-  const [draft, setDraft] = useState<Draft>(() =>
-    pickUp(kept, {
-      partnerId: about,
-      type: lastHow(),
-      topic: null,
-      programme: onlyProgramme(partnerOf(about)),
-      occurredOn: today,
-      notes: '',
-      next: null,
-      what: '',
-      assigneeId: myId,
-    }),
+  const [start] = useState<Draft>(() =>
+    talk
+      ? draftOf(
+          talk,
+          home.openFollowUps.find(({ communicationId }) => communicationId === talk.id),
+          myId,
+        )
+      : {
+          partnerId: about,
+          type: lastHow(),
+          topic: null,
+          programme: onlyProgramme(partnerOf(about)),
+          occurredOn: today,
+          notes: '',
+          next: null,
+          what: '',
+          assigneeId: myId,
+        },
   );
+  const [draft, setDraft] = useState(() => pickUp(kept, start));
   const set = (change: Partial<Draft>) => {
     const next = { ...draft, ...change };
-    keep(kept, next);
+    keep(kept, next, start);
     setDraft(next);
   };
 
@@ -163,7 +174,7 @@ export function Conversation({ officeId, home, about, kept, onClose, onSaved }: 
     >
       <header className="panel__head">
         <h2 className="ae-h3" id="log-title">
-          {words.title}
+          {talk ? words.editTitle : words.title}
         </h2>
         <DayButton
           className="ae-btn ae-btn--ghost ae-body panel__day"
@@ -344,6 +355,11 @@ export function Conversation({ officeId, home, about, kept, onClose, onSaved }: 
         )}
       </div>
       <footer className="panel__foot">
+        {talk && (
+          <Button variant="ghost" className="muted" onClick={onDelete}>
+            {words.delete[talk.type]}
+          </Button>
+        )}
         <div className="panel__problem" role="alert">
           {log.isError && (
             <Toast
@@ -353,7 +369,7 @@ export function Conversation({ officeId, home, about, kept, onClose, onSaved }: 
           )}
         </div>
         <Button type="submit" variant="primary" size="lg" loading={log.isPending}>
-          {words.save}
+          {talk ? words.saveChanges : words.save}
         </Button>
       </footer>
     </form>

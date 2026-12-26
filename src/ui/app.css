@@ -818,6 +818,24 @@ h1.ae-h1 {
 .step__when {
   height: 74px;
 }
+.step__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.step:has(.step__open:hover) .step__bead {
+  border-color: var(--ae-ink);
+}
+.remove {
+  min-height: 44px;
+  margin-top: var(--ae-space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.remove:hover {
+  text-decoration: underline;
+}
 .step__bead {
   display: grid;
   place-items: center;
@@ -838,6 +856,7 @@ h1.ae-h1 {
   margin-top: var(--ae-space-2);
   overflow: hidden;
   overflow-wrap: anywhere;
+  white-space: pre-line;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 8;
 }
@@ -847,6 +866,7 @@ h1.ae-h1 {
 }
 .step__next {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   gap: var(--ae-space-3);
@@ -958,6 +978,12 @@ h1.ae-h1 {
   padding: var(--ae-space-5) var(--ae-space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.panel__close {
+  margin-inline-start: auto;
+}
+.panel__body--read .step__note {
+  display: block;
 }
 .panel__hint {
   margin-top: var(--ae-space-2);

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { Button } from '../aiesec/Button.tsx';
 import type { Home, Partnership } from '../api.ts';
@@ -7,20 +8,44 @@ import { useDone } from '../done.tsx';
 import { HOW } from '../log/how.ts';
 import { firstName } from '../offices.ts';
 
-type Conversation = Partnership['communications'][number];
-export type TalkProps = { officeId: number; home: Home; mayEdit: boolean; talk: Conversation };
+export type TalkShown = Partnership['communications'][number];
+export type TalkProps = {
+  officeId: number;
+  home: Home;
+  mayEdit: boolean;
+  talk: TalkShown;
+  /** Pressing it opens the panel. */
+  opens?: boolean;
+};
 
 /** One conversation with what follows from it. */
-export function Talk({ officeId, home, mayEdit, talk }: TalkProps) {
+export function Talk({ officeId, home, mayEdit, talk, opens = false }: TalkProps) {
   const today = useToday();
   const Sign = HOW[talk.type];
   const nameOf = (id: number) => firstName(home.members.find((member) => member.id === id)?.name ?? '');
   const author = nameOf(talk.authorId);
+  const day = dayName(talk.occurredOn, today);
+  const how = author ? `${TYPE[talk.type]}, ${author}` : TYPE[talk.type];
+  const open = talk.followUps.find(({ id }) => home.openFollowUps.some((followUp) => followUp.id === id));
   return (
     <>
       <header className="step__when">
-        <h2 className="ae-h4">{dayName(talk.occurredOn, today)}</h2>
-        <p className="ae-body-sm muted">{author ? `${TYPE[talk.type]}, ${author}` : TYPE[talk.type]}</p>
+        <h2 className="ae-h4">
+          {opens ? (
+            <Link
+              className="step__open"
+              to="."
+              search={(old) => ({ ...old, edit: talk.id })}
+              draggable={false}
+              aria-label={`${day}. ${how}. ${TOPIC[talk.topic]}`}
+            >
+              {day}
+            </Link>
+          ) : (
+            day
+          )}
+        </h2>
+        <p className="ae-body-sm muted">{how}</p>
       </header>
       <span className="step__bead">
         <Sign size={18} aria-hidden />
@@ -41,7 +66,8 @@ export function Talk({ officeId, home, mayEdit, talk }: TalkProps) {
           officeId={officeId}
           followUp={{ ...followUp, partnerId: talk.partnerId }}
           // The home answer knows first what was just marked done.
-          open={home.openFollowUps.some(({ id }) => id === followUp.id)}
+          open={followUp === open}
+          mayReopen={mayEdit && !open}
           who={nameOf(followUp.assigneeId)}
           mayEdit={mayEdit}
         />
@@ -54,11 +80,13 @@ type NextProps = {
   officeId: number;
   followUp: Home['openFollowUps'][number];
   open: boolean;
+  /** Only one can be open. */
+  mayReopen: boolean;
   who: string;
   mayEdit: boolean;
 };
 
-function Next({ officeId, followUp, open, who, mayEdit }: NextProps) {
+function Next({ officeId, followUp, open, mayReopen, who, mayEdit }: NextProps) {
   const today = useToday();
   const { done, reopen } = useDone(officeId);
   const { what, dueOn } = followUp;
@@ -66,7 +94,7 @@ function Next({ officeId, followUp, open, who, mayEdit }: NextProps) {
   if (!open)
     return (
       <div className="step__next">
-        {mayEdit ? (
+        {mayReopen ? (
           <button type="button" className="bead-done" aria-label={words.reopen(what)} onClick={() => reopen(followUp)}>
             <Check size={16} strokeWidth={2.5} aria-hidden />
           </button>

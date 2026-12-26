@@ -150,7 +150,10 @@ export const partner = {
   notYet: 'Not a partner yet',
   remove: 'Remove partner',
   removeTitle: (name: string) => `Remove ${name}?`,
-  removeWhy: (n: number) => `${plural(n, 'conversation goes', 'conversations go')} too. You cannot undo this.`,
+  removeWhy: (n: number) =>
+    n === 0
+      ? 'You cannot undo this.'
+      : `${plural(n, 'conversation goes', 'conversations go')} too. You cannot undo this.`,
 };
 
 export const log = {

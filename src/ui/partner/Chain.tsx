@@ -155,7 +155,7 @@ const TYPES = { talk: TalkStep, next: NextStep };
 function TalkStep({ data: { first, ...data } }: NodeProps<TalkNode>) {
   return (
     <div className="step" data-first={first || undefined}>
-      <Talk {...data} />
+      <Talk {...data} opens />
     </div>
   );
 }
