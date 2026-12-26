@@ -7,7 +7,14 @@ import { routePath } from 'hono/route';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 import { canEdit, canPartner, canView } from '../shared/access.ts';
-import { followUpPatch, newCommunication, PROGRAMMES, STATUSES, wholeId } from '../shared/domain.ts';
+import {
+  communicationPatch,
+  followUpPatch,
+  newCommunication,
+  PROGRAMMES,
+  STATUSES,
+  wholeId,
+} from '../shared/domain.ts';
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
 import { logError } from './log.ts';
@@ -99,6 +106,23 @@ const api = new Hono<App>()
       return c.json({ error: 'unknown_partner' as const }, 422);
     const result = await c.var.store.log(c.var.session.id, input);
     return 'error' in result ? c.json(result, 422) : c.json(result, 201);
+  })
+  .patch('/offices/:officeId/communications/:id', body(communicationPatch), async (c) => {
+    const id = wholeId.safeParse(c.req.param('id'));
+    if (!id.success) return notFound(c);
+    const changes = c.req.valid('json');
+    if (changes.partnerId && !canPartner(c.var.officeId, changes.partnerId, c.var.directory.all))
+      return c.json({ error: 'unknown_partner' as const }, 422);
+    const result = await c.var.store.changeCommunication(id.data, changes);
+    return 'error' in result ? c.json(result, result.error === 'not_found' ? 404 : 422) : c.json(result);
+  })
+  .delete('/offices/:officeId/communications/:id', async (c) => {
+    const id = wholeId.safeParse(c.req.param('id'));
+    return id.success ? c.json(await c.var.store.deleteCommunication(id.data)) : notFound(c);
+  })
+  .delete('/offices/:officeId/partners/:partnerId', async (c) => {
+    const partnerId = wholeId.safeParse(c.req.param('partnerId'));
+    return partnerId.success ? c.json(await c.var.store.removePartner(partnerId.data)) : notFound(c);
   })
   .patch('/offices/:officeId/follow-ups/:id', body(followUpPatch), async (c) => {
     const id = wholeId.safeParse(c.req.param('id'));

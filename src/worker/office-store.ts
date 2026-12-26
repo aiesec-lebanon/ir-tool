@@ -1,8 +1,15 @@
 import { DurableObject } from 'cloudflare:workers';
-import { asc, count, desc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
 import { type DrizzleSqliteDODatabase, drizzle } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
-import type { FollowUpPatch, NewCommunication, Programme, Status } from '../shared/domain.ts';
+import type {
+  CommunicationPatch,
+  FollowUpPatch,
+  NewCommunication,
+  NewFollowUp,
+  Programme,
+  Status,
+} from '../shared/domain.ts';
 import { monthsBack, STAGES } from '../shared/exchange.ts';
 import migrations from './db/migrations/migrations.js';
 import * as t from './db/schema.ts';
@@ -98,26 +105,42 @@ export class OfficeStore extends DurableObject<Env> {
 
   log(authorId: number, { followUp, ...communication }: NewCommunication) {
     if (followUp && !this.isMember(followUp.assigneeId)) return { error: 'assignee_not_member' as const };
-    const createdAt = new Date();
     return this.change(() => {
       this.addPartner(communication.partnerId);
       const { id } = this.db
         .insert(t.communications)
-        .values({ ...communication, authorId, createdAt })
+        .values({ ...communication, authorId, createdAt: new Date() })
         .returning({ id: t.communications.id })
         .get();
-      if (followUp) {
-        const values = { ...followUp, communicationId: id, createdAt };
-        this.db.insert(t.followUps).values(values).run();
-      }
+      if (followUp) this.addFollowUp(id, followUp);
       this.refreshLastOn(communication.partnerId);
+    });
+  }
+
+  changeCommunication(id: number, { followUp, ...changes }: CommunicationPatch) {
+    if (followUp && !this.isMember(followUp.assigneeId)) return { error: 'assignee_not_member' as const };
+    const before = this.db.select().from(t.communications).where(eq(t.communications.id, id)).get();
+    if (!before) return { error: 'not_found' as const };
+    const open = this.openFollowUp(id);
+    return this.change(() => {
+      const { partnerId } = { ...before, ...changes };
+      this.addPartner(partnerId);
+      if (Object.keys(changes).length > 0)
+        this.db.update(t.communications).set(changes).where(eq(t.communications.id, id)).run();
+      if (followUp === null && open) this.db.delete(t.followUps).where(eq(t.followUps.id, open.id)).run();
+      if (followUp && open) this.db.update(t.followUps).set(followUp).where(eq(t.followUps.id, open.id)).run();
+      if (followUp && !open) this.addFollowUp(id, followUp);
+      this.refreshLastOn(before.partnerId);
+      this.refreshLastOn(partnerId);
     });
   }
 
   updateFollowUp(id: number, { done, ...changes }: FollowUpPatch) {
     if (changes.assigneeId && !this.isMember(changes.assigneeId)) return { error: 'assignee_not_member' as const };
-    const known = this.db.select({ id: t.followUps.id }).from(t.followUps).where(eq(t.followUps.id, id)).get();
+    const known = this.db.select().from(t.followUps).where(eq(t.followUps.id, id)).get();
     if (!known) return { error: 'not_found' as const };
+    const open = this.openFollowUp(known.communicationId);
+    if (done === false && open && open.id !== id) return { error: 'another_open' as const };
     const set = { ...changes, ...(done === undefined ? {} : { completedAt: done ? new Date() : null }) };
     return this.change(() => this.db.update(t.followUps).set(set).where(eq(t.followUps.id, id)).run());
   }
@@ -139,6 +162,10 @@ export class OfficeStore extends DurableObject<Env> {
         .all();
       if (gone) this.refreshLastOn(gone.partnerId);
     });
+  }
+
+  removePartner(id: number) {
+    return this.change(() => this.db.delete(t.partnerships).where(eq(t.partnerships.id, id)).run());
   }
 
   override async alarm() {
@@ -187,6 +214,18 @@ export class OfficeStore extends DurableObject<Env> {
     this.db
       .insert(t.partnerships)
       .values({ id, approved: approvedAt(this.db, id), createdAt: new Date() })
+      .run();
+  }
+
+  private openFollowUp(communicationId: number) {
+    const isOpen = and(eq(t.followUps.communicationId, communicationId), isNull(t.followUps.completedAt));
+    return this.db.select({ id: t.followUps.id }).from(t.followUps).where(isOpen).get();
+  }
+
+  private addFollowUp(communicationId: number, followUp: NewFollowUp) {
+    this.db
+      .insert(t.followUps)
+      .values({ ...followUp, communicationId, createdAt: new Date() })
       .run();
   }
 

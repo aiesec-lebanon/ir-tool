@@ -241,6 +241,105 @@ describe('follow-ups', () => {
   });
 });
 
+describe('changing and deleting a conversation', () => {
+  const [ATHENS, LIMA] = [lc('Athens'), lc('Lima')];
+  type Talk = {
+    id: number;
+    partnerId: number;
+    notes: string;
+    followUps: { id: number; what: string; completedAt: unknown }[];
+  };
+  const logged = async (partnerId = ATHENS) => {
+    await enter(BEIRUT, 1);
+    const me = await as([BEIRUT]);
+    await me('POST', `/offices/${BEIRUT}/communications`, call(partnerId));
+    const newest = async (id = partnerId) =>
+      (await (await me('GET', `/offices/${BEIRUT}/partners/${id}`)).json<{ communications: Talk[] }>())
+        .communications[0] as Talk;
+    const { id } = await newest();
+    const path = `/offices/${BEIRUT}/communications/${id}`;
+    return { me, id, path, newest, patch: (body: unknown) => me('PATCH', path, body) };
+  };
+
+  it('keeps the follow-up when it is left out, drops it with null, and changes or adds it with an object', async () => {
+    const { me, patch, newest } = await logged();
+    const [before] = (await newest()).followUps;
+    expect((await patch({ notes: 'New words' })).status).toBe(200);
+    expect(await newest()).toMatchObject({ notes: 'New words', followUps: [before] });
+
+    const other = { what: 'Call them again', dueOn: '2027-01-08', assigneeId: 1 };
+    await patch({ followUp: other });
+    expect((await newest()).followUps).toMatchObject([{ id: before?.id, ...other, completedAt: null }]);
+
+    await me('PATCH', `/offices/${BEIRUT}/follow-ups/${before?.id}`, { done: true });
+    await patch({ followUp: { ...other, what: 'And once more' } });
+    expect((await newest()).followUps.map(({ what }) => what)).toEqual(['Call them again', 'And once more']);
+
+    await patch({ followUp: null });
+    expect((await newest()).followUps.map(({ what }) => what)).toEqual(['Call them again']);
+  });
+
+  it('never has two open follow-ups', async () => {
+    const { me, patch, newest } = await logged();
+    const [first] = (await newest()).followUps;
+    const reopen = () => me('PATCH', `/offices/${BEIRUT}/follow-ups/${first?.id}`, { done: false });
+    await me('PATCH', `/offices/${BEIRUT}/follow-ups/${first?.id}`, { done: true });
+    await patch({ followUp: { what: 'Another', dueOn: '2027-01-08', assigneeId: 1 } });
+    expect((await reopen()).status).toBe(422);
+    await patch({ followUp: null });
+    expect((await reopen()).status).toBe(200);
+  });
+
+  it('moves to another partner, and both know when they last talked', async () => {
+    const { patch, newest } = await logged(LIMA);
+    const home = await (await patch({ partnerId: lc('Medellin'), occurredOn: '2026-12-01' })).json<Home>();
+    const lastOn = (id: number) => home.partners.find((partner) => partner.id === id)?.lastOn;
+    expect([lastOn(LIMA), lastOn(lc('Medellin'))]).toEqual([null, '2026-12-01']);
+    expect((await newest(lc('Medellin'))).partnerId).toBe(lc('Medellin'));
+  });
+
+  it('is refused where logging would be', async () => {
+    const { patch, me, path, newest, id } = await logged();
+    for (const wrong of [
+      {},
+      { partnerId: BYBLOS },
+      { type: 'letter' },
+      { followUp: { ...call(1).followUp, what: '' } },
+    ])
+      expect((await patch(wrong)).status).toBe(422);
+    expect((await patch({ followUp: { what: 'x', dueOn: '2027-01-08', assigneeId: 999 } })).status).toBe(422);
+    expect((await me('PATCH', `/offices/${BEIRUT}/communications/999999`, { notes: 'x' })).status).toBe(404);
+    const lebanon = await as([LEBANON]);
+    expect((await lebanon('PATCH', path, { notes: 'x' })).status).toBe(403);
+    expect((await lebanon('DELETE', path)).status).toBe(403);
+    expect((await lebanon('DELETE', `/offices/${BEIRUT}/partners/${ATHENS}`)).status).toBe(403);
+    expect(await newest()).toMatchObject({ id, notes: 'secret note' });
+  });
+
+  it('leaves nothing behind when it is deleted, nor when its partner is removed', async () => {
+    const { me, path } = await logged(lc('Medellin'));
+    await me('POST', `/offices/${BEIRUT}/communications`, call(lc('Medellin')));
+    const left = () =>
+      store(BEIRUT).then((office) =>
+        runInDurableObject(office, (_, { storage }) => ({
+          talks: storage.sql.exec('select id from communications where partner_id = ?', lc('Medellin')).toArray()
+            .length,
+          orphans: storage.sql
+            .exec('select id from follow_ups where communication_id not in (select id from communications)')
+            .toArray().length,
+          partner: storage.sql.exec('select id from partnerships where id = ?', lc('Medellin')).toArray().length,
+        })),
+      );
+    const before = await left();
+    expect((await me('DELETE', path)).status).toBe(200);
+    expect(await left()).toEqual({ talks: before.talks - 1, orphans: 0, partner: 1 });
+    const home = await (await me('DELETE', `/offices/${BEIRUT}/partners/${lc('Medellin')}`)).json<Home>();
+    expect(await left()).toEqual({ talks: 0, orphans: 0, partner: 0 });
+    expect(home.partners.some(({ id }) => id === lc('Medellin'))).toBe(false);
+    expect(home.openFollowUps.some(({ partnerId }) => partnerId === lc('Medellin'))).toBe(false);
+  });
+});
+
 describe('the home row', () => {
   const keptAndDrawn = async (officeId: number) => {
     const office = await store(officeId);
@@ -252,11 +351,22 @@ describe('the home row', () => {
     await enter(BEIRUT, 1);
     const beirut = await store(BEIRUT);
     await vi.waitFor(async () => expect((await beirut.home()).sync.lastOkAt).not.toBeNull(), { timeout: 10_000 });
+    const MILAN = lc('Milan');
+    const newest = async (id = KRAKOW) => (await beirut.partner(id)).communications[0] ?? { id: 0 };
     const changes = [
       () => beirut.log(1, { ...call(KRAKOW), type: 'call', topic: 'ep_case', programme: 'gv' }),
       () => beirut.setStatus(KRAKOW, 'gte', 'prospect'),
       async () => beirut.updateFollowUp((await beirut.home()).openFollowUps[0]?.id ?? 0, { done: true }),
-      async () => beirut.deleteCommunication((await beirut.partner(KRAKOW)).communications[0]?.id ?? 0),
+      async () => beirut.changeCommunication((await newest()).id, { followUp: null, occurredOn: '2026-12-26' }),
+      async () =>
+        beirut.changeCommunication((await newest()).id, {
+          ...call(MILAN),
+          type: 'call',
+          topic: 'ep_case',
+          programme: 'gv',
+        }),
+      async () => beirut.deleteCommunication((await newest(MILAN)).id),
+      () => beirut.removePartner(MILAN),
       () => enter(BEIRUT, 4),
     ];
     for (const change of changes) {

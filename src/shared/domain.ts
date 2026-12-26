@@ -17,6 +17,8 @@ export const newFollowUp = z.object({
   assigneeId: wholeId,
 });
 
+export type NewFollowUp = z.infer<typeof newFollowUp>;
+
 export const newCommunication = z.object({
   partnerId: wholeId,
   type: z.enum(TYPES),
@@ -27,6 +29,10 @@ export const newCommunication = z.object({
   followUp: newFollowUp.nullable(),
 });
 export type NewCommunication = z.infer<typeof newCommunication>;
+
+/** `followUp` left out keeps it, null drops the open one, an object changes or adds it. */
+export const communicationPatch = newCommunication.partial().refine((p) => Object.keys(p).length > 0);
+export type CommunicationPatch = z.infer<typeof communicationPatch>;
 
 export const followUpPatch = z
   .object({ done: z.boolean(), dueOn: day, assigneeId: wholeId, what: z.string().trim().min(1).max(80) })
