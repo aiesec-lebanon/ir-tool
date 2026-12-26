@@ -1,12 +1,14 @@
 import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
 import { canView } from '../shared/access.ts';
+import { readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
 import { nav } from './copy.ts';
 import { OfficeBar } from './frame/Bar.tsx';
 import { Frame } from './frame/Frame.tsx';
 import { Headline } from './frame/Headline.tsx';
 import { NetworkPage } from './network/page.tsx';
+import { networkSearch } from './network/search.ts';
 import { rememberOffice, startAt } from './offices.ts';
 import { Choose } from './pages/Choose.tsx';
 import { Broken, NoAccess, NotFound, Privacy } from './pages/Plain.tsx';
@@ -19,8 +21,8 @@ const signIn = createRoute({
   path: '/signin',
   validateSearch: z.object({
     to: z.string().optional().catch(undefined),
-    failed: z.literal(1).optional().catch(undefined),
-    expired: z.literal(1).optional().catch(undefined),
+    failed: z.literal('1').optional().catch(undefined),
+    expired: z.literal('1').optional().catch(undefined),
   }),
   component: SignIn,
 });
@@ -81,7 +83,7 @@ const page = (title: string) => () => <Frame words={<Headline>{title}</Headline>
 const waiting = createRoute({
   getParentRoute: () => office,
   path: '/',
-  validateSearch: z.object({ who: z.literal('team').optional().catch(undefined) }),
+  validateSearch: networkSearch,
   component: NetworkPage,
 });
 const lcs = createRoute({
@@ -111,7 +113,13 @@ const tree = root.addChildren([
   signedIn.addChildren([start, choose, office.addChildren([waiting, lcs, partner, insights, importer])]),
 ]);
 
-export const router = createRouter({ routeTree: tree, scrollRestoration: true, defaultPreload: false });
+export const router = createRouter({
+  routeTree: tree,
+  scrollRestoration: true,
+  defaultPreload: false,
+  parseSearch: readAddress,
+  stringifySearch: writeAddress,
+});
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;
