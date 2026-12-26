@@ -2,6 +2,9 @@ import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOpti
 import { type ClientResponse, hc, type InferResponseType } from 'hono/client';
 import type { Api } from '../worker/index.ts';
 import { networkOf } from './offices.ts';
+import { isDrawing } from './sync.ts';
+
+const DRAWING_CHECK = 3_000;
 
 export const api = hc<Api>('/').api;
 const office = api.offices[':officeId'];
@@ -59,7 +62,11 @@ export const network = queryOptions({
   staleTime: Number.POSITIVE_INFINITY,
 });
 export const home = (officeId: number) =>
-  queryOptions({ queryKey: ['home', officeId], queryFn: () => ask(office.home.$get({ param: param(officeId) })) });
+  queryOptions({
+    queryKey: ['home', officeId],
+    queryFn: () => ask(office.home.$get({ param: param(officeId) })),
+    refetchInterval: ({ state: { data } }) => data && isDrawing(data) && !data.sync.failed && DRAWING_CHECK,
+  });
 
 /** An MC and its LCs, in as many parts as the server makes of them. */
 export const overview = (officeId: number) =>

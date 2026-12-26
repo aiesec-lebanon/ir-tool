@@ -1,6 +1,8 @@
 import { PROGRAMMES, type Programme } from './domain.ts';
 
 export const STAGES = ['applied', 'approved', 'realized'] as const;
+/** How far back the first sync goes. */
+export const FIRST_MONTHS = 24;
 export type Stage = (typeof STAGES)[number];
 
 export type Counts = Record<Stage, number>;

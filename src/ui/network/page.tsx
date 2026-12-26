@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { List, Orbit } from 'lucide-react';
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { canEdit } from '../../shared/access.ts';
+import { FIRST_MONTHS } from '../../shared/exchange.ts';
+import { Progress } from '../aiesec/Progress.tsx';
 import { type FollowUp, type Home, home, me, network } from '../api.ts';
 import { firstDay, network as map, problems, spoken, followUps as words } from '../copy.ts';
 import { since, useToday } from '../days.ts';
@@ -10,7 +12,9 @@ import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
 import { usePhone, useWide } from '../frame/media.ts';
 import { Segment } from '../frame/Segment.tsx';
+import { Stale } from '../frame/Stale.tsx';
 import { fullName, placeOf } from '../offices.ts';
+import { monthNow } from '../sync.ts';
 import { FollowUps } from './FollowUps.tsx';
 import { headline } from './headline.ts';
 import { PartnerList, PartnerRows } from './PartnerList.tsx';
@@ -77,7 +81,7 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
     <Frame
       words={
         <>
-          <Says home={home} shown={shown} officeId={officeId} today={today} />
+          <Says {...{ home, shown, officeId, today, own }} />
           {own && !phone && home.openFollowUps.length > 0 && (
             <div className="whose">
               <Segment
@@ -97,14 +101,15 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
             pointed={view === 'map' ? pointed : null}
             onPoint={setPointed}
           />
+          <Stale sync={home.sync} />
         </>
       }
       picture={
-        home.partners.length === 0 ? null : phone ? (
+        home.partners.length === 0 && (view === 'list' || home.members.length === 0) ? null : phone ? (
           <PartnerRows officeId={officeId} partners={partners} />
         ) : view === 'map' ? (
           <div className="map">
-            {toolbar}
+            {home.partners.length > 0 && toolbar}
             <Suspense>
               <NetworkMap {...{ officeId, everyone, partners, regionName, pointed }} onPoint={setPointed} />
             </Suspense>
@@ -127,19 +132,30 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
   );
 }
 
-function Says(props: { home: Home; shown: FollowUp[]; officeId: number; today: string }) {
-  const { home, shown, officeId, today } = props;
+function Says(props: { home: Home; shown: FollowUp[]; officeId: number; today: string; own: boolean }) {
+  const { home, shown, officeId, today, own } = props;
   const offices = useSuspenseQuery(network).data;
   const says = headline(home, shown, today);
   switch (says.kind) {
     case 'unused':
       return <Headline>{map.unused(placeOf(officeId, offices).name)}</Headline>;
     case 'drawing':
-      return <Headline>{firstDay.drawing}</Headline>;
+      return <Drawing left={home.sync.left} own={own} />;
     case 'ready':
-      return <Headline>{firstDay.ready}</Headline>;
+      return (
+        <>
+          <Headline>{firstDay.ready}</Headline>
+          <p className="welcome ae-body-lg">{firstDay.from(home.partners.length)}</p>
+          {own && <p className="hint ae-body-lg muted">{firstDay.hint}</p>}
+        </>
+      );
     case 'empty':
-      return <Headline>{firstDay.empty}</Headline>;
+      return (
+        <>
+          <Headline>{firstDay.empty}</Headline>
+          {own && <p className="welcome ae-body-lg muted">{firstDay.emptyHint}</p>}
+        </>
+      );
     case 'late':
       return <Headline>{words.late(says.count)}</Headline>;
     case 'today':
@@ -166,4 +182,15 @@ function Says(props: { home: Home; shown: FollowUp[]; officeId: number; today: s
         </>
       );
   }
+}
+
+function Drawing({ left, own }: { left: number; own: boolean }) {
+  const month = monthNow(left);
+  return (
+    <div className="drawing">
+      <Headline>{firstDay.drawing}</Headline>
+      <Progress value={month} max={FIRST_MONTHS} label={spoken.months} valueText={`${month}`} hideLabel />
+      {own && <p className="ae-body muted">{firstDay.progress(month, FIRST_MONTHS)}</p>}
+    </div>
+  );
 }

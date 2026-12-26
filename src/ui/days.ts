@@ -8,6 +8,7 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 };
 const weekday = format({ weekday: 'long' });
 const short = format({ day: 'numeric', month: 'short' });
+export const longDay = format({ day: 'numeric', month: 'long' });
 const withYear = format({ day: 'numeric', month: 'short', year: 'numeric' });
 
 /** The day where the reader is, not in UTC. */

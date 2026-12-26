@@ -250,6 +250,7 @@ export const search = { label: 'Find an MC or LC', none: 'No office with that na
 
 export const sync = {
   stale: (day: string) => `EXPA numbers are from ${day}. We try again every hour.`,
+  silent: 'EXPA does not answer. We try again every hour.',
 };
 
 export const problems = {
@@ -268,6 +269,7 @@ export const spoken = {
   whose: 'Whose follow-ups',
   map: 'Network map',
   key: 'What the strokes mean',
+  months: 'Months loaded from EXPA',
   chain: 'Conversations, oldest first',
   chainDown: 'Conversations, newest first',
   list: 'Partners, longest without a conversation first',

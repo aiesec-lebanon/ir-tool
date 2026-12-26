@@ -1,4 +1,5 @@
 import type { FollowUp, Home, Partner } from '../api.ts';
+import { isDrawing } from '../sync.ts';
 
 export type Says =
   | { kind: 'unused' | 'drawing' | 'ready' | 'empty' | 'later' }
@@ -8,7 +9,7 @@ export type Says =
 /** The first of these that is true. */
 export function headline(home: Home, followUps: FollowUp[], today: string): Says {
   if (home.members.length === 0) return { kind: 'unused' };
-  if (home.sync.lastOkAt === null) return { kind: 'drawing' };
+  if (isDrawing(home)) return { kind: 'drawing' };
   if (home.partners.every((partner) => partner.lastOn === null))
     return { kind: home.partners.length > 0 ? 'ready' : 'empty' };
   const late = lateOnes(followUps, today).length;

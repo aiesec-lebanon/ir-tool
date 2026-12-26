@@ -10,7 +10,7 @@ import type {
   Programme,
   Status,
 } from '../shared/domain.ts';
-import { monthsBack, STAGES } from '../shared/exchange.ts';
+import { FIRST_MONTHS, monthsBack, STAGES } from '../shared/exchange.ts';
 import migrations from './db/migrations/migrations.js';
 import * as t from './db/schema.ts';
 import {
@@ -30,7 +30,6 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 // The free plan allows 50 outside requests per run.
 const PAGES_PER_RUN = 40;
-const FIRST_SYNC_MONTHS = 24;
 const HERE_FOR = 60 * DAY;
 
 // Spread over two hours, so EXPA never sees every office at once.
@@ -173,7 +172,7 @@ export class OfficeStore extends DurableObject<Env> {
     if (!self) return;
     let state: SyncState = { ...(this.ctx.storage.kv.get<SyncState>('sync') ?? IDLE), error: null };
     if (state.jobs.length === 0) {
-      const months = monthsBack(state.lastOkAt ? 2 : FIRST_SYNC_MONTHS);
+      const months = monthsBack(state.lastOkAt ? 2 : FIRST_MONTHS);
       state = { ...state, jobs: months.flatMap((month) => STAGES.map((stage) => ({ month, stage }))) };
     }
     const answered: (Job & { tally: Tally })[] = [];

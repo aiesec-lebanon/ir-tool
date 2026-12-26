@@ -386,6 +386,30 @@ h1.ae-h1 {
 .hint {
   margin-top: var(--ae-space-3);
 }
+.welcome {
+  margin-top: var(--ae-space-4);
+}
+.welcome + .hint {
+  margin-top: var(--ae-space-2);
+}
+.drawing .ae-progress {
+  margin-block: 20px 10px;
+}
+.drawing .ae-progress__bar {
+  background: var(--ae-ink);
+  animation: none;
+  transition: none;
+}
+.stale {
+  display: flex;
+  gap: 10px;
+  margin-top: var(--ae-space-5);
+}
+.stale svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ae-warning-text);
+}
 .whole {
   white-space: nowrap;
 }
