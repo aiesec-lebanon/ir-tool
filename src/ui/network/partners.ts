@@ -57,6 +57,9 @@ const FIRST: Record<Exclude<Column, 'partner'>, (partner: PartnerView) => number
 const byName = (a: PartnerView, b: PartnerView) =>
   a.name.localeCompare(b.name) || (a.country ?? '').localeCompare(b.country ?? '');
 
+export const lateFirst = (partners: PartnerView[]) =>
+  sorted(partners, 'lastTalked').sort((a, b) => (b.late ?? -Infinity) - (a.late ?? -Infinity) || 0);
+
 export function sorted(partners: PartnerView[], sort: Sort): PartnerView[] {
   const turn = sort.startsWith('-') ? -1 : 1;
   const column = sort.replace('-', '') as Column;

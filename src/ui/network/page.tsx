@@ -8,12 +8,12 @@ import { firstDay, network as map, problems, spoken, followUps as words } from '
 import { since, useToday } from '../days.ts';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
-import { useWide } from '../frame/media.ts';
+import { usePhone, useWide } from '../frame/media.ts';
 import { Segment } from '../frame/Segment.tsx';
 import { fullName, placeOf } from '../offices.ts';
 import { FollowUps } from './FollowUps.tsx';
 import { headline } from './headline.ts';
-import { PartnerList } from './PartnerList.tsx';
+import { PartnerList, PartnerRows } from './PartnerList.tsx';
 import { Programmes } from './Programmes.tsx';
 import { viewsOf } from './partners.ts';
 import type { NetworkSearch } from './search.ts';
@@ -32,7 +32,9 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
   const offices = useSuspenseQuery(network).data;
   const search = useSearch({ from: '/signed-in/o/$officeId/' });
   const wide = useWide();
-  const { who = 'mine', off = [], sort = 'lastTalked', view = wide ? 'map' : 'list' } = search;
+  const phone = usePhone();
+  // A phone has none of the switches, so what they say does not count there.
+  const { who = 'mine', off = [], sort = 'lastTalked', view = wide ? 'map' : 'list' } = phone ? {} : search;
   const [pointed, setPointed] = useState<number | null>(null);
   const navigate = useNavigate({ from: '/o/$officeId' });
   const change = (search: Partial<NetworkSearch>) =>
@@ -76,7 +78,7 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
       words={
         <>
           <Says home={home} shown={shown} officeId={officeId} today={today} />
-          {own && home.openFollowUps.length > 0 && (
+          {own && !phone && home.openFollowUps.length > 0 && (
             <div className="whose">
               <Segment
                 label={spoken.whose}
@@ -98,7 +100,9 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
         </>
       }
       picture={
-        home.partners.length === 0 ? null : view === 'map' ? (
+        home.partners.length === 0 ? null : phone ? (
+          <PartnerRows officeId={officeId} partners={partners} />
+        ) : view === 'map' ? (
           <div className="map">
             {toolbar}
             <Suspense>

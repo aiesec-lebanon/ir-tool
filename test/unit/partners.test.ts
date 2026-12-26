@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FollowUp, Partner } from '../../src/ui/api.ts';
-import { isSort, sorted, viewsOf } from '../../src/ui/network/partners.ts';
+import { isSort, lateFirst, sorted, viewsOf } from '../../src/ui/network/partners.ts';
 import { networkOf } from '../../src/ui/offices.ts';
 import { lc, mc, OFFICES } from '../fake-expa/world.ts';
 
@@ -59,6 +59,11 @@ describe('partners', () => {
     expect(by('gv')).toEqual([EGYPT, CAIRO, BRAZIL, POLAND]);
     expect(by('approved')).toEqual([BRAZIL, EGYPT, CAIRO, POLAND]);
     expect(by('-approved')).toEqual([CAIRO, POLAND, EGYPT, BRAZIL]);
+  });
+
+  it('put the latest follow-up first on a phone, then what comes up next, then the longest silence', () => {
+    const open = [due(CAIRO, '2027-01-14'), due(EGYPT, '2027-01-09'), due(EGYPT, '2027-01-12')];
+    expect(ids(lateFirst(viewsOf(partners, open, offices, TODAY)))).toEqual([EGYPT, CAIRO, POLAND, BRAZIL]);
   });
 
   it('take a sort from the address only if it exists', () => {
