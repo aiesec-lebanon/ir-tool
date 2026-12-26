@@ -119,6 +119,7 @@ export function Conversation({ officeId, home, about, kept, onClose, onSaved }: 
 
   const save = (event: FormEvent) => {
     event.preventDefault();
+    if (log.isPending) return;
     const conversation = toConversation(draft);
     if (!conversation) {
       setTried(true);
@@ -152,7 +153,15 @@ export function Conversation({ officeId, home, about, kept, onClose, onSaved }: 
         : words.happened.on(dayName(draft.occurredOn, today));
 
   return (
-    <form ref={form} className="panel__form" onSubmit={save} noValidate>
+    <form
+      ref={form}
+      className="panel__form"
+      onSubmit={save}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) form.current?.requestSubmit();
+      }}
+      noValidate
+    >
       <header className="panel__head">
         <h2 className="ae-h3" id="log-title">
           {words.title}
