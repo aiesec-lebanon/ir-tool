@@ -85,7 +85,7 @@ export const followUps = {
   today: (n: number) => (n === 1 ? '1 follow-up for *today*' : `${n} follow-ups for *today*`),
   later: 'Nothing due *today*',
   none: 'You are all *caught up*',
-  quietest: (partner: string, since: string) => `Quietest partner: ${partner}, ${since}.`,
+  quietest: 'Quietest partner:',
   mine: 'Mine',
   team: 'Team',
   markDone: (what: string) => `Mark done: ${what}`,
@@ -95,6 +95,15 @@ export const followUps = {
   daysLate: (n: number) => `${plural(n, 'day', 'days')} late`,
   isToday: 'today',
   isTomorrow: 'tomorrow',
+  failed: 'Not saved. Try again.',
+};
+
+export const ago = {
+  today: 'today',
+  yesterday: 'yesterday',
+  days: (n: number) => plural(n, 'day', 'days'),
+  months: (n: number) => plural(n, 'month', 'months'),
+  ago: (since: string) => `${since} ago`,
 };
 
 export const network = {
