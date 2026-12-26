@@ -67,13 +67,13 @@ button {
   height: 10px;
   border-radius: 50%;
 }
-.swatch[data-programme="gv"] {
+:is(.swatch, .bars i)[data-programme="gv"] {
   background: var(--ae-gv);
 }
-.swatch[data-programme="gta"] {
+:is(.swatch, .bars i)[data-programme="gta"] {
   background: var(--ae-gta);
 }
-.swatch[data-programme="gte"] {
+:is(.swatch, .bars i)[data-programme="gte"] {
   background: var(--ae-gte);
 }
 .ring {
@@ -836,8 +836,8 @@ h1.ae-h1 {
   align-items: center;
   gap: var(--ae-space-3);
 }
-.funnel dt {
-  grid-column: 1;
+.funnel dd {
+  display: contents;
 }
 .funnel .bars {
   display: flex;
@@ -847,9 +847,12 @@ h1.ae-h1 {
   height: 12px;
   border-radius: 2px;
 }
-.funnel dd {
+.funnel .num {
   text-align: end;
   font-weight: 700;
+}
+.eps {
+  margin-top: var(--ae-space-6);
 }
 
 .chain {

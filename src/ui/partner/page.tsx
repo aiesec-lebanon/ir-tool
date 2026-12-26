@@ -14,7 +14,9 @@ import { Question } from '../frame/Question.tsx';
 import { viewsOf } from '../network/partners.ts';
 import { placeOf } from '../offices.ts';
 import { Ring } from '../ring/Ring.tsx';
+import { isDrawing } from '../sync.ts';
 import { Down } from './Down.tsx';
+import { EpsSent } from './EpsSent.tsx';
 import { Statuses } from './Statuses.tsx';
 
 const Chain = lazy(() => import('./Chain.tsx'));
@@ -73,6 +75,7 @@ function Shown({ officeId, partnerId, home }: { officeId: number; partnerId: num
   const stands = (
     <>
       <Statuses officeId={officeId} partnerId={partnerId} statuses={view.statuses} mayEdit={mayEdit} />
+      {data && !isDrawing(home) && <EpsSent months={data.months} />}
       {mayEdit && data && <Remove {...{ officeId, partnerId, name }} talks={data.total} />}
     </>
   );
