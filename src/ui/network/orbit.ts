@@ -17,6 +17,7 @@ export type Orbit = {
 
 const TURN = Math.PI * 2;
 const RING_DAYS = [7, 30, 90];
+export const RINGS = RING_DAYS.length + 1;
 const FIRST_RADIUS = 104;
 const ROOM = { mcs: { slot: 78, ring: 74, row: 66 }, lcs: { slot: 96, ring: 88, row: 82 } };
 const RING_NAME = 60;

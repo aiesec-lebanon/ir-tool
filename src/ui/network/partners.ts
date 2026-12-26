@@ -1,14 +1,21 @@
 import { PROGRAMMES, type Programme } from '../../shared/domain.ts';
 import type { FollowUp, Partner } from '../api.ts';
-import { daysBetween } from '../days.ts';
-import { type Network, type Place, placeOf } from '../offices.ts';
-import type { Statuses } from '../ring/Ring.tsx';
+import { network } from '../copy.ts';
+import { ago, daysBetween } from '../days.ts';
+import { fullName, type Network, type Place, placeOf } from '../offices.ts';
+import { ringLabel, type Statuses } from '../ring/Ring.tsx';
 
 export type PartnerView = Place & {
   statuses: Statuses;
   late: number | null;
   lastOn: string | null;
   approved: number;
+};
+
+/** All that a partner's picture shows, for a screen reader. */
+export const aboutPartner = (partner: PartnerView, today: string) => {
+  const talked = partner.lastOn ? ago(partner.lastOn, today) : network.neverTalked;
+  return `${fullName(partner)}. ${talked}. ${ringLabel(partner.statuses, partner.late)}`;
 };
 
 /** Hides the arcs of a programme that is off, and partners with nothing else. */

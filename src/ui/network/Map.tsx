@@ -2,21 +2,19 @@ import '@xyflow/react/dist/base.css';
 import { Link } from '@tanstack/react-router';
 import { type Node, type NodeProps, ReactFlow, type ReactFlowInstance } from '@xyflow/react';
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { network, STATUS, spoken } from '../copy.ts';
-import { ago, useToday } from '../days.ts';
+import { network, spoken } from '../copy.ts';
+import { useToday } from '../days.ts';
 import { useSize } from '../frame/media.ts';
-import { fullName } from '../offices.ts';
 import { REGIONS } from '../regions.ts';
-import { Ring, ringLabel } from '../ring/Ring.tsx';
-import { Stroke } from '../ring/Stroke.tsx';
+import { Key } from '../ring/Key.tsx';
+import { Ring } from '../ring/Ring.tsx';
 import { LABEL_ANGLE, type Orbit, orbit } from './orbit.ts';
-import type { PartnerView } from './partners.ts';
+import { aboutPartner, type PartnerView } from './partners.ts';
 
 const REGION_AT = 72;
 // Names stand under a partner, except in the upper part of the map.
 const ABOVE = -0.25;
 const LOWER = 6;
-const KEY = ['active', 'prospect', 'paused', 'inactive'] as const;
 
 type Spot = { x: number; y: number };
 type Region = Spot & { id: number; name: string; beside: boolean };
@@ -74,14 +72,7 @@ export default function NetworkMap({ officeId, everyone, partners, regionName, p
   return (
     <>
       <Fitted box={boxOf(place, regions)} nodes={[sky, ...mates]} />
-      <ul className="key ae-caption" aria-label={spoken.key}>
-        {KEY.map((status) => (
-          <li key={status}>
-            <Stroke status={status} width={30} />
-            {STATUS[status].name}
-          </li>
-        ))}
-      </ul>
+      <Key />
     </>
   );
 }
@@ -194,8 +185,7 @@ function SkyNode({ data: { orbit, regions, lines } }: NodeProps<Sky>) {
 
 function MateNode({ data: { officeId, partner, above, far, dim, onPoint } }: NodeProps<Mate>) {
   const today = useToday();
-  const { id, name, country, statuses, late, lastOn } = partner;
-  const talked = lastOn ? ago(lastOn, today) : network.neverTalked;
+  const { id, name, country, statuses, late } = partner;
   return (
     <Link
       className="map__node"
@@ -206,7 +196,7 @@ function MateNode({ data: { officeId, partner, above, far, dim, onPoint } }: Nod
       data-far={far || undefined}
       data-late={(late ?? 0) > 0 || undefined}
       data-dim={dim || undefined}
-      aria-label={`${fullName(partner)}. ${talked}. ${ringLabel(statuses, late)}`}
+      aria-label={aboutPartner(partner, today)}
       onPointerEnter={() => onPoint(id)}
       onPointerLeave={() => onPoint(null)}
       onFocus={() => onPoint(id)}
