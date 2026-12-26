@@ -440,7 +440,9 @@ describe('the numbers for Insights', () => {
   });
 
   it('take the days between a follow-up and its end, and the EPs of the months inside', async () => {
-    await runInDurableObject(await store(TRIPOLI), (_, { storage: { sql } }) => {
+    const tripoli = await store(TRIPOLI);
+    await vi.waitFor(async () => expect((await tripoli.home()).sync.lastOkAt).not.toBeNull(), { timeout: 15_000 });
+    await runInDurableObject(tripoli, (_, { storage: { sql } }) => {
       sql.exec('update follow_ups set created_at = completed_at - 5 * 86400000 where completed_at is not null');
       sql.exec('delete from exchange');
       const counts = { gv: { applied: 3, approved: 2, realized: 1 } };
