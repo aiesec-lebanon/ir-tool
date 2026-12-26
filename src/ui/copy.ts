@@ -66,6 +66,7 @@ export const noAccess = {
     `EXPA shows no such position for ${name} today. If you just started, ask your MC to add it in EXPA, then sign in again.`,
   action: 'Use another account',
   notYet: { title: 'Not open to your MC *yet*', why: 'The tool opens one MC after another.' },
+  notYours: { title: 'This network is *not yours* to open', why: 'You read your own office and what is below it.' },
 };
 
 export const choose = { title: 'Whose *network*?', find: 'Find an MC or LC', none: 'No office with that name' };
