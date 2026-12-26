@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { asc, desc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
+import { asc, count, desc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
 import { type DrizzleSqliteDODatabase, drizzle } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 import type { FollowUpPatch, NewCommunication, Programme, Status } from '../shared/domain.ts';
@@ -68,16 +68,26 @@ export class OfficeStore extends DurableObject<Env> {
   }
 
   partner(partnerId: number, limit = 12) {
+    const { id, partnerId: withPartner, occurredOn } = t.communications;
+    const newest = [desc(occurredOn), desc(id)] as const;
+    const ours = eq(withPartner, partnerId);
     const communications = this.db
       .select()
       .from(t.communications)
-      .where(eq(t.communications.partnerId, partnerId))
-      .orderBy(desc(t.communications.occurredOn), desc(t.communications.id))
+      .where(ours)
+      .orderBy(...newest)
       .limit(limit)
       .all();
-    const ids = communications.map((c) => c.id);
-    const followUps = this.db.select().from(t.followUps).where(inArray(t.followUps.communicationId, ids)).all();
+    // A query takes 100 values at most, so the ids stay inside it.
+    const shown = this.db
+      .select({ id })
+      .from(t.communications)
+      .where(ours)
+      .orderBy(...newest)
+      .limit(limit);
+    const followUps = this.db.select().from(t.followUps).where(inArray(t.followUps.communicationId, shown)).all();
     return {
+      total: this.db.select({ all: count() }).from(t.communications).where(ours).get()?.all ?? 0,
       communications: communications.map((c) => ({
         ...c,
         followUps: followUps.filter((f) => f.communicationId === c.id),

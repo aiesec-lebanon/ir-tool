@@ -19,12 +19,13 @@ export { OfficeStore } from './office-store.ts';
 const OFFICES_PER_ANSWER = 40;
 
 // A refusal names fields, never values: notes must not end up in a log.
-const body = <T extends z.ZodType>(schema: T) =>
-  zValidator('json', schema, (result, c) => {
+const valid = <T extends z.ZodType, From extends 'json' | 'query'>(from: From, schema: T) =>
+  zValidator(from, schema, (result, c) => {
     if (result.success) return;
     const fields = [...new Set(result.error.issues.map((issue) => issue.path.join('.')))];
     return c.json({ error: 'invalid' as const, fields }, 422);
   });
+const body = <T extends z.ZodType>(schema: T) => valid('json', schema);
 
 const notFound = (c: Context<App>) => c.json({ error: 'not_found' as const }, 404);
 
@@ -71,10 +72,15 @@ const api = new Hono<App>()
     );
     return c.json({ offices, next: next < ids.length ? next : null });
   })
-  .get('/offices/:officeId/partners/:partnerId', async (c) => {
-    const partnerId = wholeId.safeParse(c.req.param('partnerId'));
-    return partnerId.success ? c.json(await c.var.store.partner(partnerId.data)) : notFound(c);
-  })
+  .get(
+    '/offices/:officeId/partners/:partnerId',
+    valid('query', z.object({ limit: wholeId.max(1000).optional() })),
+    async (c) => {
+      const partnerId = wholeId.safeParse(c.req.param('partnerId'));
+      if (!partnerId.success) return notFound(c);
+      return c.json(await c.var.store.partner(partnerId.data, c.req.valid('query').limit));
+    },
+  )
   .put(
     '/offices/:officeId/partners/:partnerId/programmes/:programme',
     body(z.object({ status: z.enum(STATUSES).nullable() })),

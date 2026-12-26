@@ -171,6 +171,32 @@ describe('logging a conversation', () => {
   });
 });
 
+describe('a long partnership', () => {
+  it('answers with the newest, how many there are, and the older ones when asked', async () => {
+    const MILAN = lc('Milan');
+    await enter(BEIRUT, 1);
+    await runInDurableObject(await store(BEIRUT), (office) => {
+      for (let day = 0; day < 120; day++) {
+        const occurredOn = new Date(Date.UTC(2026, 0, 1 + day)).toISOString().slice(0, 10);
+        office.log(1, newCommunication.parse({ ...call(MILAN), occurredOn }));
+      }
+    });
+    const me = await as([BEIRUT]);
+    const ask = (query: string) => me('GET', `/offices/${BEIRUT}/partners/${MILAN}${query}`);
+    type Answer = { total: number; communications: { occurredOn: string; followUps: unknown[] }[] };
+    const first = await (await ask('')).json<Answer>();
+    expect([first.total, first.communications.length, first.communications[0]?.occurredOn]).toEqual([
+      120,
+      12,
+      '2026-04-30',
+    ]);
+    const all = await (await ask('?limit=200')).json<Answer>();
+    expect(all.communications).toHaveLength(120);
+    expect(all.communications.every(({ followUps }) => followUps.length === 1)).toBe(true);
+    for (const wrong of ['0', '-1', 'all', '1001']) expect((await ask(`?limit=${wrong}`)).status).toBe(422);
+  });
+});
+
 describe('a status', () => {
   const put = async (partnerId: number, programme: string, status: unknown) =>
     (await as([BEIRUT]))('PUT', `/offices/${BEIRUT}/partners/${partnerId}/programmes/${programme}`, { status });
