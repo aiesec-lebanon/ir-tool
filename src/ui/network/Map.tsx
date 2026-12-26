@@ -171,7 +171,7 @@ function SkyNode({ data: { orbit, regions, lines } }: NodeProps<Sky>) {
           <circle key={r} r={r} />
         ))}
         {lines.map(({ id, x, y, late, dim }) => (
-          <line key={id} x2={x} y2={y} data-late={late || undefined} data-dim={dim || undefined} />
+          <path key={id} d={`M0 0L${x} ${y}`} data-late={late || undefined} data-dim={dim || undefined} />
         ))}
       </svg>
       {orbit.radii.map((r, i) => (
