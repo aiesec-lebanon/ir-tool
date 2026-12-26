@@ -20,6 +20,7 @@ import { rememberOffice, startAt } from './offices.ts';
 import { Choose } from './pages/Choose.tsx';
 import { Broken, NoAccess, NotFound, Privacy } from './pages/Plain.tsx';
 import { SignIn } from './pages/SignIn.tsx';
+import { Tours } from './tour/Tours.tsx';
 
 const root = createRootRoute({ component: Outlet, notFoundComponent: NotFound, errorComponent: Broken });
 
@@ -52,6 +53,7 @@ const signedIn = createRoute({
     if (held.length === 0) throw redirect({ to: '/no-access' });
     return { held, offices: await client.ensureQueryData(network) };
   },
+  component: Tours,
 });
 const start = createRoute({
   getParentRoute: () => signedIn,

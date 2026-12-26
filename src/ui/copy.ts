@@ -343,6 +343,123 @@ export const problems = {
   broken: { title: 'Something *broke* on our side', action: 'Try again' },
 };
 
+export const tour = {
+  open: 'Tour this page',
+  count: (n: number, of: number) => `${n} of ${of}`,
+  skip: 'Skip tour',
+  back: 'Back',
+  next: 'Next',
+  done: 'Done',
+  again: { title: 'See it again', body: 'Every page has its own tour. Open it here whenever you need it.' },
+  choose: {
+    intro: { title: 'Pick an office', body: 'You can read more than one network. Say whose you want to see.' },
+    find: { title: 'Find it by name', body: 'Two letters are enough. An LC is also found by its country.' },
+    own: { title: 'Your own offices', body: 'Those you hold a position in stand on top.' },
+    all: { title: 'Every MC you may read', body: 'By Region. The LCs of an MC are one press further.' },
+  },
+  network: {
+    intro: {
+      title: 'Your network',
+      body: 'What you promised to partners abroad. The headline says what needs you first.',
+    },
+    introRead: {
+      title: 'Their network',
+      body: 'What this office promised to partners abroad. You can read all of it.',
+    },
+    followUps: {
+      title: 'Follow-ups',
+      body: 'Each has a day and a person, the longest late first. Tick it when it is done, then log what happened.',
+    },
+    followUpsRead: {
+      title: 'Follow-ups',
+      body: 'Each has a day and a person, the longest late first. Open one to see the conversation behind it.',
+    },
+    map: {
+      title: 'The map',
+      body: 'The closer to the middle, the more recent the last talk. A line is an open follow-up, a thick black one is late.',
+    },
+    rings: {
+      title: 'The ring around a partner',
+      body: 'One colour per programme. The stroke says how it stands: agreed, still talking, stopped for now, or ended.',
+    },
+    partners: { title: 'Partners', body: 'Late ones first, then the quietest. Open one to see everything about it.' },
+    log: {
+      title: 'Log a conversation',
+      body: 'Write what was said and what comes next. The partner moves closer to the middle.',
+    },
+    search: { title: 'Search', body: 'Finds every MC and LC abroad, partner or not, from any page.' },
+    account: {
+      title: 'Your sheet and your data',
+      body: 'Import the sheet you keep today, or download everything as a file.',
+    },
+  },
+  lcs: {
+    intro: { title: 'All LCs on one page', body: 'Which of them needs a hand, and who works with whom.' },
+    late: {
+      title: 'Late, in any office',
+      body: 'The longest late first. Open one to read the conversation behind it.',
+    },
+    rows: {
+      title: 'One row per office',
+      body: 'Left are partners it talked to this week, right those it has not talked to for longer. Open an office by its name.',
+    },
+  },
+  partner: {
+    intro: { title: 'One partner', body: 'How it stands, the EPs sent there, and every conversation.' },
+    stands: {
+      title: 'How it stands',
+      body: 'One status per programme. Press it to change it when something is agreed or ends.',
+    },
+    standsRead: { title: 'How it stands', body: 'One status per programme, set by the office itself.' },
+    eps: { title: 'EPs sent', body: 'Counted by EXPA over the last 12 months, new every night.' },
+    chain: {
+      title: 'The chain',
+      body: 'Every conversation and the follow-up it led to. Open one to read it, or to change it.',
+    },
+    chainRead: {
+      title: 'The chain',
+      body: 'Every conversation and the follow-up it led to. Open one to read it in full.',
+    },
+    next: { title: 'What happened next?', body: 'Adds the next conversation with this partner.' },
+  },
+  insights: {
+    intro: {
+      title: 'Is it paying off?',
+      body: 'Four answers from your own work and EXPA. Choose how many months they look back.',
+    },
+    late: {
+      title: 'Who has what open',
+      body: 'One line per person. Left of Today is late. The right side says how fast they usually finish.',
+    },
+    standing: { title: 'How partners stand', body: 'One ring per partner, by status and programme.' },
+    outcomes: {
+      title: 'EPs sent',
+      body: 'Applied, approved and realized per partner. Press a partner for its months.',
+    },
+    talks: { title: 'Conversations', body: 'A dot per partner and month. The bigger the dot, the more you talked.' },
+  },
+  import: {
+    intro: {
+      title: 'Leave your sheet',
+      body: 'Bring in what you kept in a sheet. Nothing is saved before you say so.',
+    },
+    paste: {
+      title: 'Paste or choose',
+      body: 'Copy the cells with their headers and paste them here, or choose a CSV file.',
+    },
+    columns: {
+      title: 'Where each column goes',
+      body: 'We guess from the header. Choose another field if a guess is wrong.',
+    },
+    rows: {
+      title: 'Check the rows',
+      body: 'Yellow cells need a look and stand first. Press what is offered, or leave the row out.',
+    },
+    save: { title: 'Import', body: 'Saves all rows at once. A row that is here already is not saved twice.' },
+    earlier: { title: 'Earlier imports', body: 'Take a whole import back, with the partners only it added.' },
+  },
+};
+
 export const spoken = {
   main: 'Main',
   close: 'Close',

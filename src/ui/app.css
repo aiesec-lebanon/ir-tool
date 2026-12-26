@@ -1108,6 +1108,38 @@ h1.ae-h1 {
   padding: 0;
 }
 
+/* Tour */
+.tour__light {
+  position: absolute;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--ae-focus),
+    0 0 0 200vmax var(--ae-scrim);
+}
+.tour__card {
+  position: absolute;
+  width: 360px;
+  padding: var(--ae-space-5);
+  border-radius: 16px;
+  background: var(--ae-surface-raised);
+  box-shadow: var(--ae-shadow-lg);
+}
+.tour__card section {
+  outline: none;
+}
+.tour__card h2 {
+  margin-block: var(--ae-space-1);
+}
+.tour__steps {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ae-space-2);
+  margin-top: var(--ae-space-5);
+}
+.tour__skip {
+  margin-inline: calc(-1 * var(--ae-space-3)) auto;
+}
+
 /* Log panel */
 .over {
   position: fixed;
@@ -2032,6 +2064,9 @@ abbr[title] {
   }
 }
 @media (max-width: 767.98px) {
+  .tour__card {
+    width: auto;
+  }
   .ae-h1 {
     font-size: 32px;
     line-height: 40px;

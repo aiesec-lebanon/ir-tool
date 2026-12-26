@@ -110,7 +110,7 @@ function Shown({ officeId, partnerId, home }: { officeId: number; partnerId: num
             phone ? (
               <Down {...chain} />
             ) : (
-              <Suspense>
+              <Suspense fallback={<div aria-busy="true" />}>
                 <Chain {...chain} />
               </Suspense>
             )

@@ -108,7 +108,7 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
         ) : view === 'map' ? (
           <div className="map">
             {home.partners.length > 0 && toolbar}
-            <Suspense>
+            <Suspense fallback={<div aria-busy="true" />}>
               <NetworkMap {...{ officeId, everyone, partners, regionName, pointed }} onPoint={setPointed} />
             </Suspense>
           </div>

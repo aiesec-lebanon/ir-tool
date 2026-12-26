@@ -9,6 +9,7 @@ import { useToday } from '../days.ts';
 import { lateOnes } from '../network/headline.ts';
 import { officeName } from '../offices.ts';
 import { Search } from '../search/Search.tsx';
+import { TourButton } from '../tour/Tours.tsx';
 import { Account } from './Account.tsx';
 import { usePhone } from './media.ts';
 
@@ -71,6 +72,9 @@ export function OfficeBar({ officeId }: { officeId: number }) {
           <ArrowLeft size={22} aria-hidden />
         </Link>
         {!own && <span className="muted">{name}</span>}
+        <div className="bar__end">
+          <TourButton />
+        </div>
       </header>
     );
   return (
@@ -96,6 +100,7 @@ export function OfficeBar({ officeId }: { officeId: number }) {
       )}
       <div className="bar__end">
         <Search officeId={officeId} mayEdit={own} />
+        <TourButton />
         {own && !phone && !importing && (
           <Link className="ae-btn ae-btn--primary" to="." search={(old) => ({ ...old, log: '1' })}>
             {nav.log}
@@ -180,6 +185,7 @@ export function ChooseBar() {
         )}
       </div>
       <div className="bar__end">
+        <TourButton />
         <Account office={name} />
       </div>
     </header>
