@@ -361,6 +361,12 @@ h1.ae-h1 {
 .due[data-late] b {
   color: var(--ae-text);
 }
+.due {
+  transition: opacity var(--ae-duration-fast) var(--ae-ease-standard);
+}
+.due[data-dim] {
+  opacity: 0.4;
+}
 .tick {
   flex: none;
   display: grid;
@@ -407,14 +413,39 @@ h1.ae-h1 {
 
 /* Map */
 .map {
-  position: relative;
-  height: 100%;
-  min-height: 836px;
+  position: sticky;
+  top: 0;
+  height: calc(100dvh - 64px);
+  min-height: 560px;
   overflow: hidden;
 }
-.map > svg {
+.map__flow {
+  height: 100%;
+  --xy-background-color: transparent;
+  --xy-attribution-background-color: transparent;
+}
+.map__flow .react-flow__attribution a {
+  font-size: 12px;
+  color: var(--ae-text-muted);
+}
+.map__sky {
   position: absolute;
   overflow: visible;
+}
+.map__sky circle {
+  fill: none;
+  stroke: var(--ring-line);
+}
+.map__sky line {
+  stroke: var(--ae-border-strong);
+  transition: opacity var(--ae-duration-fast) var(--ae-ease-standard);
+}
+.map__sky line[data-late] {
+  stroke: var(--ae-ink);
+  stroke-width: 3;
+}
+.map__sky line[data-dim] {
+  opacity: 0.25;
 }
 .map__ring {
   position: absolute;
@@ -450,6 +481,7 @@ h1.ae-h1 {
   width: 92px;
   margin: -22px 0 0 -46px;
   text-align: center;
+  pointer-events: all;
   transition: opacity var(--ae-duration-fast) var(--ae-ease-standard);
 }
 .map__node .ring {

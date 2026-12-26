@@ -1,11 +1,14 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
+import { List, Orbit } from 'lucide-react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { canEdit } from '../../shared/access.ts';
 import { type FollowUp, type Home, home, me, network } from '../api.ts';
 import { firstDay, network as map, problems, spoken, followUps as words } from '../copy.ts';
 import { since, useToday } from '../days.ts';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
+import { useWide } from '../frame/media.ts';
 import { Segment } from '../frame/Segment.tsx';
 import { fullName, placeOf } from '../offices.ts';
 import { FollowUps } from './FollowUps.tsx';
@@ -14,6 +17,8 @@ import { PartnerList } from './PartnerList.tsx';
 import { Programmes } from './Programmes.tsx';
 import { viewsOf } from './partners.ts';
 import type { NetworkSearch } from './search.ts';
+
+const NetworkMap = lazy(() => import('./Map.tsx'));
 
 export function NetworkPage() {
   const { officeId } = useParams({ from: '/signed-in/o/$officeId' });
@@ -25,15 +30,47 @@ export function NetworkPage() {
 function Shown({ officeId, home }: { officeId: number; home: Home }) {
   const { held, id } = useSuspenseQuery(me).data;
   const offices = useSuspenseQuery(network).data;
-  const { who = 'mine', off = [], sort = 'lastTalked' } = useSearch({ from: '/signed-in/o/$officeId/' });
+  const search = useSearch({ from: '/signed-in/o/$officeId/' });
+  const wide = useWide();
+  const { who = 'mine', off = [], sort = 'lastTalked', view = wide ? 'map' : 'list' } = search;
+  const [pointed, setPointed] = useState<number | null>(null);
   const navigate = useNavigate({ from: '/o/$officeId' });
   const change = (search: Partial<NetworkSearch>) =>
     navigate({ search: (old) => ({ ...old, ...search }), replace: true, resetScroll: false });
   const today = useToday();
   const own = canEdit(held, officeId, offices.open);
   const team = !own || who === 'team';
-  const shown = home.openFollowUps.filter(({ assigneeId }) => team || assigneeId === id);
+  const shown = useMemo(
+    () => home.openFollowUps.filter(({ assigneeId }) => team || assigneeId === id),
+    [home.openFollowUps, team, id],
+  );
+  const everyone = useMemo(() => viewsOf(home.partners, shown, offices, today), [home.partners, shown, offices, today]);
   const partners = viewsOf(home.partners, shown, offices, today, off);
+  const regionName = useCallback((id: number) => offices.all.get(id)?.name ?? '', [offices]);
+  const toolbar = (
+    <div className="toolbar">
+      <Programmes off={off} onChange={(next) => change({ off: next.length > 0 ? next : undefined })} />
+      <Segment
+        label={spoken.view}
+        options={{
+          map: (
+            <>
+              <Orbit size={16} aria-hidden />
+              {map.map}
+            </>
+          ),
+          list: (
+            <>
+              <List size={16} aria-hidden />
+              {map.list}
+            </>
+          ),
+        }}
+        value={view}
+        onChange={(next) => change({ view: next })}
+      />
+    </div>
+  );
   return (
     <Frame
       words={
@@ -49,15 +86,28 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
               />
             </div>
           )}
-          <FollowUps officeId={officeId} followUps={shown} members={home.members} mayTick={own} showWho={team} />
+          <FollowUps
+            officeId={officeId}
+            followUps={shown}
+            members={home.members}
+            mayTick={own}
+            showWho={team}
+            pointed={view === 'map' ? pointed : null}
+            onPoint={setPointed}
+          />
         </>
       }
       picture={
-        home.partners.length > 0 && (
+        home.partners.length === 0 ? null : view === 'map' ? (
+          <div className="map">
+            {toolbar}
+            <Suspense>
+              <NetworkMap {...{ officeId, everyone, partners, regionName, pointed }} onPoint={setPointed} />
+            </Suspense>
+          </div>
+        ) : (
           <>
-            <div className="toolbar">
-              <Programmes off={off} onChange={(next) => change({ off: next.length > 0 ? next : undefined })} />
-            </div>
+            {toolbar}
             <div className="listed">
               <PartnerList
                 officeId={officeId}

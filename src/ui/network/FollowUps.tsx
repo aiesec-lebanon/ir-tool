@@ -12,10 +12,19 @@ import { placeOf } from '../offices.ts';
 
 const STAYS_TICKED = 600;
 
-type Props = { officeId: number; followUps: FollowUp[]; members: Home['members']; mayTick: boolean; showWho: boolean };
+type Props = {
+  officeId: number;
+  followUps: FollowUp[];
+  members: Home['members'];
+  mayTick: boolean;
+  showWho: boolean;
+  pointed: number | null;
+  onPoint: (partnerId: number | null) => void;
+};
 
-export function FollowUps({ officeId, followUps, members, mayTick, showWho }: Props) {
-  const { ticked, tick } = useTicks(officeId);
+export function FollowUps({ officeId, followUps, members, mayTick, showWho, pointed, onPoint }: Props) {
+  // A row that goes never says that the pointer left it.
+  const { ticked, tick } = useTicks(officeId, () => onPoint(null));
   const rows = [...followUps.filter(({ id }) => !ticked.some((t) => t.id === id)), ...ticked].sort(
     (a, b) => a.dueOn.localeCompare(b.dueOn) || a.id - b.id,
   );
@@ -28,6 +37,8 @@ export function FollowUps({ officeId, followUps, members, mayTick, showWho }: Pr
           followUp={followUp}
           who={showWho ? members.find(({ id }) => id === followUp.assigneeId)?.name : undefined}
           ticked={ticked.includes(followUp)}
+          dim={pointed !== null && pointed !== followUp.partnerId}
+          onPoint={onPoint}
           onTick={mayTick ? () => tick(followUp) : undefined}
         />
       ))}
@@ -36,14 +47,17 @@ export function FollowUps({ officeId, followUps, members, mayTick, showWho }: Pr
 }
 
 /** A ticked row stays a moment, so the tick is seen. */
-function useTicks(officeId: number) {
+function useTicks(officeId: number, onGone: () => void) {
   const finish = useFinish(officeId);
   const toast = useToast();
   const [ticked, setTicked] = useState<FollowUp[]>([]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const release = (id: number) => setTicked((list) => list.filter((followUp) => followUp.id !== id));
+  const release = (id: number) => {
+    setTicked((list) => list.filter((followUp) => followUp.id !== id));
+    onGone();
+  };
   const refused = (id: number) => {
     release(id);
     toast.show({ tone: 'danger', title: words.failed });
@@ -75,15 +89,25 @@ type DueProps = {
   followUp: FollowUp;
   who: string | undefined;
   ticked: boolean;
+  dim: boolean;
+  onPoint: (partnerId: number | null) => void;
   onTick: (() => void) | undefined;
 };
 
-function Due({ officeId, followUp, who, ticked, onTick }: DueProps) {
+function Due({ officeId, followUp, who, ticked, dim, onPoint, onTick }: DueProps) {
   const offices = useSuspenseQuery(network).data;
   const today = useToday();
   const { what, dueOn, partnerId } = followUp;
   return (
-    <li className="due" data-late={dueOn < today || undefined}>
+    <li
+      className="due"
+      data-late={dueOn < today || undefined}
+      data-dim={dim || undefined}
+      onPointerEnter={() => onPoint(partnerId)}
+      onPointerLeave={() => onPoint(null)}
+      onFocus={() => onPoint(partnerId)}
+      onBlur={() => onPoint(null)}
+    >
       {onTick && (
         <button
           type="button"
