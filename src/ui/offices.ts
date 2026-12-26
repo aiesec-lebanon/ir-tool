@@ -23,6 +23,8 @@ export function placeOf(id: number, { all }: Network): Place {
 
 export const fullName = ({ name, country }: Place) => (country ? `${name}, ${country}` : name);
 
+export const firstName = (name: string) => name.split(' ')[0] ?? name;
+
 export function officeName(id: number, { all }: Network) {
   const office = all.get(id);
   return office?.type === 'ai' ? office.name : nav.office(office?.name ?? `${id}`);

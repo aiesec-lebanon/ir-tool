@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { CalendarDays, ChevronDown, MessageSquare, Phone, Users, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, X } from 'lucide-react';
 import { type FormEvent, useId, useMemo, useRef, useState } from 'react';
 import { Button as AriaButton, Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { canPartner } from '../../shared/access.ts';
@@ -13,7 +13,7 @@ import { useLog } from '../changes.ts';
 import { search as finder, PROGRAMME, spoken, TOPIC, TYPE, log as words } from '../copy.ts';
 import { addDays, dayName, dueWhen, useToday } from '../days.ts';
 import { viewsOf } from '../network/partners.ts';
-import { fullName, placeOf } from '../offices.ts';
+import { firstName, fullName, placeOf } from '../offices.ts';
 import { Ring } from '../ring/Ring.tsx';
 import { Finder } from '../search/Finder.tsx';
 import { entries } from '../search/find.ts';
@@ -31,11 +31,10 @@ import {
   toConversation,
   withPartner,
 } from './draft.ts';
+import { HOW } from './how.ts';
 
-const HOW = { call: Phone, meeting: Users, message: MessageSquare };
 const LAST_HOW = 'last-how';
 const lastHow = () => TYPES.find((type) => type === localStorage.getItem(LAST_HOW)) ?? null;
-const firstName = (name: string) => name.split(' ')[0] ?? name;
 
 type Props = {
   officeId: number;

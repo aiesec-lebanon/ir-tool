@@ -1,9 +1,10 @@
 import '@xyflow/react/dist/base.css';
 import { Link } from '@tanstack/react-router';
 import { type Node, type NodeProps, ReactFlow, type ReactFlowInstance } from '@xyflow/react';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { network, STATUS, spoken } from '../copy.ts';
 import { ago, useToday } from '../days.ts';
+import { useSize } from '../frame/media.ts';
 import { fullName } from '../offices.ts';
 import { REGIONS } from '../regions.ts';
 import { Ring, ringLabel } from '../ring/Ring.tsx';
@@ -114,18 +115,8 @@ function viewportFor({ left, top, right, bottom }: Box, width: number, height: n
 const TYPES = { sky: SkyNode, mate: MateNode };
 
 function Fitted({ box, nodes }: { box: Box; nodes: (Sky | Mate)[] }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const [ref, size] = useSize<HTMLDivElement>();
   const flow = useRef<ReactFlowInstance<Sky | Mate>>(null);
-  const [size, setSize] = useState<{ width: number; height: number }>();
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
   const view = size && viewportFor(box, size.width, size.height);
   const key = view && `${view.x} ${view.y} ${view.zoom}`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a drag stays until the window or the network changes
