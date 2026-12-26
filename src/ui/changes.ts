@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { NewCommunication } from '../shared/domain.ts';
+import type { NewCommunication, Programme, Status } from '../shared/domain.ts';
 import { api, ask, client, type FollowUp, type Home, home } from './api.ts';
 
 const office = api.offices[':officeId'];
@@ -31,8 +31,29 @@ function useChange<V>(officeId: number, send: (value: V) => Promise<Home>, guess
 }
 
 export const useLog = (officeId: number) =>
-  useChange(officeId, (json: NewCommunication) =>
-    ask(office.communications.$post({ param: { officeId: `${officeId}` }, json })),
+  useChange(officeId, async (json: NewCommunication) => {
+    const answer = await ask(office.communications.$post({ param: { officeId: `${officeId}` }, json }));
+    void client.invalidateQueries({ queryKey: ['partnership', officeId, json.partnerId] });
+    return answer;
+  });
+
+type Standing = { partnerId: number; programme: Programme; status: Status | null };
+export const useSetStatus = (officeId: number) =>
+  useChange(
+    officeId,
+    ({ partnerId, programme, status }: Standing) =>
+      ask(
+        office.partners[':partnerId'].programmes[':programme'].$put({
+          param: { officeId: `${officeId}`, partnerId: `${partnerId}`, programme },
+          json: { status },
+        }),
+      ),
+    (before, { partnerId, programme, status }) => ({
+      ...before,
+      partners: before.partners.map((partner) =>
+        partner.id === partnerId ? { ...partner, [programme]: status } : partner,
+      ),
+    }),
   );
 
 export const useFinish = (officeId: number) =>

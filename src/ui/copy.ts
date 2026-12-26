@@ -76,7 +76,6 @@ export const lcs = {
   lastTalked: 'Last talked',
   more: (n: number) => `${n} more`,
   unused: 'Nobody has signed in yet',
-  failed: 'Not loaded. Try again in a moment.',
   allLate: (n: number) => `Show all ${n}`,
 };
 
@@ -146,6 +145,7 @@ export const partner = {
   next: 'What happened next?',
   first: 'Log the first conversation',
   markDone: 'Mark done',
+  reopen: (what: string) => `Open again: ${what}`,
   due: (who: string, day: string) => `${who}, due ${day}`,
   notYet: 'Not a partner yet',
   remove: 'Remove partner',
@@ -248,6 +248,7 @@ export const sync = {
 };
 
 export const problems = {
+  notLoaded: 'Not loaded. Try again in a moment.',
   notFound: { title: 'This page is *not here*', action: 'Go to your network' },
   broken: { title: 'Something *broke* on our side', action: 'Try again' },
 };
@@ -262,6 +263,7 @@ export const spoken = {
   whose: 'Whose follow-ups',
   map: 'Network map',
   key: 'What the strokes mean',
+  chain: 'Conversations, oldest first',
   list: 'Partners, longest without a conversation first',
   lcs: 'Who works with whom, and when they last talked',
   change: (what: string) => `${what}. Change`,

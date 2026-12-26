@@ -1,13 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../aiesec/Avatar.tsx';
-import { useToast } from '../aiesec/Toast.tsx';
 import { type FollowUp, type Home, network } from '../api.ts';
-import { useFinish } from '../changes.ts';
 import { followUps as words } from '../copy.ts';
 import { dueName, useToday } from '../days.ts';
+import { useDone } from '../done.tsx';
 import { placeOf } from '../offices.ts';
 
 const STAYS_TICKED = 600;
@@ -48,9 +47,7 @@ export function FollowUps({ officeId, followUps, members, mayTick, showWho, poin
 
 /** A ticked row stays a moment, so the tick is seen. */
 function useTicks(officeId: number, onGone: () => void) {
-  const finish = useFinish(officeId);
-  const toast = useToast();
-  const navigate = useNavigate();
+  const { done } = useDone(officeId);
   const [ticked, setTicked] = useState<FollowUp[]>([]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -59,42 +56,10 @@ function useTicks(officeId: number, onGone: () => void) {
     setTicked((list) => list.filter((followUp) => followUp.id !== id));
     onGone();
   };
-  const refused = (id: number) => {
-    release(id);
-    toast.show({ tone: 'danger', title: words.failed });
-  };
   const tick = (followUp: FollowUp) => {
     setTicked((list) => [...list, followUp]);
     timers.current.push(setTimeout(release, STAYS_TICKED, followUp.id));
-    const shown = toast.show({
-      title: (
-        <>
-          {words.done}{' '}
-          <button
-            type="button"
-            className="link"
-            onClick={() => {
-              toast.dismiss(shown);
-              navigate({ to: '.', search: (old) => ({ ...old, log: '1', with: followUp.partnerId }) });
-            }}
-          >
-            {words.logIt}
-          </button>
-        </>
-      ),
-      action: {
-        label: words.undo,
-        onClick: () => {
-          toast.dismiss(shown);
-          release(followUp.id);
-          finish.mutate({ followUp, done: false }, { onError: () => refused(followUp.id) });
-        },
-      },
-    });
-    finish.mutateAsync({ followUp, done: true }).catch(() => {
-      toast.dismiss(shown);
-      refused(followUp.id);
-    });
+    done(followUp, () => release(followUp.id));
   };
   return { ticked, tick };
 }

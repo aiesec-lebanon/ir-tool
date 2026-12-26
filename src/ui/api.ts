@@ -28,6 +28,7 @@ export async function ask<R extends ClientResponse<unknown, number, string>>(req
 export type Home = InferResponseType<typeof office.home.$get>;
 export type FollowUp = Home['openFollowUps'][number];
 export type Partner = Home['partners'][number];
+export type Partnership = InferResponseType<(typeof office.partners)[':partnerId']['$get'], 200>;
 
 const signedOut = (error: unknown) => {
   if (!(error instanceof ApiError) || error.status !== 401 || !client.getQueryData(me.queryKey)) return;
@@ -58,6 +59,18 @@ export const network = queryOptions({
 });
 export const home = (officeId: number) =>
   queryOptions({ queryKey: ['home', officeId], queryFn: () => ask(office.home.$get({ param: param(officeId) })) });
+
+export const partnership = (officeId: number, partnerId: number, limit?: number) =>
+  queryOptions({
+    queryKey: ['partnership', officeId, partnerId, ...(limit ? [limit] : [])],
+    queryFn: () =>
+      ask(
+        office.partners[':partnerId'].$get({
+          param: { ...param(officeId), partnerId: `${partnerId}` },
+          query: { limit: `${limit}` },
+        }),
+      ),
+  });
 
 export async function signOut() {
   await fetch('/auth/logout', { method: 'POST' });
