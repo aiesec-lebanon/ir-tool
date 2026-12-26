@@ -1,5 +1,5 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { Link, type LinkProps, useParams } from '@tanstack/react-router';
+import { Link, type LinkProps, useLocation, useParams } from '@tanstack/react-router';
 import { ArrowLeft, Building2, ChartScatter, ChevronDown, Orbit } from 'lucide-react';
 import { useEffect } from 'react';
 import { canEdit, canView, mcOf } from '../../shared/access.ts';
@@ -30,6 +30,9 @@ function useHome(officeId: number): { to: LinkProps; choose: boolean } {
   return { to: { to: '/o/$officeId', params: { officeId } }, choose: false };
 }
 
+/** There the blue button is the one that imports. */
+const useImporting = () => useLocation({ select: ({ pathname }) => pathname.endsWith('/import') });
+
 /** How many of my own follow-ups are late, here and in the browser's tab. */
 function useLate(officeId: number, own: boolean) {
   const { id } = useSuspenseQuery(me).data;
@@ -55,6 +58,7 @@ export function OfficeBar({ officeId }: { officeId: number }) {
   const late = useLate(officeId, own);
   const phone = usePhone();
   const { partnerId } = useParams({ strict: false });
+  const importing = useImporting();
   if (phone && partnerId)
     return (
       <header className="bar ae-body-sm">
@@ -92,12 +96,12 @@ export function OfficeBar({ officeId }: { officeId: number }) {
       )}
       <div className="bar__end">
         <Search officeId={officeId} mayEdit={own} />
-        {own && !phone && (
+        {own && !phone && !importing && (
           <Link className="ae-btn ae-btn--primary" to="." search={(old) => ({ ...old, log: '1' })}>
             {nav.log}
           </Link>
         )}
-        <Account office={name} />
+        <Account office={name} officeId={own ? officeId : undefined} />
       </div>
     </header>
   );
@@ -107,11 +111,12 @@ export function OfficeBar({ officeId }: { officeId: number }) {
 export function BottomBar({ officeId }: { officeId: number }) {
   const { held } = useSuspenseQuery(me).data;
   const { open } = useSuspenseQuery(network).data;
+  const importing = useImporting();
   if (!usePhone()) return null;
   return (
     <nav className="tabs ae-caption" aria-label={spoken.main}>
       <Pages officeId={officeId} signs />
-      {canEdit(held, officeId, open) && (
+      {canEdit(held, officeId, open) && !importing && (
         <Link
           className="ae-btn ae-btn--primary ae-btn--lg ae-body"
           to="."

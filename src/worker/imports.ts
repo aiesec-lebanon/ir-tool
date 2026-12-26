@@ -1,5 +1,5 @@
-import { and, count, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
-import { gist, type ImportedTalk } from '../shared/import.ts';
+import { and, count, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { allOf, gist, type ImportedTalk } from '../shared/import.ts';
 import * as t from './db/schema.ts';
 import type { Db } from './office-store.ts';
 
@@ -31,7 +31,7 @@ export function withoutKnown(db: Db, talks: ImportedTalk[]): ImportedTalk[] {
   const said = new Set<string>();
   return talks.filter((talk) => {
     const { what } = talk.followUp ?? {};
-    const whole = key(talk.partnerId, talk.occurredOn, `${talk.notes}\n${what ?? ''}`);
+    const whole = key(talk.partnerId, talk.occurredOn, allOf(talk.notes, what));
     if (said.has(whole) || here.has(key(talk.partnerId, talk.occurredOn, gist(talk.notes, what)))) return false;
     said.add(whole);
     return true;

@@ -21,7 +21,8 @@ export function placeOf(id: number, { all }: Network): Place {
   };
 }
 
-export const fullName = ({ name, country }: Place) => (country ? `${name}, ${country}` : name);
+export const fullName = ({ name, country }: Pick<Place, 'name' | 'country'>) =>
+  country ? `${name}, ${country}` : name;
 
 export const firstName = (name: string) => name.split(' ')[0] ?? name;
 

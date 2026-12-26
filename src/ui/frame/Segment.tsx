@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 type Props<T extends string> = {
   label: string;
   options: Record<T, ReactNode>;
-  value: T;
+  /** Null: nobody has chosen yet. */
+  value: T | null;
   onChange: (value: T) => void;
 };
 

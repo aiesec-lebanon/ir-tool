@@ -265,6 +265,30 @@ export const importer = {
   dayFirst: { question: 'Which comes first in your dates?', day: 'Day', month: 'Month' },
   nothing: 'No rows in there. Copy the cells, headers too, and paste again.',
   tooMany: 'More than 2,000 rows. Paste it in parts.',
+  tooMuch: 'Too much text for one go. Paste it in parts.',
+  table: 'Pasted rows. Each column shows where it goes.',
+  fields: {
+    ...{ date: 'Date', partner: 'Partner', how: 'How', about: 'About', for: 'For', notes: 'Notes' },
+    ...{ next: 'Follow-up', due: 'Follow-up day', who: 'Follow-up person', done: 'Done on' },
+  },
+  unused: 'Not used',
+  noHeader: 'No header',
+  goes: (header: string) => `${header} goes to`,
+  goesTo: (header: string, field: string) => `${header} goes to ${field}. Change`,
+  missing: { date: 'Choose the column with the date.', partner: 'Choose the column with the partner.' },
+  offer: (what: string) => `${what}?`,
+  leaveOut: (row: number) => `Leave out row ${row}`,
+  takeBack: (row: number) => `Take row ${row} back`,
+  before: 'Rows before',
+  after: 'Rows after',
+  earlier: 'Imported before',
+  size: (day: string, n: number) => `${day}, ${plural(n, 'conversation', 'conversations')}`,
+  sure: {
+    title: 'Undo this import?',
+    why: (n: number) =>
+      `${plural(n, 'conversation goes', 'conversations go')}, with the follow-ups. You cannot undo this.`,
+  },
+  undone: 'Import undone.',
 };
 
 export const search = { label: 'Find an MC or LC', none: 'No office with that name', notYet: 'Not a partner yet' };

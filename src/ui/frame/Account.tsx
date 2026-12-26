@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { LogOut, Moon, Sun } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { FileUp, LogOut, Moon, Sun } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { Avatar } from '../aiesec/Avatar.tsx';
@@ -7,15 +8,27 @@ import { me, signOut } from '../api.ts';
 import { account, spoken } from '../copy.ts';
 import { switchTheme, theme } from './theme.ts';
 
-export function Account({ office }: { office: string }) {
+export function Account({ office, officeId }: { office: string; officeId?: number | undefined }) {
   const { name } = useSuspenseQuery(me).data;
   const [dark, setDark] = useState(theme() === 'dark');
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const bring = (officeId: number) => {
+    setOpen(false);
+    navigate({ to: '/o/$officeId/import', params: { officeId } });
+  };
   const change = () => {
     switchTheme();
     setDark(theme() === 'dark');
   };
   return (
-    <DialogTrigger onOpenChange={() => setDark(theme() === 'dark')}>
+    <DialogTrigger
+      isOpen={open}
+      onOpenChange={(next) => {
+        setDark(theme() === 'dark');
+        setOpen(next);
+      }}
+    >
       <Button className="account" aria-label={spoken.account(name)}>
         <Avatar name={name} decorative />
       </Button>
@@ -29,6 +42,11 @@ export function Account({ office }: { office: string }) {
             </div>
           </div>
           <ul className="ae-profile-menu__list">
+            {officeId && (
+              <Item icon={<FileUp size={20} />} onPress={() => bring(officeId)}>
+                {account.import}
+              </Item>
+            )}
             <Item icon={dark ? <Sun size={20} /> : <Moon size={20} />} onPress={change}>
               {dark ? account.light : account.dark}
             </Item>

@@ -1,11 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 import type { NewCommunication, Programme, Status } from '../shared/domain.ts';
-import { api, ask, client, type FollowUp, type Home, home } from './api.ts';
+import type { ImportedTalk } from '../shared/import.ts';
+import { api, ask, client, type FollowUp, type Home, home, imports } from './api.ts';
 
 const office = api.offices[':officeId'];
 
 /** Shows the guess at once. The server's answer replaces it, and a refusal takes it back. */
-function useChange<V>(officeId: number, send: (value: V) => Promise<Home>, guess?: (home: Home, value: V) => Home) {
+function useChange<V, A extends Home>(
+  officeId: number,
+  send: (value: V) => Promise<A>,
+  guess?: (home: Home, value: V) => Home,
+) {
   const { queryKey } = home(officeId);
   const mutationKey = ['change', officeId];
   return useMutation({
@@ -33,7 +38,7 @@ function useChange<V>(officeId: number, send: (value: V) => Promise<Home>, guess
 }
 
 /** For what the partner page shows besides `home`. */
-async function refreshed(officeId: number, answer: Promise<Home>) {
+async function refreshed<A extends Home>(officeId: number, answer: Promise<A>) {
   const home = await answer;
   void client.invalidateQueries({ queryKey: ['partnership', officeId] });
   return home;
@@ -53,6 +58,20 @@ export const useSave = (officeId: number, id?: number) =>
 export const useDelete = (officeId: number) =>
   useChange(officeId, (id: number) =>
     refreshed(officeId, ask(office.communications[':id'].$delete({ param: { officeId: `${officeId}`, id: `${id}` } }))),
+  );
+
+const whole = async <A extends Home>(officeId: number, answer: Promise<A>) => {
+  const home = await refreshed(officeId, answer);
+  void client.invalidateQueries({ queryKey: imports(officeId).queryKey });
+  return home;
+};
+export const useImport = (officeId: number) =>
+  useChange(officeId, (talks: ImportedTalk[]) =>
+    whole(officeId, ask(office.imports.$post({ param: { officeId: `${officeId}` }, json: { talks } }))),
+  );
+export const useTakeBack = (officeId: number) =>
+  useChange(officeId, (id: number) =>
+    whole(officeId, ask(office.imports[':id'].$delete({ param: { officeId: `${officeId}`, id: `${id}` } }))),
   );
 
 export const useRemovePartner = (officeId: number) =>

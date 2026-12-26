@@ -9,13 +9,10 @@ import {
 } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import { z } from 'zod';
-import { canPartner, canView } from '../shared/access.ts';
+import { canEdit, canPartner, canView } from '../shared/access.ts';
 import { readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
-import { nav } from './copy.ts';
 import { BottomBar, OfficeBar } from './frame/Bar.tsx';
-import { Frame } from './frame/Frame.tsx';
-import { Headline } from './frame/Headline.tsx';
 import { insightsSearch } from './insights/search.ts';
 import { NetworkPage } from './network/page.tsx';
 import { networkSearch } from './network/search.ts';
@@ -102,7 +99,6 @@ const office = createRoute({
     );
   },
 });
-const page = (title: string) => () => <Frame words={<Headline>{title}</Headline>} />;
 const waiting = createRoute({
   getParentRoute: () => office,
   path: '/',
@@ -136,7 +132,14 @@ const insights = createRoute({
   validateSearch: insightsSearch,
   component: lazyRouteComponent(() => import('./insights/page.tsx'), 'InsightsPage'),
 });
-const importer = createRoute({ getParentRoute: () => office, path: '/import', component: page(nav.network) });
+const importer = createRoute({
+  getParentRoute: () => office,
+  path: '/import',
+  beforeLoad: ({ context: { held, offices }, params: { officeId } }) => {
+    if (!canEdit(held, officeId, offices.open)) throw redirect({ to: '/no-access' });
+  },
+  component: lazyRouteComponent(() => import('./import/page.tsx'), 'ImportPage'),
+});
 
 const tree = root.addChildren([
   signIn,

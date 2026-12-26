@@ -1,6 +1,6 @@
 import { runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it, vi } from 'vitest';
-import { gist, type ImportedTalk, withNext } from '../../src/shared/import.ts';
+import { allOf, gist, type ImportedTalk, withNext } from '../../src/shared/import.ts';
 import type { Home } from '../../src/worker/office-store.ts';
 import { lc, mc } from '../fake-expa/world.ts';
 import { as, enter, store } from './people.ts';
@@ -42,6 +42,13 @@ describe('what makes two talks the same', () => {
     expect([gist('Met'), gist(withNext('Met', 'Send draft')), gist('Met', 'Send draft')]).toEqual(Array(3).fill('Met'));
     expect([gist('', 'Send draft'), gist(withNext('', 'Send draft'))]).toEqual(Array(2).fill('Next: Send draft.'));
     expect([gist(''), gist('Next: we meet\nin May')]).toEqual(['', 'Next: we meet\nin May']);
+  });
+
+  it('in one sheet is everything a row says, so two next steps are two rows', () => {
+    const twice = [allOf('Met', 'Send draft'), allOf('Met\nNext: Send draft.')];
+    expect(twice).toEqual(Array(2).fill('Met\nNext: Send draft.'));
+    expect(allOf('', 'Send draft')).toBe('Next: Send draft.');
+    expect(allOf('Met\nNext: Ask them all.', 'Ask them...')).toBe('Met\nNext: Ask them all.');
   });
 });
 
@@ -93,7 +100,9 @@ describe('an import', () => {
   it('leaves out a row that is here, also when its next step has moved into the notes since', async () => {
     const byblos = await office(BYBLOS);
     const [first, second] = [talk({ followUp: next }), talk({ notes: '', followUp: next })];
-    expect((await answer(await byblos.send([first, second, first]))).imported).toMatchObject({ added: 2, already: 1 });
+    const again = talk({ notes: withNext('secret note', next.what) });
+    const { imported } = await answer(await byblos.send([first, second, again]));
+    expect(imported).toMatchObject({ added: 2, already: 1 });
     const later = [
       talk({ notes: withNext('secret note', next.what) }),
       talk({ notes: withNext('', next.what) }),

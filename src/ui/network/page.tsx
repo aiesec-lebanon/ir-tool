@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
-import { List, Orbit } from 'lucide-react';
+import { FileUp, List, Orbit } from 'lucide-react';
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { canEdit } from '../../shared/access.ts';
 import { type FollowUp, type Home, home, me, network } from '../api.ts';
@@ -150,6 +150,7 @@ function Says(props: { home: Home; shown: FollowUp[]; officeId: number; today: s
           <Headline>{firstDay.ready}</Headline>
           <p className="welcome ae-body-lg">{firstDay.from(home.partners.length)}</p>
           {own && <p className="hint ae-body-lg muted">{firstDay.hint}</p>}
+          {own && <BringSheet officeId={officeId} />}
         </>
       );
     case 'empty':
@@ -157,6 +158,7 @@ function Says(props: { home: Home; shown: FollowUp[]; officeId: number; today: s
         <>
           <Headline>{firstDay.empty}</Headline>
           {own && <p className="welcome ae-body-lg muted">{firstDay.emptyHint}</p>}
+          {own && <BringSheet officeId={officeId} />}
         </>
       );
     case 'late':
@@ -186,3 +188,14 @@ function Says(props: { home: Home; shown: FollowUp[]; officeId: number; today: s
       );
   }
 }
+
+const BringSheet = ({ officeId }: { officeId: number }) => (
+  <Link
+    className="welcome__sheet ae-btn ae-btn--lg ae-btn--secondary ae-body"
+    to="/o/$officeId/import"
+    params={{ officeId }}
+  >
+    <FileUp size={20} aria-hidden />
+    {firstDay.import}
+  </Link>
+);

@@ -1,6 +1,6 @@
 import { type Entry, plain } from '../search/find.ts';
 
-const OFFERS = 3;
+const OFFERS = 2;
 
 /** As an answer remembers it, so one answer counts for every row with that name. */
 export const nameKey = (text: string) =>

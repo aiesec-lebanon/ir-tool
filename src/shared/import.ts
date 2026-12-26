@@ -16,6 +16,9 @@ const NEXT = 'Next: ';
 export const gist = (notes: string, what?: string) =>
   notes.replace(/(^|\n)Next: .*$/, '') || notes || (what ? withNext('', what) : '');
 
+/** Everything a row says, whether its next step opened a follow-up or moved to the notes. */
+export const allOf = (notes: string, what?: string) => (what && gist(notes) === notes ? withNext(notes, what) : notes);
+
 /** A next step that opens no follow-up moves to the end of the notes. */
 export function withNext(notes: string, what: string) {
   const next = NEXT + what + (/[.!?]$/.test(what) ? '' : '.');

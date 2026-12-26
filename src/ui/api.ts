@@ -97,6 +97,12 @@ export const insights = (officeId: number, months: number, syncedAt: number | nu
     queryFn: () => ask(office.insights.$get({ param: param(officeId), query: { months: `${months}` } })),
   });
 
+export const imports = (officeId: number) =>
+  queryOptions({
+    queryKey: ['imports', officeId],
+    queryFn: () => ask(office.imports.$get({ param: param(officeId) })),
+  });
+
 export async function signOut() {
   await fetch('/auth/logout', { method: 'POST' });
   location.assign('/signin');

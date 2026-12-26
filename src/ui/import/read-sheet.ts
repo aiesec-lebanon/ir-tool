@@ -157,7 +157,7 @@ export function toImport(rows: Row[], today: string): ImportedTalk[] {
   const latest = new Map<number, Talk>();
   for (const talk of talks) {
     const before = latest.get(talk.partnerId);
-    if (!before || talk.occurredOn >= before.occurredOn) latest.set(talk.partnerId, talk);
+    if (!before || talk.occurredOn > before.occurredOn) latest.set(talk.partnerId, talk);
   }
   return talks.map((talk) => {
     const { next, ...rest } = talk;
