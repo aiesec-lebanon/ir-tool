@@ -1,7 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { getSignedCookie } from 'hono/cookie';
 import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 import { routePath } from 'hono/route';
@@ -9,17 +8,12 @@ import { secureHeaders } from 'hono/secure-headers';
 import type { z } from 'zod';
 import { canEdit, canPartner, canView } from '../shared/access.ts';
 import { followUpPatch, newCommunication, wholeId } from '../shared/domain.ts';
-import { type Directory, loadDirectory, refreshDirectory } from './directory.ts';
+import { type App, auth, readSession } from './auth.ts';
+import { loadDirectory, refreshDirectory } from './directory.ts';
 import { logError } from './log.ts';
 import { storeFor } from './stores.ts';
 
 export { OfficeStore } from './office-store.ts';
-
-export type Session = { id: number; name: string; held: number[]; exp: number };
-type App = {
-  Bindings: Env;
-  Variables: { session: Session; directory: Directory; officeId: number; store: ReturnType<typeof storeFor> };
-};
 
 // The free plan allows 50 calls per request.
 const OFFICES_PER_ANSWER = 40;
@@ -35,9 +29,8 @@ const body = <T extends z.ZodType>(schema: T) =>
 const api = new Hono<App>()
   .use(secureHeaders(), csrf(), bodyLimit({ maxSize: 1024 * 1024 }))
   .use(async (c, next) => {
-    const raw = await getSignedCookie(c, c.env.SESSION_SECRET, 'session', 'host');
-    const session = raw ? (JSON.parse(raw) as Session) : null;
-    if (!session || session.exp < Date.now()) throw new HTTPException(401);
+    const session = await readSession(c);
+    if (!session) throw new HTTPException(401);
     c.set('session', session);
     c.set('directory', await loadDirectory(c.env));
     await next();
@@ -94,7 +87,7 @@ const api = new Hono<App>()
     return 'error' in result ? c.json(result, result.error === 'not_found' ? 404 : 422) : c.json(result);
   });
 
-const app = new Hono<App>().route('/api', api);
+const app = new Hono<App>().route('/api', api).route('/auth', auth);
 app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse();
   logError('unexpected', error, { route: routePath(c) });

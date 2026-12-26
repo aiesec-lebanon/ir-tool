@@ -4,3 +4,5 @@ export function logError(event: string, error: unknown, context: Record<string, 
   console.error({ event, message, ...context });
   return message;
 }
+
+export const logEvent = (event: string, context: Record<string, string | number>) => console.log({ event, ...context });
