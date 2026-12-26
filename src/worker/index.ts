@@ -1,13 +1,13 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 import { routePath } from 'hono/route';
 import { secureHeaders } from 'hono/secure-headers';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { canEdit, canPartner, canView } from '../shared/access.ts';
-import { followUpPatch, newCommunication, wholeId } from '../shared/domain.ts';
+import { followUpPatch, newCommunication, PROGRAMMES, STATUSES, wholeId } from '../shared/domain.ts';
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
 import { logError } from './log.ts';
@@ -25,6 +25,8 @@ const body = <T extends z.ZodType>(schema: T) =>
     const fields = [...new Set(result.error.issues.map((issue) => issue.path.join('.')))];
     return c.json({ error: 'invalid' as const, fields }, 422);
   });
+
+const notFound = (c: Context<App>) => c.json({ error: 'not_found' as const }, 404);
 
 const api = new Hono<App>()
   .use(secureHeaders(), csrf(), bodyLimit({ maxSize: 1024 * 1024 }))
@@ -71,8 +73,20 @@ const api = new Hono<App>()
   })
   .get('/offices/:officeId/partners/:partnerId', async (c) => {
     const partnerId = wholeId.safeParse(c.req.param('partnerId'));
-    return partnerId.success ? c.json(await c.var.store.partner(partnerId.data)) : c.notFound();
+    return partnerId.success ? c.json(await c.var.store.partner(partnerId.data)) : notFound(c);
   })
+  .put(
+    '/offices/:officeId/partners/:partnerId/programmes/:programme',
+    body(z.object({ status: z.enum(STATUSES).nullable() })),
+    async (c) => {
+      const partnerId = wholeId.safeParse(c.req.param('partnerId'));
+      const programme = z.enum(PROGRAMMES).safeParse(c.req.param('programme'));
+      if (!programme.success) return notFound(c);
+      if (!partnerId.success || !canPartner(c.var.officeId, partnerId.data, c.var.directory.all))
+        return c.json({ error: 'unknown_partner' as const }, 422);
+      return c.json(await c.var.store.setStatus(partnerId.data, programme.data, c.req.valid('json').status));
+    },
+  )
   .post('/offices/:officeId/communications', body(newCommunication), async (c) => {
     const input = c.req.valid('json');
     if (!canPartner(c.var.officeId, input.partnerId, c.var.directory.all))
@@ -82,7 +96,7 @@ const api = new Hono<App>()
   })
   .patch('/offices/:officeId/follow-ups/:id', body(followUpPatch), async (c) => {
     const id = wholeId.safeParse(c.req.param('id'));
-    if (!id.success) return c.notFound();
+    if (!id.success) return notFound(c);
     const result = await c.var.store.updateFollowUp(id.data, c.req.valid('json'));
     return 'error' in result ? c.json(result, result.error === 'not_found' ? 404 : 422) : c.json(result);
   });

@@ -82,6 +82,8 @@ describe('who reaches which database', () => {
     expect((await reader('GET', `/offices/${BEIRUT}/partners/${CAIRO}`)).status).toBe(read);
     expect((await reader('POST', `/offices/${BEIRUT}/communications`, call(CAIRO))).status).toBe(403);
     expect((await reader('PATCH', `/offices/${BEIRUT}/follow-ups/1`, { done: true })).status).toBe(403);
+    const status = `/offices/${BEIRUT}/partners/${CAIRO}/programmes/gv`;
+    expect((await reader('PUT', status, { status: 'active' })).status).toBe(403);
   });
 
   it('does not let an LC look up', async () => {
@@ -166,6 +168,25 @@ describe('logging a conversation', () => {
     const refused = await me('POST', `/offices/${BEIRUT}/communications`, bad);
     expect(refused.status).toBe(422);
     expect(await refused.json()).toEqual({ error: 'invalid', fields: ['occurredOn', 'followUp.what'] });
+  });
+});
+
+describe('a status', () => {
+  const put = async (partnerId: number, programme: string, status: unknown) =>
+    (await as([BEIRUT]))('PUT', `/offices/${BEIRUT}/partners/${partnerId}/programmes/${programme}`, { status });
+
+  it('is set, cleared, and makes a partner of an office that was none', async () => {
+    await enter(BEIRUT, 1);
+    const statuses = async (status: string | null) =>
+      (await (await put(KRAKOW, 'gte', status)).json<Home>()).partners.find(({ id }) => id === KRAKOW);
+    expect(await statuses('prospect')).toMatchObject({ gte: 'prospect' });
+    expect(await statuses(null)).toMatchObject({ gte: null });
+  });
+
+  it('is refused for an office of the same MC, an unknown programme and an unknown status', async () => {
+    expect((await put(BYBLOS, 'gv', 'active')).status).toBe(422);
+    expect((await put(CAIRO, 'igv', 'active')).status).toBe(404);
+    expect((await put(CAIRO, 'gv', 'great')).status).toBe(422);
   });
 });
 
