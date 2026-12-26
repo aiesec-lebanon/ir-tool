@@ -11,6 +11,7 @@
     "dev": "pnpm run --parallel \"/^dev:/\"",
     "dev:app": "cf dev",
     "dev:expa": "node test/fake-expa/server.ts",
+    "seed": "node scripts/seed.ts",
     "build": "cf build",
     "types": "cf workers types -q",
     "check": "pnpm types && biome check . && tsc -p . && vitest run",
