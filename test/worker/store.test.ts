@@ -3,6 +3,7 @@ import { env, exports } from 'cloudflare:workers';
 import { generateSignedCookie } from 'hono/cookie';
 import { describe, expect, it, vi } from 'vitest';
 import { newCommunication } from '../../src/shared/domain.ts';
+import { monthsBack } from '../../src/shared/exchange.ts';
 import { loadDirectory } from '../../src/worker/directory.ts';
 import type { OfficeStore } from '../../src/worker/office-store.ts';
 import { placeOf, storeFor } from '../../src/worker/stores.ts';
@@ -401,6 +402,70 @@ describe('an MC and its LCs on one page', () => {
     const text = await answer.text();
     expect(text).toContain('Send the contract');
     expect(text).not.toContain('secret note');
+  });
+});
+
+describe('the numbers for Insights', () => {
+  const TRIPOLI = lc('Tripoli');
+  const month = (back: number) => monthsBack(back + 1)[back] ?? '';
+  type Numbers = { months: string[]; finished: unknown[]; conversations: unknown[]; hosts: unknown[] };
+  const read = async (held: number, months: number | string) =>
+    (await as([held]))('GET', `/offices/${TRIPOLI}/insights?months=${months}`);
+
+  it('count the period asked for, and hold no word anyone wrote', async () => {
+    await enter(TRIPOLI, 1);
+    const me = await as([TRIPOLI]);
+    const log = async (change: object) =>
+      (await me('POST', `/offices/${TRIPOLI}/communications`, { ...call(CAIRO), ...change })).json<Home>();
+    const { openFollowUps } = await log({ occurredOn: `${month(0)}-01` });
+    await log({ occurredOn: `${month(2)}-28`, programme: null, followUp: null });
+    await log({ occurredOn: `${month(2)}-01`, programme: null, followUp: null });
+    await log({ occurredOn: `${month(3)}-28`, followUp: null });
+    await me('PATCH', `/offices/${TRIPOLI}/follow-ups/${openFollowUps[0]?.id}`, { done: true });
+
+    const answer = await read(TRIPOLI, 3);
+    const text = await answer.clone().text();
+    expect(text).not.toMatch(/secret note|Send the contract/);
+    const { months, finished, conversations } = await answer.json<Numbers>();
+    expect(months).toEqual([month(2), month(1), month(0)]);
+    expect(finished).toEqual([{ assigneeId: 1, programme: 'gta', days: 0 }]);
+    expect(conversations).toHaveLength(2);
+    expect(conversations).toEqual(
+      expect.arrayContaining([
+        { partnerId: CAIRO, programme: 'gta', month: month(0), count: 1 },
+        { partnerId: CAIRO, programme: null, month: month(2), count: 2 },
+      ]),
+    );
+    expect((await (await read(TRIPOLI, 6)).json<Numbers>()).conversations).toHaveLength(3);
+  });
+
+  it('take the days between a follow-up and its end, and the EPs of the months inside', async () => {
+    await runInDurableObject(await store(TRIPOLI), (_, { storage: { sql } }) => {
+      sql.exec('update follow_ups set created_at = completed_at - 5 * 86400000 where completed_at is not null');
+      sql.exec('delete from exchange');
+      const counts = { gv: { applied: 3, approved: 2, realized: 1 } };
+      const add = (id: number, months: object) =>
+        sql.exec(
+          'insert into exchange (host_id, host_mc_id, months) values (?, ?, ?)',
+          id,
+          EGYPT,
+          JSON.stringify(months),
+        );
+      add(CAIRO, { [month(1)]: counts, [month(5)]: counts });
+      add(lc('Alexandria'), { [month(5)]: counts });
+    });
+    const { finished, hosts } = await (await read(TRIPOLI, 3)).json<Numbers>();
+    expect(finished).toMatchObject([{ days: 5 }]);
+    expect(hosts).toEqual([
+      { id: CAIRO, mcId: EGYPT, months: { [month(1)]: { gv: { applied: 3, approved: 2, realized: 1 } } } },
+    ]);
+  });
+
+  it('are for those who may read the office, over a period there is', async () => {
+    expect((await read(LEBANON, 12)).status).toBe(200);
+    expect((await read(BEIRUT, 12)).status).toBe(403);
+    expect((await read(EGYPT, 12)).status).toBe(403);
+    expect([(await read(TRIPOLI, 5)).status, (await read(TRIPOLI, '')).status]).toEqual([422, 422]);
   });
 });
 

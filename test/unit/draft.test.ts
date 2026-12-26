@@ -118,7 +118,10 @@ describe('a draft', () => {
       ...{ id: 7, partnerId: 103, authorId: 2, programme: null, occurredOn: '2027-01-03', notes: 'They signed.' },
       ...{ type: 'call', topic: 'ep_case', importId: null, createdAt: '', followUps: [] },
     };
-    const open = { id: 9, what: 'Call back', dueOn: '2027-01-08', assigneeId: 2, partnerId: 103, communicationId: 7 };
+    const open = {
+      ...{ id: 9, what: 'Call back', dueOn: '2027-01-08', assigneeId: 2 },
+      ...{ partnerId: 103, communicationId: 7, programme: null },
+    };
     const saved = draftOf(talk, open, 1);
     expect(saved).toMatchObject({ next: '2027-01-08', what: 'Call back', assigneeId: 2, notes: 'They signed.' });
     expect(draftOf(talk, undefined, 1)).toMatchObject({ next: 'nothing', assigneeId: 1 });

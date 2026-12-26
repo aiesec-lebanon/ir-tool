@@ -22,6 +22,7 @@ const due = (partnerId: number, dueOn: string): FollowUp => ({
   assigneeId: 1,
   partnerId,
   communicationId: 1,
+  programme: null,
 });
 const [EGYPT, BRAZIL, CAIRO, POLAND] = [mc('Egypt'), mc('Brazil'), lc('Cairo'), mc('Poland')];
 const partners = [

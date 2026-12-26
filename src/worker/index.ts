@@ -15,6 +15,7 @@ import {
   STATUSES,
   wholeId,
 } from '../shared/domain.ts';
+import { PERIODS } from '../shared/exchange.ts';
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
 import { logError } from './log.ts';
@@ -91,6 +92,11 @@ const api = new Hono<App>()
       if (!partnerId.success) return notFound(c);
       return c.json(await c.var.store.partner(partnerId.data, c.req.valid('query').limit));
     },
+  )
+  .get(
+    '/offices/:officeId/insights',
+    valid('query', z.object({ months: z.coerce.number().pipe(z.literal(PERIODS)) })),
+    async (c) => c.json(await c.var.store.insights(c.req.valid('query').months)),
   )
   .put(
     '/offices/:officeId/partners/:partnerId/programmes/:programme',

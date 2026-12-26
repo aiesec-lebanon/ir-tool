@@ -65,7 +65,7 @@ export function Talk({ officeId, home, mayEdit, talk, opens = false }: TalkProps
         <Next
           key={followUp.id}
           officeId={officeId}
-          followUp={{ ...followUp, partnerId: talk.partnerId }}
+          followUp={{ ...followUp, partnerId: talk.partnerId, programme: talk.programme }}
           // The home answer knows first what was just marked done.
           open={followUp === open}
           mayReopen={mayEdit && !open}

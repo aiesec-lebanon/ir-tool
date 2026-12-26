@@ -32,6 +32,7 @@ export type Home = InferResponseType<typeof office.home.$get>;
 export type FollowUp = Home['openFollowUps'][number];
 export type Partner = Home['partners'][number];
 export type Overview = InferResponseType<typeof office.overview.$get, 200>;
+export type Insights = InferResponseType<typeof office.insights.$get, 200>;
 export type Partnership = InferResponseType<(typeof office.partners)[':partnerId']['$get'], 200>;
 
 const signedOut = (error: unknown) => {
@@ -87,6 +88,12 @@ export const partnership = (officeId: number, partnerId: number, limit?: number)
           query: { limit: `${limit}` },
         }),
       ),
+  });
+
+export const insights = (officeId: number, months: number) =>
+  queryOptions({
+    queryKey: ['insights', officeId, months],
+    queryFn: () => ask(office.insights.$get({ param: param(officeId), query: { months: `${months}` } })),
   });
 
 export async function signOut() {

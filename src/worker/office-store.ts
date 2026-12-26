@@ -24,6 +24,7 @@ import {
   type Tally,
 } from './exchange.ts';
 import { outgoingPage, type Sender } from './expa.ts';
+import { insightsOf } from './insights.ts';
 import { logError } from './log.ts';
 
 const HOUR = 3_600_000;
@@ -100,6 +101,10 @@ export class OfficeStore extends DurableObject<Env> {
       })),
       months: sentTo(this.db, partnerId),
     };
+  }
+
+  insights(months: number) {
+    return insightsOf(this.db, months);
   }
 
   log(authorId: number, { followUp, ...communication }: NewCommunication) {
@@ -255,6 +260,7 @@ function readHome(db: Db, { lastOkAt, jobs, error }: SyncState) {
         assigneeId: t.followUps.assigneeId,
         partnerId: t.communications.partnerId,
         communicationId: t.followUps.communicationId,
+        programme: t.communications.programme,
       })
       .from(t.followUps)
       .innerJoin(t.communications, eq(t.followUps.communicationId, t.communications.id))

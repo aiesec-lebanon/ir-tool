@@ -19,6 +19,7 @@ const due = (dueOn: string): FollowUp => ({
   assigneeId: 1,
   partnerId: 103,
   communicationId: 1,
+  programme: null,
 });
 const office = (change: Partial<Home> = {}): Home => ({
   members: [{ id: 1, name: 'Lina', here: true }],
