@@ -10,6 +10,8 @@ export const PROGRAMME: Record<Programme, string> = {
   gte: 'Global Teacher',
 };
 
+export const PROGRAMME_SHORT: Record<Programme, string> = { gv: 'Volunteer', gta: 'Talent', gte: 'Teacher' };
+
 export const STATUS: Record<Status, { name: string; means: string }> = {
   prospect: { name: 'Prospect', means: 'Talking, nothing agreed yet' },
   active: { name: 'Active', means: 'EPs go there, or a deal is on' },
@@ -267,6 +269,7 @@ export const spoken = {
   map: 'Network map',
   key: 'What the strokes mean',
   chain: 'Conversations, oldest first',
+  chainDown: 'Conversations, newest first',
   list: 'Partners, longest without a conversation first',
   lcs: 'Who works with whom, and when they last talked',
   change: (what: string) => `${what}. Change`,

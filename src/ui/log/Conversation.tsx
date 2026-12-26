@@ -10,8 +10,9 @@ import { Calendar } from '../aiesec/Calendar.tsx';
 import { Toast, useToast } from '../aiesec/Toast.tsx';
 import { type Home, me, network, type Partnership } from '../api.ts';
 import { useSave } from '../changes.ts';
-import { search as finder, PROGRAMME, spoken, TOPIC, TYPE, log as words } from '../copy.ts';
+import { search as finder, PROGRAMME, PROGRAMME_SHORT, spoken, TOPIC, TYPE, log as words } from '../copy.ts';
 import { addDays, dayName, dueWhen, useToday } from '../days.ts';
+import { usePhone } from '../frame/media.ts';
 import { viewsOf } from '../network/partners.ts';
 import { firstName, fullName, placeOf } from '../offices.ts';
 import { Ring } from '../ring/Ring.tsx';
@@ -60,6 +61,7 @@ export function Conversation({ officeId, home, about, talk, kept, onClose, onSav
   const whatField = useRef<HTMLInputElement>(null);
   const ids = useId();
   const [tried, setTried] = useState(false);
+  const phone = usePhone();
 
   const partnerOf = (id: number | null) => home.partners.find((partner) => partner.id === id);
   const [start] = useState<Draft>(() =>
@@ -155,12 +157,13 @@ export function Conversation({ officeId, home, about, talk, kept, onClose, onSav
     });
   };
 
-  const happened =
+  const day = dayName(draft.occurredOn, today);
+  const [happened, short] =
     draft.occurredOn === today
-      ? words.happened.today
+      ? [words.happened.today, words.happened.phone.today]
       : draft.occurredOn === addDays(today, -1)
-        ? words.happened.yesterday
-        : words.happened.on(dayName(draft.occurredOn, today));
+        ? [words.happened.yesterday, words.happened.phone.yesterday]
+        : [words.happened.on(day), day];
 
   return (
     <form
@@ -173,17 +176,18 @@ export function Conversation({ officeId, home, about, talk, kept, onClose, onSav
       noValidate
     >
       <header className="panel__head">
-        <h2 className="ae-h3" id="log-title">
+        <h2 className={phone ? 'ae-h4' : 'ae-h3'} id="log-title">
           {talk ? words.editTitle : words.title}
         </h2>
         <DayButton
           className="ae-btn ae-btn--ghost ae-body panel__day"
           label={words.happened.pick}
+          name={happened}
           value={draft.occurredOn}
           max={today}
           onPick={(occurredOn) => set({ occurredOn })}
         >
-          {happened}
+          {phone ? short : happened}
           <ChevronDown size={18} aria-hidden />
         </DayButton>
         <button type="button" className="ae-btn ae-btn--ghost ae-btn--icon" aria-label={spoken.close} onClick={onClose}>
@@ -269,11 +273,12 @@ export function Conversation({ officeId, home, about, talk, kept, onClose, onSav
                 key={programme}
                 type="button"
                 className="pick ae-body-sm"
+                aria-label={PROGRAMME[programme]}
                 aria-pressed={draft.programme === programme}
                 onClick={() => set({ programme: draft.programme === programme ? null : programme })}
               >
                 <i className="swatch" data-programme={programme} />
-                {PROGRAMME[programme]}
+                {phone ? PROGRAMME_SHORT[programme] : PROGRAMME[programme]}
               </button>
             ))}
           </div>
@@ -288,7 +293,7 @@ export function Conversation({ officeId, home, about, talk, kept, onClose, onSav
           <textarea
             id={`${ids}-notes`}
             className="field ae-body"
-            rows={5}
+            rows={phone ? 2 : 5}
             maxLength={4000}
             value={draft.notes}
             aria-describedby={`${ids}-hint`}
@@ -379,6 +384,8 @@ export function Conversation({ officeId, home, about, talk, kept, onClose, onSav
 type DayProps = {
   className: string;
   label: string;
+  /** For a screen reader, when less is shown. */
+  name?: string;
   value: string | null;
   min?: string;
   max?: string;
@@ -386,10 +393,10 @@ type DayProps = {
   children: React.ReactNode;
 };
 
-function DayButton({ className, label, value, onPick, children, ...range }: DayProps) {
+function DayButton({ className, label, name, value, onPick, children, ...range }: DayProps) {
   return (
     <DialogTrigger>
-      <AriaButton className={className} data-selected={value !== null || undefined}>
+      <AriaButton className={className} aria-label={name} data-selected={value !== null || undefined}>
         {children}
       </AriaButton>
       <Popover className="ae-popover ae-popover--calendar" placement="bottom end" offset={6}>

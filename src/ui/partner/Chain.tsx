@@ -19,9 +19,8 @@ type Talks = Partnership['communications'];
 type TalkNode = Node<TalkProps & { first: boolean }, 'talk'>;
 type NextNode = Node<{ words: string; alone: boolean }, 'next'>;
 
-type Props = {
+export type ChainProps = {
   officeId: number;
-  partnerId: number;
   home: Home;
   mayEdit: boolean;
   /** Newest first. */
@@ -30,7 +29,7 @@ type Props = {
   onMore: () => void;
 };
 
-export default function Chain({ officeId, home, mayEdit, talks, total, onMore }: Props) {
+export default function Chain({ officeId, home, mayEdit, talks, total, onMore }: ChainProps) {
   const [ref, size] = useSize<HTMLDivElement>();
   const nodes = useMemo(() => {
     const steps = talks.map(

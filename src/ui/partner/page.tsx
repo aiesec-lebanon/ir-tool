@@ -9,10 +9,12 @@ import { log, network as map, problems, partner as words } from '../copy.ts';
 import { ago, useToday } from '../days.ts';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
+import { usePhone } from '../frame/media.ts';
 import { Question } from '../frame/Question.tsx';
 import { viewsOf } from '../network/partners.ts';
 import { placeOf } from '../offices.ts';
 import { Ring } from '../ring/Ring.tsx';
+import { Down } from './Down.tsx';
 import { Statuses } from './Statuses.tsx';
 
 const Chain = lazy(() => import('./Chain.tsx'));
@@ -41,7 +43,8 @@ function Shown({ officeId, partnerId, home }: { officeId: number; partnerId: num
     placeholderData: keepPreviousData,
   });
   const { name, country } = placeOf(partnerId, offices);
-  const back = (
+  const phone = usePhone();
+  const back = !phone && (
     <Link className="back ae-body-sm" to="/o/$officeId" params={{ officeId }}>
       <ArrowLeft size={16} aria-hidden />
       {words.back}
@@ -67,41 +70,56 @@ function Shown({ officeId, partnerId, home }: { officeId: number; partnerId: num
     );
 
   const talked = view.lastOn ? words.lastTalked(ago(view.lastOn, today)) : map.neverTalked;
+  const stands = (
+    <>
+      <Statuses officeId={officeId} partnerId={partnerId} statuses={view.statuses} mayEdit={mayEdit} />
+      {mayEdit && data && <Remove {...{ officeId, partnerId, name }} talks={data.total} />}
+    </>
+  );
+  const chain = data && {
+    ...{ officeId, home, mayEdit },
+    talks: data.communications,
+    total: data.total,
+    onMore: () => !isPlaceholderData && setLimit(Math.min(limit * 4, MOST)),
+  };
   return (
     <Frame
       words={
         <>
           {back}
           <div className="who">
-            <Ring statuses={view.statuses} late={view.late} size={88} />
+            <Ring statuses={view.statuses} late={view.late} size={phone ? 72 : 88} />
             <div>
               <h1 className="ae-h1">
                 <strong>{name}</strong>
               </h1>
-              <p className="ae-body muted">{country ? `${country}. ${talked}` : talked}</p>
+              <p className={phone ? 'ae-body-sm muted' : 'ae-body muted'}>
+                {country ? `${country}. ${talked}` : talked}
+              </p>
             </div>
           </div>
-          <Statuses officeId={officeId} partnerId={partnerId} statuses={view.statuses} mayEdit={mayEdit} />
-          {mayEdit && data && <Remove {...{ officeId, partnerId, name }} talks={data.total} />}
+          {!phone && stands}
         </>
       }
       picture={
-        data ? (
-          <Suspense>
-            <Chain
-              {...{ officeId, partnerId, home, mayEdit }}
-              talks={data.communications}
-              total={data.total}
-              onMore={() => !isPlaceholderData && setLimit(Math.min(limit * 4, MOST))}
-            />
-          </Suspense>
-        ) : isError ? (
-          <p className="picture__says ae-body muted">{problems.notLoaded}</p>
-        ) : (
-          <div className="picture__says">
-            <Waiting />
-          </div>
-        )
+        <>
+          {chain ? (
+            phone ? (
+              <Down {...chain} />
+            ) : (
+              <Suspense>
+                <Chain {...chain} />
+              </Suspense>
+            )
+          ) : isError ? (
+            <p className="picture__says ae-body muted">{problems.notLoaded}</p>
+          ) : (
+            <div className="picture__says">
+              <Waiting />
+            </div>
+          )}
+          {phone && stands}
+        </>
       }
     />
   );

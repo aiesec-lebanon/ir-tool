@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { type Home, network } from '../api.ts';
 import { spoken } from '../copy.ts';
+import { usePhone } from '../frame/media.ts';
 import { fullName, placeOf } from '../offices.ts';
 import { Talk, type TalkShown } from '../partner/Talk.tsx';
 
@@ -26,7 +27,7 @@ export function Reading({ officeId, home, talk, onClose }: Props) {
         </button>
       </header>
       <div className="panel__body panel__body--read">
-        <div>
+        <div className={usePhone() ? 'vstep' : undefined}>
           <Talk officeId={officeId} home={home} talk={talk} mayEdit={false} />
         </div>
       </div>

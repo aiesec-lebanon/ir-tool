@@ -5,6 +5,7 @@ import type { Home, Partnership } from '../api.ts';
 import { PROGRAMME, TOPIC, TYPE, followUps as told, partner as words } from '../copy.ts';
 import { dayName, daysBetween, dueName, useToday } from '../days.ts';
 import { useDone } from '../done.tsx';
+import { usePhone } from '../frame/media.ts';
 import { HOW } from '../log/how.ts';
 import { firstName } from '../offices.ts';
 
@@ -89,6 +90,7 @@ type NextProps = {
 function Next({ officeId, followUp, open, mayReopen, who, mayEdit }: NextProps) {
   const today = useToday();
   const { done, reopen } = useDone(officeId);
+  const phone = usePhone();
   const { what, dueOn } = followUp;
   const late = daysBetween(dueOn, today);
   if (!open)
@@ -115,15 +117,22 @@ function Next({ officeId, followUp, open, mayReopen, who, mayEdit }: NextProps) 
       ) : (
         <span className="bead-open" />
       )}
-      <div className="ae-body-sm">
+      <div className={phone ? 'ae-body' : 'ae-body-sm'}>
         <p className="step__what">{what}</p>
-        <p className="muted">{words.due(who, late > 0 ? dayName(dueOn, today) : dueName(dueOn, today))}</p>
-        {mayEdit && (
+        {!(phone && late > 0) && (
+          <p className="muted">{words.due(who, late > 0 ? dayName(dueOn, today) : dueName(dueOn, today))}</p>
+        )}
+        {mayEdit && !phone && (
           <Button size="sm" iconStart={<Check size={16} aria-hidden />} onClick={() => done(followUp)}>
             {words.markDone}
           </Button>
         )}
       </div>
+      {mayEdit && phone && (
+        <Button size="lg" iconOnly aria-label={told.markDone(what)} onClick={() => done(followUp)}>
+          <Check size={20} aria-hidden />
+        </Button>
+      )}
     </div>
   );
 }
