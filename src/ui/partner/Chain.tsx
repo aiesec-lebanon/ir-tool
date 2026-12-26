@@ -51,7 +51,8 @@ export default function Chain({ officeId, home, mayEdit, talks, total, onMore }:
   }, [officeId, home, mayEdit, talks, total]);
 
   const oldest = LEFT + Math.max(0, total - 1) * STEP;
-  const newest = Math.min(oldest, (size?.width ?? 0) - (mayEdit ? AFTER.edit : AFTER.view));
+  const room = (size?.width ?? 0) - LEFT - (mayEdit ? AFTER.edit : AFTER.view);
+  const newest = Math.min(oldest, LEFT + Math.max(0, Math.floor(room / STEP)) * STEP);
   return (
     <div ref={ref} className="chain">
       {size && nodes.length > 0 && (
