@@ -3,7 +3,7 @@ import { CalendarDays, ChevronDown, X } from 'lucide-react';
 import { type FormEvent, useId, useMemo, useRef, useState } from 'react';
 import { Button as AriaButton, Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { canPartner } from '../../shared/access.ts';
-import { PROGRAMMES, TOPICS, TYPES } from '../../shared/domain.ts';
+import { MOST_NOTES, MOST_WHAT, PROGRAMMES, TOPICS, TYPES } from '../../shared/domain.ts';
 import { Avatar } from '../aiesec/Avatar.tsx';
 import { Button } from '../aiesec/Button.tsx';
 import { Calendar } from '../aiesec/Calendar.tsx';
@@ -294,7 +294,7 @@ export function Conversation({ officeId, home, about, talk, kept, onClose, onSav
             id={`${ids}-notes`}
             className="field ae-body"
             rows={phone ? 2 : 5}
-            maxLength={4000}
+            maxLength={MOST_NOTES}
             value={draft.notes}
             aria-describedby={`${ids}-hint`}
             onChange={(event) => set({ notes: event.target.value })}
@@ -337,7 +337,7 @@ export function Conversation({ officeId, home, about, talk, kept, onClose, onSav
                 aria-invalid={open.includes('what') || undefined}
                 aria-describedby={describedBy('what')}
                 placeholder={words.what}
-                maxLength={80}
+                maxLength={MOST_WHAT}
                 value={draft.what}
                 onChange={(event) => set({ what: event.target.value })}
               />

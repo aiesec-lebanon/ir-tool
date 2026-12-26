@@ -6,7 +6,7 @@ export type Entry = Place & { group: number; key: string; countryKey: string };
 const AT_MOST = 50;
 
 /** "sao" finds São Paulo. */
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+export const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 /** Partners first, then MCs, then LCs. */
 export function entries(offices: Network, among: Offices, allowed: (id: number) => boolean, partners: number[] = []) {

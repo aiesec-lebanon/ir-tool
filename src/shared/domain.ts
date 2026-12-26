@@ -8,11 +8,14 @@ export const TOPICS = ['relationship', 'ep_case', 'partnership_deal'] as const;
 export type Programme = (typeof PROGRAMMES)[number];
 export type Status = (typeof STATUSES)[number];
 
+export const MOST_NOTES = 4000;
+export const MOST_WHAT = 80;
+
 export const wholeId = z.coerce.number().int().positive();
 export const day = z.iso.date();
 
 export const newFollowUp = z.object({
-  what: z.string().trim().min(1).max(80),
+  what: z.string().trim().min(1).max(MOST_WHAT),
   dueOn: day,
   assigneeId: wholeId,
 });
@@ -25,7 +28,7 @@ export const newCommunication = z.object({
   topic: z.enum(TOPICS),
   programme: z.enum(PROGRAMMES).nullable(),
   occurredOn: day,
-  notes: z.string().trim().max(4000),
+  notes: z.string().trim().max(MOST_NOTES),
   followUp: newFollowUp.nullable(),
 });
 export type NewCommunication = z.infer<typeof newCommunication>;
@@ -35,7 +38,7 @@ export const communicationPatch = newCommunication.partial().refine((p) => Objec
 export type CommunicationPatch = z.infer<typeof communicationPatch>;
 
 export const followUpPatch = z
-  .object({ done: z.boolean(), dueOn: day, assigneeId: wholeId, what: z.string().trim().min(1).max(80) })
+  .object({ done: z.boolean(), dueOn: day, assigneeId: wholeId, what: z.string().trim().min(1).max(MOST_WHAT) })
   .partial()
   .refine((p) => Object.keys(p).length > 0);
 export type FollowUpPatch = z.infer<typeof followUpPatch>;
