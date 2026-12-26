@@ -1,7 +1,9 @@
 import { PROGRAMMES, type Programme } from '../../shared/domain.ts';
-import { PROGRAMME, spoken } from '../copy.ts';
+import { PROGRAMME, PROGRAMME_SHORT, spoken } from '../copy.ts';
+import { usePhone } from '../frame/media.ts';
 
 export function Programmes({ off, onChange }: { off: Programme[]; onChange: (off: Programme[]) => void }) {
+  const names = usePhone() ? PROGRAMME_SHORT : PROGRAMME;
   const press = (programme: Programme) =>
     onChange(PROGRAMMES.filter((p) => (p === programme ? !off.includes(p) : off.includes(p))));
   return (
@@ -16,7 +18,7 @@ export function Programmes({ off, onChange }: { off: Programme[]; onChange: (off
           onClick={() => press(programme)}
         >
           <i className="swatch" data-programme={programme} />
-          {PROGRAMME[programme]}
+          {names[programme]}
         </button>
       ))}
     </div>

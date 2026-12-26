@@ -1203,30 +1203,100 @@ textarea.field {
 .insight h2 strong {
   font-weight: 900;
 }
-.lane {
-  display: grid;
-  grid-template-columns: 112px 1fr 96px;
-  align-items: center;
-  height: 60px;
+.insights {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 64px);
 }
-.lane__track {
+.insight:last-child {
+  flex: 1;
+}
+.insight .filter {
+  height: 48px;
+  margin-bottom: 36px;
+}
+.period button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 300;
+  text-align: start;
+}
+.insight h1 + h2 {
+  margin-top: var(--ae-space-8);
+}
+.lanes {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.lanes :is(th, td) {
+  height: 60px;
+  padding: 0;
+  text-align: start;
+  font-weight: inherit;
+}
+.lanes thead th {
+  height: 24px;
+}
+.lanes :is(th, td):first-child {
+  width: 112px;
+}
+.lanes :is(th, td):last-child {
+  width: 96px;
+  text-align: end;
+}
+.lane {
   position: relative;
+  display: block;
   height: 100%;
 }
-.lane__track::before {
+.lanes tbody .lane::before {
   content: "";
   position: absolute;
   inset: 50% 0 auto;
   height: 1px;
   background: var(--ae-border-strong);
 }
-.lane--head .lane__track::before {
-  display: none;
-}
-.lane__track > * {
+.lane > * {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
+}
+.lane > b {
+  padding-inline: 6px;
+  background: var(--ae-bg-subtle);
+  color: var(--ae-text);
+}
+.lane > .lane__today {
+  width: 2px;
+  height: 100%;
+  background: var(--ae-ink);
+}
+.lane > [data-over] {
+  outline: 2px solid var(--ae-bg-subtle);
+}
+.standing th:first-child {
+  width: 13%;
+}
+.standing tbody :is(th, td) {
+  height: 52px;
+}
+.chart.standing td {
+  padding-inline-end: var(--ae-space-5);
+}
+.standing__name {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-2);
+}
+.standing__cell {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
 }
 .dot {
   width: 12px;
@@ -1576,6 +1646,22 @@ textarea.field {
     min-height: 836px;
     overflow-x: auto;
   }
+  .insight > .picture {
+    min-height: 0;
+  }
+  .insight:last-child {
+    grid-template-rows: auto 1fr;
+  }
+  .insight > .words {
+    padding-block: var(--ae-space-7) var(--ae-space-5);
+  }
+  .insight + .insight > .words {
+    padding-top: var(--ae-space-6);
+  }
+  .insight > .picture,
+  .insight + .insight > .picture {
+    padding-block: var(--ae-space-6);
+  }
   .bar {
     gap: var(--ae-space-5);
     padding-inline: var(--ae-space-5);
@@ -1669,6 +1755,52 @@ textarea.field {
     min-height: 0;
     padding: var(--ae-space-5) var(--ae-space-4) 0;
     background: none;
+  }
+  .insight > .words,
+  .insight + .insight > .words {
+    padding-block: var(--ae-space-5) 0;
+  }
+  .insight > .picture,
+  .insight + .insight > .picture {
+    padding: var(--ae-space-4) var(--ae-space-4) var(--ae-space-5);
+  }
+  .insight h2 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .insight h1 + h2 {
+    margin-top: var(--ae-space-5);
+  }
+  .insight .filter {
+    gap: var(--ae-space-5);
+    margin-bottom: var(--ae-space-4);
+  }
+  .period button {
+    min-height: 44px;
+  }
+  .lanes :is(th, td):first-child,
+  .lanes :is(th, td):last-child {
+    width: 64px;
+  }
+  .lane > .bead-late {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+  .lane > :is(b, .dot) {
+    background: var(--ae-bg);
+  }
+  .lane > :is(.bead-late, [data-over]) {
+    outline: 2px solid var(--ae-bg);
+  }
+  .standing th:first-child {
+    width: 76px;
+  }
+  .chart.standing td {
+    padding-inline-end: var(--ae-space-2);
+  }
+  .standing__cell {
+    grid-template-columns: 24px 1fr;
   }
   .dues {
     margin-top: var(--ae-space-2);

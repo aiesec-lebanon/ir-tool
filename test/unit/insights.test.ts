@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { FollowUp, Home, Insights, Partner } from '../../src/ui/api.ts';
-import { lanes, median, outcomes, percent, standing, talks } from '../../src/ui/insights/numbers.ts';
+import {
+  lanes,
+  median,
+  outcomes,
+  percent,
+  placesOn,
+  standing,
+  TODAY_AT,
+  talks,
+} from '../../src/ui/insights/numbers.ts';
 import { networkOf } from '../../src/ui/offices.ts';
 import { lc, mc, OFFICES } from '../fake-expa/world.ts';
 
@@ -68,6 +77,18 @@ describe('follow-ups by person', () => {
     const { late, open, people } = lanes(home, finished, ['gte'], TODAY);
     expect([late, open]).toEqual([1, 3]);
     expect(people.map(({ name, usually }) => [name, usually])).toEqual([['Lina', 2]]);
+  });
+});
+
+describe('a day on the line', () => {
+  it('is a third of the way for today, and waits at the edge when it is far off', () => {
+    expect(TODAY_AT).toBeCloseTo(100 / 3);
+    expect(placesOn([-40, -7, 0, 14]).map(({ left }) => Math.round(left))).toEqual([0, 0, 33, 100]);
+  });
+
+  it('moves aside for another one, never further than a few steps', () => {
+    expect(placesOn([-40, -9, 3, 3, 20, 14]).map(({ aside }) => aside)).toEqual([0, 7, 0, 7, 0, -7]);
+    expect(Math.max(...placesOn(Array(12).fill(2)).map(({ aside }) => aside))).toBeCloseTo(21);
   });
 });
 

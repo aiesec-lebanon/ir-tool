@@ -44,6 +44,23 @@ export function lanes(
   };
 }
 
+const [BACK, AHEAD] = [7, 14];
+const STEP = 7;
+const WIDEST = 21;
+const percentAt = (days: number) => ((Math.min(AHEAD, Math.max(-BACK, days)) + BACK) / (BACK + AHEAD)) * 100;
+export const TODAY_AT = percentAt(0);
+
+/** Where each day stands on a line. What lies further off waits at the edge, what shares a place moves aside. */
+export function placesOn(all: number[]) {
+  const places = all.map((days) => ({ days, left: percentAt(days) }));
+  return places.map(({ days, left }, i) => {
+    const before = places.slice(0, i).filter((other) => other.left === left).length;
+    const together = places.filter((other) => other.left === left).length;
+    const step = Math.min(STEP, WIDEST / Math.max(1, together - 1)) * (left === 100 ? -1 : 1);
+    return { days, left, aside: before * step || 0 };
+  });
+}
+
 export function standing(partners: Partner[], off: Off) {
   const within = (status: Status, programme: Programme) => partners.filter((p) => p[programme] === status).length;
   const row = (status: Status) =>

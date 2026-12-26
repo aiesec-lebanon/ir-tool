@@ -16,6 +16,7 @@ import { nav } from './copy.ts';
 import { BottomBar, OfficeBar } from './frame/Bar.tsx';
 import { Frame } from './frame/Frame.tsx';
 import { Headline } from './frame/Headline.tsx';
+import { insightsSearch } from './insights/search.ts';
 import { NetworkPage } from './network/page.tsx';
 import { networkSearch } from './network/search.ts';
 import { rememberOffice, startAt } from './offices.ts';
@@ -129,7 +130,12 @@ const partner = createRoute({
   },
   component: lazyRouteComponent(() => import('./partner/page.tsx'), 'PartnerPage'),
 });
-const insights = createRoute({ getParentRoute: () => office, path: '/insights', component: page(nav.insights) });
+const insights = createRoute({
+  getParentRoute: () => office,
+  path: '/insights',
+  validateSearch: insightsSearch,
+  component: lazyRouteComponent(() => import('./insights/page.tsx'), 'InsightsPage'),
+});
 const importer = createRoute({ getParentRoute: () => office, path: '/import', component: page(nav.network) });
 
 const tree = root.addChildren([
