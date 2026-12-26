@@ -19,7 +19,8 @@ import { PERIODS } from '../shared/exchange.ts';
 import { newImport } from '../shared/import.ts';
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
-import { logError } from './log.ts';
+import { csvOf } from './export.ts';
+import { logError, logEvent } from './log.ts';
 import { storeFor } from './stores.ts';
 
 export { OfficeStore } from './office-store.ts';
@@ -130,6 +131,18 @@ const api = new Hono<App>()
   .delete('/offices/:officeId/communications/:id', async (c) => {
     const id = wholeId.safeParse(c.req.param('id'));
     return id.success ? c.json(await c.var.store.deleteCommunication(id.data)) : notFound(c);
+  })
+  .get('/offices/:officeId/export', async (c) => {
+    const { directory, officeId, session, store } = c.var;
+    // Who may only read may not take a copy along.
+    if (!canEdit(session.held, officeId, directory.open)) throw new HTTPException(403);
+    const csv = csvOf(await store.talks(), directory.all);
+    logEvent('export', { officeId, personId: session.id });
+    return c.body(csv, 200, {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': 'attachment; filename="conversations.csv"',
+      'cache-control': 'no-store',
+    });
   })
   .get('/offices/:officeId/imports', async (c) => c.json(await c.var.store.imports()))
   .post('/offices/:officeId/imports', body(newImport), async (c) => {

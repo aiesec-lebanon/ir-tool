@@ -18,6 +18,10 @@ export function importsOf(db: Db) {
 }
 
 const key = (partnerId: number, day: string, words: string) => `${partnerId} ${day} ${words}`;
+const keysOf = ({ partnerId, occurredOn, notes, followUps }: ImportedTalk, wordsOf: typeof gist) =>
+  (followUps.length > 0 ? followUps : [{ what: undefined }]).map(({ what }) =>
+    key(partnerId, occurredOn, wordsOf(notes, what)),
+  );
 
 /** Leaves out what is here already, and what the sheet says twice. */
 export function withoutKnown(db: Db, talks: ImportedTalk[]): ImportedTalk[] {
@@ -30,10 +34,9 @@ export function withoutKnown(db: Db, talks: ImportedTalk[]): ImportedTalk[] {
   const here = new Set(known.map((k) => key(k.partnerId, k.occurredOn, gist(k.notes, k.what ?? undefined))));
   const said = new Set<string>();
   return talks.filter((talk) => {
-    const { what } = talk.followUp ?? {};
-    const whole = key(talk.partnerId, talk.occurredOn, allOf(talk.notes, what));
-    if (said.has(whole) || here.has(key(talk.partnerId, talk.occurredOn, gist(talk.notes, what)))) return false;
-    said.add(whole);
+    const whole = keysOf(talk, allOf);
+    if (whole.every((words) => said.has(words)) || keysOf(talk, gist).some((words) => here.has(words))) return false;
+    for (const words of whole) said.add(words);
     return true;
   });
 }
@@ -49,14 +52,14 @@ export function addTalks(db: Db, importId: number, authorId: number, talks: Impo
     })
     .returning({ id: t.communications.id })
     .prepare();
-  for (const { followUp, ...talk } of talks) {
+  for (const { followUps, ...talk } of talks) {
     const { id } = addTalk.get(talk);
-    if (!followUp) continue;
-    const { doneOn, ...next } = followUp;
-    const completedAt = doneOn ? new Date(doneOn) : null;
-    db.insert(t.followUps)
-      .values({ ...next, communicationId: id, completedAt, createdAt: new Date(talk.occurredOn) })
-      .run();
+    for (const { doneOn, ...next } of followUps) {
+      const completedAt = doneOn ? new Date(doneOn) : null;
+      db.insert(t.followUps)
+        .values({ ...next, communicationId: id, completedAt, createdAt: new Date(talk.occurredOn) })
+        .run();
+    }
   }
 }
 

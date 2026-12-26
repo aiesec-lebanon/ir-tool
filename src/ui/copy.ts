@@ -37,6 +37,7 @@ export const nav = {
 export const account = {
   import: 'Import a sheet',
   download: 'Download our data',
+  notDownloaded: 'Not downloaded. Try again.',
   dark: 'Dark theme',
   light: 'Light theme',
   signOut: 'Sign out',

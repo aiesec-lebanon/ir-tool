@@ -5,6 +5,7 @@ import { networkOf } from './offices.ts';
 import { isDrawing } from './sync.ts';
 
 const DRAWING_CHECK = 3_000;
+const MINUTE = 60_000;
 
 export const api = hc<Api>('/').api;
 const office = api.offices[':officeId'];
@@ -46,7 +47,7 @@ export const client = new QueryClient({
   mutationCache: new MutationCache({ onError: signedOut }),
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60_000,
+      staleTime: 5 * MINUTE,
       retry: (count, error) => count < 2 && !(error instanceof ApiError && error.status < 500),
     },
   },
@@ -102,6 +103,16 @@ export const imports = (officeId: number) =>
     queryKey: ['imports', officeId],
     queryFn: () => ask(office.imports.$get({ param: param(officeId) })),
   });
+
+export async function download(officeId: number, name: string) {
+  const response = await office.export.$get({ param: param(officeId) });
+  if (!response.ok) throw new ApiError(response.status, {});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = `${name}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), MINUTE);
+}
 
 export async function signOut() {
   await fetch('/auth/logout', { method: 'POST' });

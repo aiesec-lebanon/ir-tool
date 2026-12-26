@@ -93,7 +93,7 @@ function Checking({ officeId, home, sheet, onAgain }: CheckingProps) {
   const rows = first.flatMap((at) => read[at] ?? []);
   const placeOf = useMemo(() => new Map(known.offices.map((office) => [office.id, office])), [known]);
 
-  const talks = useMemo(() => toImport(read, today), [read, today]);
+  const talks = useMemo(() => toImport(read, today, columns.includes('done')), [read, columns, today]);
   const looks = read.filter((row) => !row.talk && !row.out).length;
   const missing = (['date', 'partner'] as const).find((field) => !columns.includes(field));
   const save = async () => {

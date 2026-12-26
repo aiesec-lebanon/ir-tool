@@ -11,7 +11,7 @@ type Answer = Home & { imported: { id: number; added: number; already: number } 
 
 const talk = (change: Partial<ImportedTalk> = {}): ImportedTalk => ({
   ...{ partnerId: lc('Hanoi'), type: 'call', topic: 'relationship', programme: null },
-  ...{ occurredOn: '2026-12-20', notes: 'secret note', followUp: null },
+  ...{ occurredOn: '2026-12-20', notes: 'secret note', followUps: [] },
   ...change,
 });
 const next = { what: 'Send draft', dueOn: '2027-01-05', assigneeId: 1, doneOn: null };
@@ -62,7 +62,7 @@ describe('an import', () => {
         partnerId: ABROAD[i % ABROAD.length] ?? 0,
         occurredOn: `2026-${String((i % 11) + 1).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`,
         notes: `Row ${i}`,
-        followUp: i % 7 === 0 ? { ...next, doneOn: '2026-12-01' } : i < ABROAD.length ? next : null,
+        followUps: i % 7 === 0 ? [{ ...next, doneOn: '2026-12-01' }] : i < ABROAD.length ? [next] : [],
       }),
     );
     const response = await beirut.send(sheet);
@@ -90,8 +90,10 @@ describe('an import', () => {
     const wrong = { ...talk(), occurredOn: 'soon', notes: 'secret note' };
     expect(await refused(talk(), wrong)).toEqual([422, { error: 'invalid', fields: ['talks.1.occurredOn'] }]);
     expect(await refused(talk(), talk({ partnerId: BEIRUT }))).toEqual([422, { error: 'unknown_partner' }]);
-    const stranger = talk({ followUp: { ...next, assigneeId: 99 } });
+    const stranger = talk({ followUps: [{ ...next, assigneeId: 99 }] });
     expect(await refused(talk(), stranger)).toEqual([422, { error: 'assignee_not_member' }]);
+    const twoOpen = talk({ followUps: [next, next] });
+    expect(await refused(twoOpen)).toEqual([422, { error: 'invalid', fields: ['talks.0.followUps'] }]);
     expect(await refused()).toMatchObject([422, { error: 'invalid' }]);
     expect(await refused(...Array(2001).fill(talk()))).toMatchObject([422, { error: 'invalid' }]);
     expect(await byblos.rows()).toEqual(before);
@@ -99,7 +101,7 @@ describe('an import', () => {
 
   it('leaves out a row that is here, also when its next step has moved into the notes since', async () => {
     const byblos = await office(BYBLOS);
-    const [first, second] = [talk({ followUp: next }), talk({ notes: '', followUp: next })];
+    const [first, second] = [talk({ followUps: [next] }), talk({ notes: '', followUps: [next] })];
     const again = talk({ notes: withNext('secret note', next.what) });
     const { imported } = await answer(await byblos.send([first, second, again]));
     expect(imported).toMatchObject({ added: 2, already: 1 });
@@ -116,7 +118,7 @@ describe('an import', () => {
     const partnerId = lc('Lima');
     const before = (await byblos.home()).openFollowUps.length;
     const done = { ...next, doneOn: '2026-12-24' };
-    const { openFollowUps } = await answer(await byblos.send([talk({ partnerId, followUp: done })]));
+    const { openFollowUps } = await answer(await byblos.send([talk({ partnerId, followUps: [done] })]));
     expect(openFollowUps).toHaveLength(before);
     const { communications } = await (await store(BYBLOS)).partner(partnerId);
     expect(communications[0]?.followUps[0]?.completedAt).toEqual(new Date('2026-12-24'));

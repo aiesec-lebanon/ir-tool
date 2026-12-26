@@ -25,6 +25,7 @@ import {
   type Tally,
 } from './exchange.ts';
 import { outgoingPage, type Sender } from './expa.ts';
+import { talksOf } from './export.ts';
 import { addTalks, importsOf, removeEmptyPartners, removeTalks, withoutKnown } from './imports.ts';
 import { insightsOf } from './insights.ts';
 import { logError } from './log.ts';
@@ -174,12 +175,16 @@ export class OfficeStore extends DurableObject<Env> {
     return this.change(() => this.db.delete(t.partnerships).where(eq(t.partnerships.id, id)).run());
   }
 
+  talks() {
+    return talksOf(this.db);
+  }
+
   imports() {
     return importsOf(this.db);
   }
 
   import(authorId: number, talks: ImportedTalk[]) {
-    if (!talks.every(({ followUp }) => !followUp || this.isMember(followUp.assigneeId)))
+    if (!talks.every(({ followUps }) => followUps.every(({ assigneeId }) => this.isMember(assigneeId))))
       return { error: 'assignee_not_member' as const };
     const id = Math.max(Date.now(), (this.imports()[0]?.id ?? 0) + 1);
     const fresh = withoutKnown(this.db, talks);

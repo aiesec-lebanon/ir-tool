@@ -31,7 +31,8 @@ const read = (text: string, answers: Partial<Answers> = {}, partners?: number[])
   const columns = answers.columns ?? columnsOf(sheet.headers);
   return rowsOf(sheet, { names: {}, days: {}, out: [], order: 'day', ...answers, columns }, known(partners));
 };
-const imported = (text: string, answers?: Partial<Answers>) => toImport(read(text, answers), TODAY);
+const imported = (text: string, answers?: Partial<Answers>) =>
+  toImport(read(text, answers), TODAY, columnsOf(parse(text).headers).includes('done'));
 const partnerOf = (name: string, partners?: number[]) => read(`Date,Partner\n1/1/2027,"${name}"`, {}, partners)[0];
 
 describe('cells', () => {
@@ -165,32 +166,43 @@ describe('a row', () => {
     ]);
     expect(rows[0]).toEqual({
       ...{ partnerId: mc('Egypt'), type: 'message', topic: 'ep_case', programme: 'gv' },
-      ...{ occurredOn: '2027-01-10', notes: 'Hi', followUp: null },
+      ...{ occurredOn: '2027-01-10', notes: 'Hi', followUps: [] },
     });
   });
 
   it('opens a follow-up only when it is the latest with its partner, and recent', () => {
     const [old, latest, stale, both] = imported(
-      `${HEAD}1/1/2027,Egypt,,,,Met,Send draft,,,\n5/1/2027,Egypt,,,,,Call back,20/1/2027,Omar Khoury,\n1/11/2026,India,,,,,Ask for dates!,,,\n4/1/2027,Kenya,,,,,Write,soon,Omar,`,
+      `${HEAD.replace(',Done on', '')}1/1/2027,Egypt,,,,Met,Send draft,,\n5/1/2027,Egypt,,,,,Call back,20/1/2027,Omar Khoury\n1/11/2026,India,,,,,Ask for dates!,,\n4/1/2027,Kenya,,,,,Write,soon,Omar`,
     );
-    expect(old).toMatchObject({ notes: 'Met\nNext: Send draft.', followUp: null });
-    expect(latest?.followUp).toEqual({ what: 'Call back', dueOn: '2027-01-20', assigneeId: 2, doneOn: null });
-    expect(stale).toMatchObject({ notes: 'Next: Ask for dates!', followUp: null });
-    expect(both?.followUp).toEqual({ what: 'Write', dueOn: '2027-01-18', assigneeId: 1, doneOn: null });
+    expect(old).toMatchObject({ notes: 'Met\nNext: Send draft.', followUps: [] });
+    expect(latest?.followUps).toEqual([{ what: 'Call back', dueOn: '2027-01-20', assigneeId: 2, doneOn: null }]);
+    expect(stale).toMatchObject({ notes: 'Next: Ask for dates!', followUps: [] });
+    expect(both?.followUps).toEqual([{ what: 'Write', dueOn: '2027-01-18', assigneeId: 1, doneOn: null }]);
   });
 
   it('keeps finished work finished', () => {
     const [row] = imported(`${HEAD}1/6/2026,Egypt,,,,Met,Send draft,5/6/2026,Omar Khoury,4/6/2026`);
     expect(row).toMatchObject({
       notes: 'Met',
-      followUp: { what: 'Send draft', dueOn: '2026-06-05', assigneeId: 2, doneOn: '2026-06-04' },
+      followUps: [{ what: 'Send draft', dueOn: '2026-06-05', assigneeId: 2, doneOn: '2026-06-04' }],
     });
+  });
+
+  it('opens what a sheet with "Done on" leaves open, and joins the follow-ups of one talk', () => {
+    const rows = imported(
+      `${HEAD}1/6/2026,Egypt,,,,Met,Ask,5/6/2026,,4/6/2026\n1/6/2026,Egypt,,,,Met,Send draft,5/6/2026,,\n1/6/2026,Egypt,,,,Met,Call,5/6/2026,,\n1/6/2026,Egypt,,,,Other,Ask,5/6/2026,,4/6/2026`,
+    );
+    expect(rows.map(({ notes, followUps }) => [notes, ...followUps.map(({ what }) => what)])).toEqual([
+      ['Met', 'Ask', 'Send draft'],
+      ['Met', 'Call'],
+      ['Other', 'Ask'],
+    ]);
   });
 
   it('puts a next step that is too long into the notes as well', () => {
     const long = 'Ask them '.repeat(20).trim();
     const [row] = imported(`${HEAD}10/1/2027,Egypt,,,,Met,${long},,,`);
-    expect(row?.followUp?.what).toHaveLength(80);
+    expect(row?.followUps[0]?.what).toHaveLength(80);
     expect(row?.notes).toBe(`Met\nNext: ${long}.`);
   });
 

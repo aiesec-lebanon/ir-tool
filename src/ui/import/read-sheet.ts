@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
 import { MOST_NOTES, MOST_WHAT, type NewCommunication, type Programme } from '../../shared/domain.ts';
-import { type ImportedTalk, withNext } from '../../shared/import.ts';
+import { type ImportedTalk, oneOpen, withNext } from '../../shared/import.ts';
 import { addDays, daysBetween } from '../days.ts';
 import { firstName } from '../offices.ts';
 import { type Entry, plain } from '../search/find.ts';
@@ -51,7 +51,7 @@ export function parse(text: string): Sheet {
   return {
     headers,
     // Our own download marks what a spreadsheet would run.
-    rows: data.map((row) => headers.map((header) => (row[header] ?? '').trim().replace(/^'(?=[=+\-@])/, ''))),
+    rows: data.map((row) => headers.map((header) => (row[header] ?? '').trim().replace(/^'(?='*[=+\-@])/, ''))),
   };
 }
 
@@ -135,9 +135,9 @@ export function rowsOf({ rows }: Sheet, { columns, order, names, days, out }: An
             next: what
               ? {
                   what,
-                  dueOn: dueOn(cell('due'), order) ?? addDays(known.today, 7),
+                  dueOn: anyDay(cell('due'), order) ?? addDays(known.today, 7),
                   assigneeId: memberOf(cell('who'), known),
-                  doneOn: readDay(cell('done'), order, known.today).day,
+                  doneOn: anyDay(cell('done'), order),
                 }
               : null,
           }
@@ -147,28 +147,49 @@ export function rowsOf({ rows }: Sheet, { columns, order, names, days, out }: An
 }
 
 /** Unlike a conversation, a follow-up may lie in the future. */
-const dueOn = (text: string, order: Order) => readDay(text, order, '2999-12-31').day;
+const anyDay = (text: string, order: Order) => readDay(text, order, '2999-12-31').day;
 
 const RECENT = 30;
 
-/** No wall of old work: only the latest talk with a partner opens a follow-up, and only a recent one. */
-export function toImport(rows: Row[], today: string): ImportedTalk[] {
+/**
+ * No wall of old work: only the latest talk with a partner opens a follow-up, and only a recent one.
+ * A sheet that tells what is done, such as our own download, is right about what is open.
+ */
+export function toImport(rows: Row[], today: string, tellsDone: boolean): ImportedTalk[] {
   const talks = rows.flatMap(({ talk, out }) => (talk && !out ? [talk] : []));
   const latest = new Map<number, Talk>();
   for (const talk of talks) {
     const before = latest.get(talk.partnerId);
     if (!before || talk.occurredOn > before.occurredOn) latest.set(talk.partnerId, talk);
   }
-  return talks.map((talk) => {
+  const read = talks.map((talk) => {
     const { next, ...rest } = talk;
-    if (!next) return { ...rest, followUp: null };
-    const opens = latest.get(talk.partnerId) === talk && daysBetween(talk.occurredOn, today) <= RECENT;
+    if (!next) return { ...rest, followUps: [] };
+    const recent = latest.get(talk.partnerId) === talk && daysBetween(talk.occurredOn, today) <= RECENT;
+    const opens = tellsDone || recent;
     const fits = next.what.length <= MOST_WHAT;
     const what = fits ? next.what : `${next.what.slice(0, MOST_WHAT - 3)}...`;
     return {
       ...rest,
       notes: (next.doneOn || opens) && fits ? rest.notes : withNext(rest.notes, next.what),
-      followUp: next.doneOn || opens ? { ...next, what } : null,
+      followUps: next.doneOn || opens ? [{ ...next, what }] : [],
     };
+  });
+  return joined(read);
+}
+
+/** Rows that tell the same talk with another follow-up are one talk, as long as one of them is open at most. */
+function joined(talks: ImportedTalk[]): ImportedTalk[] {
+  const same = new Map<string, ImportedTalk>();
+  return talks.filter(({ followUps, ...talk }) => {
+    const key = JSON.stringify(talk);
+    const first = same.get(key);
+    const all = [...(first?.followUps ?? []), ...followUps];
+    if (!first?.followUps.length || followUps.length === 0 || !oneOpen(all)) {
+      same.set(key, { ...talk, followUps });
+      return true;
+    }
+    first.followUps.push(...followUps);
+    return false;
   });
 }
