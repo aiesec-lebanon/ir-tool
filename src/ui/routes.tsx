@@ -1,0 +1,113 @@
+import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router';
+import { z } from 'zod';
+import { canView } from '../shared/access.ts';
+import { ApiError, client, me, network } from './api.ts';
+import { nav } from './copy.ts';
+import { OfficeBar } from './frame/Bar.tsx';
+import { Frame } from './frame/Frame.tsx';
+import { Headline } from './frame/Headline.tsx';
+import { rememberOffice, startAt } from './offices.ts';
+import { Choose } from './pages/Choose.tsx';
+import { Broken, NoAccess, NotFound, Privacy } from './pages/Plain.tsx';
+import { SignIn } from './pages/SignIn.tsx';
+
+const root = createRootRoute({ component: Outlet, notFoundComponent: NotFound, errorComponent: Broken });
+
+const signIn = createRoute({
+  getParentRoute: () => root,
+  path: '/signin',
+  validateSearch: z.object({
+    to: z.string().optional().catch(undefined),
+    failed: z.literal(1).optional().catch(undefined),
+    expired: z.literal(1).optional().catch(undefined),
+  }),
+  component: SignIn,
+});
+const privacy = createRoute({ getParentRoute: () => root, path: '/privacy', component: Privacy });
+const noAccess = createRoute({ getParentRoute: () => root, path: '/no-access', component: NoAccess });
+
+const signedIn = createRoute({
+  getParentRoute: () => root,
+  id: 'signed-in',
+  beforeLoad: async ({ location }) => {
+    const { held } = await client.ensureQueryData(me).catch((error) => {
+      if (!(error instanceof ApiError) || error.status !== 401) throw error;
+      throw redirect({ to: '/signin', search: location.pathname === '/' ? {} : { to: location.href } });
+    });
+    if (held.length === 0) throw redirect({ to: '/no-access' });
+    return { held, offices: await client.ensureQueryData(network) };
+  },
+});
+const start = createRoute({
+  getParentRoute: () => signedIn,
+  path: '/',
+  beforeLoad: ({ context: { held, offices } }) => {
+    const officeId = startAt(held, offices);
+    throw officeId ? redirect({ to: '/o/$officeId', params: { officeId } }) : redirect({ to: '/choose' });
+  },
+});
+const choose = createRoute({
+  getParentRoute: () => signedIn,
+  path: '/choose',
+  beforeLoad: ({ context: { held, offices } }) => {
+    if (![...offices.open.keys()].some((id) => canView(held, id, offices.open))) throw redirect({ to: '/no-access' });
+  },
+  component: Choose,
+});
+
+const id = z.coerce.number().int().positive().catch(0);
+const office = createRoute({
+  getParentRoute: () => signedIn,
+  path: '/o/$officeId',
+  params: {
+    parse: ({ officeId }) => ({ officeId: id.parse(officeId) }),
+    stringify: ({ officeId }) => ({ officeId: `${officeId}` }),
+  },
+  beforeLoad: ({ context: { held, offices }, params: { officeId } }) => {
+    if (!canView(held, officeId, offices.open)) throw redirect({ to: '/no-access' });
+    rememberOffice(officeId);
+  },
+  component: function Office() {
+    return (
+      <>
+        <OfficeBar officeId={office.useParams().officeId} />
+        <Outlet />
+      </>
+    );
+  },
+});
+const page = (title: string) => () => <Frame words={<Headline>{title}</Headline>} />;
+const start_ = createRoute({ getParentRoute: () => office, path: '/', component: page(nav.network) });
+const lcs = createRoute({
+  getParentRoute: () => office,
+  path: '/lcs',
+  beforeLoad: ({ context: { offices }, params: { officeId } }) => {
+    if (offices.all.get(officeId)?.type !== 'mc') throw redirect({ to: '/no-access' });
+  },
+  component: page(nav.lcs),
+});
+const partner = createRoute({
+  getParentRoute: () => office,
+  path: '/partners/$partnerId',
+  params: {
+    parse: ({ partnerId }) => ({ partnerId: id.parse(partnerId) }),
+    stringify: ({ partnerId }) => ({ partnerId: `${partnerId}` }),
+  },
+  component: page(nav.network),
+});
+const insights = createRoute({ getParentRoute: () => office, path: '/insights', component: page(nav.insights) });
+const importer = createRoute({ getParentRoute: () => office, path: '/import', component: page(nav.network) });
+
+const tree = root.addChildren([
+  signIn,
+  privacy,
+  noAccess,
+  signedIn.addChildren([start, choose, office.addChildren([start_, lcs, partner, insights, importer])]),
+]);
+
+export const router = createRouter({ routeTree: tree, scrollRestoration: true, defaultPreload: false });
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router;
+  }
+}

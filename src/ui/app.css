@@ -84,6 +84,7 @@ h1.ae-h1 {
   font-weight: 700;
 }
 .mark {
+  flex: none;
   display: grid;
   place-items: center;
   width: 32px;
@@ -139,7 +140,7 @@ h1.ae-h1 {
 .frame {
   display: grid;
   grid-template-columns: var(--words) minmax(0, 1fr);
-  min-height: calc(900px - 64px);
+  min-height: calc(100dvh - 64px);
 }
 .words {
   padding: var(--ae-space-7) var(--ae-space-6) var(--ae-space-6) var(--ae-space-7);
@@ -162,6 +163,99 @@ h1.ae-h1 {
 }
 .toolbar > * {
   pointer-events: auto;
+}
+
+.waiting {
+  max-width: 336px;
+  margin-top: var(--ae-space-6);
+  animation: appear 0s 300ms both;
+}
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+.account {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.account .ae-avatar {
+  --_size: 36px;
+}
+.account__card {
+  width: 288px;
+  max-height: none;
+}
+
+/* Pages without a bar */
+.door {
+  display: grid;
+  grid-template-columns: 560px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.door__words,
+.plain {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ae-space-8) var(--ae-space-9);
+}
+.door__words > img,
+.plain img {
+  display: block;
+  height: 28px;
+  align-self: flex-start;
+}
+.door__middle,
+.plain__middle {
+  display: grid;
+  justify-items: start;
+  gap: var(--ae-space-4);
+  margin-block: auto;
+  padding-bottom: var(--ae-space-8);
+}
+.door__middle .ae-btn {
+  margin-top: var(--ae-space-5);
+}
+.door__picture {
+  position: relative;
+  overflow: hidden;
+  background: var(--ae-brand);
+}
+.door__picture svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: var(--ae-brand);
+  stroke: var(--ae-white);
+  stroke-width: 5;
+}
+.door__picture circle[stroke-opacity] {
+  fill: none;
+}
+.door__promise {
+  fill: var(--ae-white);
+}
+.plain {
+  max-width: 720px;
+  min-height: 100dvh;
+}
+.plain__middle .ae-btn {
+  margin-top: var(--ae-space-4);
+}
+.plain__lines {
+  display: grid;
+  gap: var(--ae-space-4);
+}
+.own {
+  margin-top: var(--ae-space-5);
+}
+.own a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
 }
 
 /* Controls */
@@ -1003,6 +1097,12 @@ h1.ae-h1 {
   .frame,
   .insight {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .door {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .door__picture {
+    display: none;
   }
   .picture {
     min-height: 836px;
