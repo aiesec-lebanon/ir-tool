@@ -22,6 +22,7 @@ import { loadDirectory, refreshDirectory } from './directory.ts';
 import { csvOf } from './export.ts';
 import { health, recordNight } from './health.ts';
 import { logError, logEvent } from './log.ts';
+import { SLOW_DOWN } from './office-store.ts';
 import { storeFor } from './stores.ts';
 
 export { OfficeStore } from './office-store.ts';
@@ -110,7 +111,9 @@ const api = new Hono<App>()
       if (!programme.success) return notFound(c);
       if (!partnerId.success || !canPartner(c.var.officeId, partnerId.data, c.var.directory.all))
         return c.json({ error: 'unknown_partner' as const }, 422);
-      return c.json(await c.var.store.setStatus(partnerId.data, programme.data, c.req.valid('json').status));
+      return c.json(
+        await c.var.store.setStatus(c.var.session.id, partnerId.data, programme.data, c.req.valid('json').status),
+      );
     },
   )
   .post('/offices/:officeId/communications', body(newCommunication), async (c) => {
@@ -126,12 +129,12 @@ const api = new Hono<App>()
     const changes = c.req.valid('json');
     if (changes.partnerId && !canPartner(c.var.officeId, changes.partnerId, c.var.directory.all))
       return c.json({ error: 'unknown_partner' as const }, 422);
-    const result = await c.var.store.changeCommunication(id.data, changes);
+    const result = await c.var.store.changeCommunication(c.var.session.id, id.data, changes);
     return 'error' in result ? c.json(result, result.error === 'not_found' ? 404 : 422) : c.json(result);
   })
   .delete('/offices/:officeId/communications/:id', async (c) => {
     const id = wholeId.safeParse(c.req.param('id'));
-    return id.success ? c.json(await c.var.store.deleteCommunication(id.data)) : notFound(c);
+    return id.success ? c.json(await c.var.store.deleteCommunication(c.var.session.id, id.data)) : notFound(c);
   })
   .get('/offices/:officeId/export', async (c) => {
     const { directory, officeId, session, store } = c.var;
@@ -156,22 +159,23 @@ const api = new Hono<App>()
   })
   .delete('/offices/:officeId/imports/:id', async (c) => {
     const id = wholeId.safeParse(c.req.param('id'));
-    return id.success ? c.json(await c.var.store.takeBack(id.data)) : notFound(c);
+    return id.success ? c.json(await c.var.store.takeBack(c.var.session.id, id.data)) : notFound(c);
   })
   .delete('/offices/:officeId/partners/:partnerId', async (c) => {
     const partnerId = wholeId.safeParse(c.req.param('partnerId'));
-    return partnerId.success ? c.json(await c.var.store.removePartner(partnerId.data)) : notFound(c);
+    return partnerId.success ? c.json(await c.var.store.removePartner(c.var.session.id, partnerId.data)) : notFound(c);
   })
   .patch('/offices/:officeId/follow-ups/:id', body(followUpPatch), async (c) => {
     const id = wholeId.safeParse(c.req.param('id'));
     if (!id.success) return notFound(c);
-    const result = await c.var.store.updateFollowUp(id.data, c.req.valid('json'));
+    const result = await c.var.store.updateFollowUp(c.var.session.id, id.data, c.req.valid('json'));
     return 'error' in result ? c.json(result, result.error === 'not_found' ? 404 : 422) : c.json(result);
   });
 
 const app = new Hono<App>().route('/api/health', health).route('/api', api).route('/auth', auth);
 app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse();
+  if (error.message === SLOW_DOWN) return c.json({ error: SLOW_DOWN }, 429);
   logError('unexpected', error, { route: routePath(c) });
   return c.json({ error: 'unexpected' }, 500);
 });

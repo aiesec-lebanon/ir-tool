@@ -123,13 +123,13 @@ describe('the first day', () => {
     expect(await approved(lc('Cairo'))).toBe(9);
     expect(await approved(lc('Alexandria'))).toBe(3);
     expect(await approved(mc('Egypt'))).toBe(12);
-    const { partners } = await beirut.setStatus(mc('Egypt'), 'gv', 'prospect');
+    const { partners } = await beirut.setStatus(1, mc('Egypt'), 'gv', 'prospect');
     expect(partners.find((p) => p.id === mc('Egypt'))).toMatchObject({ gv: 'prospect', approved: 12 });
   });
 
   it('keeps what people set before EXPA had answered', async () => {
     const byblos = storeFor(lc('Byblos'), (await loadDirectory(env)).all);
-    await byblos.setStatus(lc('Cairo'), 'gv', 'inactive');
+    await byblos.setStatus(1, lc('Cairo'), 'gv', 'inactive');
     await firstDay(lc('Byblos'), 'lc');
     expect((await byblos.home()).partners.find((p) => p.id === lc('Cairo'))).toMatchObject({ gv: 'inactive' });
   });

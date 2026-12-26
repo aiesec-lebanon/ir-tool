@@ -43,6 +43,9 @@ export const account = {
   signOut: 'Sign out',
 };
 
+/** Who has not been here for two years. */
+export const formerMember = 'Former member';
+
 export const signIn = {
   title: 'Every partner, every *promise*.',
   action: 'Sign in with EXPA',
@@ -57,7 +60,7 @@ export const signIn = {
 export const privacy = {
   title: 'What we *keep*',
   lines: [
-    'Your name and EXPA ID, so every follow-up has an owner.',
+    'Your name and EXPA ID, so every follow-up has an owner. Your name goes two years after your last visit.',
     'The conversations your team writes down. Only your own office and the teams above it can read them.',
     'Monthly EXPA counts per partner, without EP names or contact details.',
     'One cookie that keeps you signed in for 24 hours. No tracking.',

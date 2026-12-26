@@ -1,5 +1,5 @@
 import { canView, mcOf, type Office, type Offices, regionOf } from '../shared/access.ts';
-import { nav } from './copy.ts';
+import { formerMember, nav } from './copy.ts';
 
 export type Network = { all: Offices; open: Offices };
 
@@ -24,7 +24,7 @@ export function placeOf(id: number, { all }: Network): Place {
 export const fullName = ({ name, country }: Pick<Place, 'name' | 'country'>) =>
   country ? `${name}, ${country}` : name;
 
-export const firstName = (name: string) => name.split(' ')[0] ?? name;
+export const firstName = (name: string) => (name === formerMember ? name : (name.split(' ')[0] ?? name));
 
 export function officeName(id: number, { all }: Network) {
   const office = all.get(id);

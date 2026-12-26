@@ -148,6 +148,56 @@ describe('logging a conversation', () => {
   });
 });
 
+describe('who writes too fast', () => {
+  it('waits for the next minute, and nobody else does', async () => {
+    const noon = Date.parse('2026-12-27T12:00:00Z');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(noon);
+    const SAIDA = lc('Saida');
+    await enter(SAIDA, 1);
+    await enter(SAIDA, 2);
+    const until = noon + 600_000;
+    const [me, other] = [await as([SAIDA], 1, until), await as([SAIDA], 2, until)];
+    const set = async (who: typeof me) => {
+      const path = `/offices/${SAIDA}/partners/${CAIRO}/programmes/gv`;
+      const answer = await who('PUT', path, { status: 'active' });
+      return [answer.status, answer.ok ? null : await answer.json()];
+    };
+    for (let i = 0; i < 60; i++) expect(await set(me)).toEqual([200, null]);
+    expect(await set(me)).toEqual([429, { error: 'slow_down' }]);
+    expect((await me('GET', `/offices/${SAIDA}/home`)).status).toBe(200);
+    expect(await set(other)).toEqual([200, null]);
+    clock.mockReturnValue(noon + 60_000);
+    expect(await set(me)).toEqual([200, null]);
+    clock.mockRestore();
+  });
+});
+
+describe('a name', () => {
+  it('fades two years after the last visit, and comes back with its owner', async () => {
+    const TRIPOLI = lc('Tripoli');
+    await enter(TRIPOLI, 1);
+    await enter(TRIPOLI, 2);
+    const names = async () => (await office.home()).members.map(({ name, here }) => [name, here]);
+    const office = await store(TRIPOLI);
+    const visited = (id: number, daysAgo: number) =>
+      runInDurableObject(office, (_, { storage }) => {
+        storage.sql.exec('update members set last_seen_at = ? where id = ?', Date.now() - daysAgo * 86_400_000, id);
+      });
+    await visited(1, 729);
+    await visited(2, 731);
+    await runInDurableObject(office, (object: OfficeStore) => object.alarm());
+    expect(await names()).toEqual([
+      ['P1', false],
+      ['Former member', false],
+    ]);
+    await enter(TRIPOLI, 2);
+    expect(await names()).toEqual([
+      ['P1', false],
+      ['P2', true],
+    ]);
+  });
+});
+
 describe('a long partnership', () => {
   it('answers with the newest, how many there are, and the older ones when asked', async () => {
     const MILAN = lc('Milan');
@@ -155,7 +205,7 @@ describe('a long partnership', () => {
     await runInDurableObject(await store(BEIRUT), (office) => {
       for (let day = 0; day < 120; day++) {
         const occurredOn = new Date(Date.UTC(2026, 0, 1 + day)).toISOString().slice(0, 10);
-        office.log(1, newCommunication.parse({ ...call(MILAN), occurredOn }));
+        office.log(100 + (day % 3), newCommunication.parse({ ...call(MILAN), occurredOn }));
       }
     });
     const me = await as([BEIRUT]);
@@ -206,7 +256,7 @@ describe('follow-ups', () => {
     expect(await open(await patch(false))).toBe(before);
 
     const { communications } = await (await store(BYBLOS)).partner(KRAKOW);
-    const home = await (await store(BYBLOS)).deleteCommunication(communications[0]?.id ?? 0);
+    const home = await (await store(BYBLOS)).deleteCommunication(1, communications[0]?.id ?? 0);
     expect(home.openFollowUps).toHaveLength(before - 1);
     expect(home.partners.find((p) => p.id === KRAKOW)?.lastOn).toBeNull();
   });
@@ -332,18 +382,18 @@ describe('the home row', () => {
     const newest = async (id = KRAKOW) => (await beirut.partner(id)).communications[0] ?? { id: 0 };
     const changes = [
       () => beirut.log(1, { ...call(KRAKOW), type: 'call', topic: 'ep_case', programme: 'gv' }),
-      () => beirut.setStatus(KRAKOW, 'gte', 'prospect'),
-      async () => beirut.updateFollowUp((await beirut.home()).openFollowUps[0]?.id ?? 0, { done: true }),
-      async () => beirut.changeCommunication((await newest()).id, { followUp: null, occurredOn: '2026-12-26' }),
+      () => beirut.setStatus(1, KRAKOW, 'gte', 'prospect'),
+      async () => beirut.updateFollowUp(1, (await beirut.home()).openFollowUps[0]?.id ?? 0, { done: true }),
+      async () => beirut.changeCommunication(1, (await newest()).id, { followUp: null, occurredOn: '2026-12-26' }),
       async () =>
-        beirut.changeCommunication((await newest()).id, {
+        beirut.changeCommunication(1, (await newest()).id, {
           ...call(MILAN),
           type: 'call',
           topic: 'ep_case',
           programme: 'gv',
         }),
-      async () => beirut.deleteCommunication((await newest(MILAN)).id),
-      () => beirut.removePartner(MILAN),
+      async () => beirut.deleteCommunication(1, (await newest(MILAN)).id),
+      () => beirut.removePartner(1, MILAN),
       () => enter(BEIRUT, 4),
     ];
     for (const change of changes) {

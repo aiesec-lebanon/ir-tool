@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { and, asc, count, desc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, inArray, isNull, lt, ne, sql } from 'drizzle-orm';
 import { type DrizzleSqliteDODatabase, drizzle } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 import type {
@@ -12,6 +12,7 @@ import type {
 } from '../shared/domain.ts';
 import { FIRST_MONTHS, monthsBack, STAGES } from '../shared/exchange.ts';
 import type { ImportedTalk } from '../shared/import.ts';
+import { formerMember } from '../ui/copy.ts';
 import migrations from './db/migrations/migrations.js';
 import * as t from './db/schema.ts';
 import {
@@ -35,6 +36,9 @@ const DAY = 24 * HOUR;
 // The free plan allows 50 outside requests per run.
 const PAGES_PER_RUN = 40;
 const HERE_FOR = 60 * DAY;
+const NAME_FADES_AFTER = 2 * 365 * DAY;
+const WRITES_PER_MINUTE = 60;
+export const SLOW_DOWN = 'slow_down';
 
 // Spread over two hours, so EXPA never sees every office at once.
 const nextNight = (officeId: number) => Math.floor(Date.now() / DAY + 1) * DAY + HOUR + (officeId % 7200) * 1000;
@@ -54,6 +58,8 @@ type Kept = { version: string; home: Home };
 
 export class OfficeStore extends DurableObject<Env> {
   private readonly db: Db;
+  // In memory, because someone who hurries keeps the object awake.
+  private recent = { minute: 0, writes: new Map<number, number>() };
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -63,7 +69,7 @@ export class OfficeStore extends DurableObject<Env> {
 
   async enter(self: Sender, person: { id: number; name: string }) {
     const first = this.ctx.storage.kv.get('self') === undefined;
-    this.change(() => {
+    this.change(null, () => {
       this.ctx.storage.kv.put('self', self);
       const member = { ...person, lastSeenAt: new Date() };
       this.db.insert(t.members).values(member).onConflictDoUpdate({ target: t.members.id, set: member }).run();
@@ -78,7 +84,7 @@ export class OfficeStore extends DurableObject<Env> {
   // Kept ready in one row, because the free plan counts rows. A new release draws it again.
   home(): Home {
     const kept = this.ctx.storage.kv.get<Kept>('home');
-    return kept?.version === this.env.VERSION.id ? kept.home : this.change(() => {});
+    return kept?.version === this.env.VERSION.id ? kept.home : this.change(null, () => {});
   }
 
   partner(partnerId: number, limit = 12) {
@@ -116,7 +122,7 @@ export class OfficeStore extends DurableObject<Env> {
 
   log(authorId: number, { followUp, ...communication }: NewCommunication) {
     if (followUp && !this.isMember(followUp.assigneeId)) return { error: 'assignee_not_member' as const };
-    return this.change(() => {
+    return this.change(authorId, () => {
       this.addPartner(communication.partnerId);
       const { id } = this.db
         .insert(t.communications)
@@ -128,12 +134,12 @@ export class OfficeStore extends DurableObject<Env> {
     });
   }
 
-  changeCommunication(id: number, { followUp, ...changes }: CommunicationPatch) {
+  changeCommunication(by: number, id: number, { followUp, ...changes }: CommunicationPatch) {
     if (followUp && !this.isMember(followUp.assigneeId)) return { error: 'assignee_not_member' as const };
     const before = this.db.select().from(t.communications).where(eq(t.communications.id, id)).get();
     if (!before) return { error: 'not_found' as const };
     const open = this.openFollowUp(id);
-    return this.change(() => {
+    return this.change(by, () => {
       const { partnerId } = { ...before, ...changes };
       this.addPartner(partnerId);
       if (Object.keys(changes).length > 0)
@@ -146,26 +152,26 @@ export class OfficeStore extends DurableObject<Env> {
     });
   }
 
-  updateFollowUp(id: number, { done, ...changes }: FollowUpPatch) {
+  updateFollowUp(by: number, id: number, { done, ...changes }: FollowUpPatch) {
     if (changes.assigneeId && !this.isMember(changes.assigneeId)) return { error: 'assignee_not_member' as const };
     const known = this.db.select().from(t.followUps).where(eq(t.followUps.id, id)).get();
     if (!known) return { error: 'not_found' as const };
     const open = this.openFollowUp(known.communicationId);
     if (done === false && open && open.id !== id) return { error: 'another_open' as const };
     const set = { ...changes, ...(done === undefined ? {} : { completedAt: done ? new Date() : null }) };
-    return this.change(() => this.db.update(t.followUps).set(set).where(eq(t.followUps.id, id)).run());
+    return this.change(by, () => this.db.update(t.followUps).set(set).where(eq(t.followUps.id, id)).run());
   }
 
-  setStatus(partnerId: number, programme: Programme, status: Status | null) {
-    return this.change(() => {
+  setStatus(by: number, partnerId: number, programme: Programme, status: Status | null) {
+    return this.change(by, () => {
       this.addPartner(partnerId);
       const set = { [programme]: status };
       this.db.update(t.partnerships).set(set).where(eq(t.partnerships.id, partnerId)).run();
     });
   }
 
-  deleteCommunication(id: number) {
-    return this.change(() => {
+  deleteCommunication(by: number, id: number) {
+    return this.change(by, () => {
       const [gone] = this.db
         .delete(t.communications)
         .where(eq(t.communications.id, id))
@@ -175,8 +181,8 @@ export class OfficeStore extends DurableObject<Env> {
     });
   }
 
-  removePartner(id: number) {
-    return this.change(() => this.db.delete(t.partnerships).where(eq(t.partnerships.id, id)).run());
+  removePartner(by: number, id: number) {
+    return this.change(by, () => this.db.delete(t.partnerships).where(eq(t.partnerships.id, id)).run());
   }
 
   talks() {
@@ -192,7 +198,7 @@ export class OfficeStore extends DurableObject<Env> {
       return { error: 'assignee_not_member' as const };
     const id = Math.max(Date.now(), (this.imports()[0]?.id ?? 0) + 1);
     const fresh = withoutKnown(this.db, talks);
-    const home = this.change(() => {
+    const home = this.change(authorId, () => {
       const partners = new Set(fresh.map(({ partnerId }) => partnerId));
       for (const partnerId of partners) this.addPartner(partnerId, new Date(id));
       addTalks(this.db, id, authorId, fresh);
@@ -201,8 +207,8 @@ export class OfficeStore extends DurableObject<Env> {
     return { ...home, imported: { id, added: fresh.length, already: talks.length - fresh.length } };
   }
 
-  takeBack(importId: number) {
-    return this.change(() => {
+  takeBack(by: number, importId: number) {
+    return this.change(by, () => {
       for (const partnerId of removeTalks(this.db, importId)) this.refreshLastOn(partnerId);
       removeEmptyPartners(this.db, importId);
     });
@@ -229,7 +235,8 @@ export class OfficeStore extends DurableObject<Env> {
       state = { ...state, error: logError('sync_failed', error, { officeId: self.id }) };
     }
     const finished = state.jobs.length === 0;
-    this.change(() => {
+    this.change(null, () => {
+      this.fadeNames();
       saveMonths(this.db, answered);
       if (finished && !state.lastOkAt) drawPartners(this.db, self);
       if (finished) refreshApproved(this.db);
@@ -238,14 +245,32 @@ export class OfficeStore extends DurableObject<Env> {
     await this.ctx.storage.setAlarm(state.error ? Date.now() + HOUR : finished ? nextNight(self.id) : Date.now());
   }
 
-  // The only way to write: all or nothing, and the home row follows.
-  private change(write: () => void): Home {
+  // The only way to write: all or nothing, and the home row follows. `by` is null for what nobody asked for.
+  private change(by: number | null, write: () => void): Home {
+    if (by !== null) this.countWrite(by);
     return this.ctx.storage.transactionSync(() => {
       write();
       const home = readHome(this.db, this.ctx.storage.kv.get<SyncState>('sync') ?? IDLE);
       this.ctx.storage.kv.put<Kept>('home', { version: this.env.VERSION.id, home });
       return home;
     });
+  }
+
+  private countWrite(by: number) {
+    const minute = Math.floor(Date.now() / 60_000);
+    if (this.recent.minute !== minute) this.recent = { minute, writes: new Map() };
+    const writes = (this.recent.writes.get(by) ?? 0) + 1;
+    if (writes > WRITES_PER_MINUTE) throw new Error(SLOW_DOWN);
+    this.recent.writes.set(by, writes);
+  }
+
+  private fadeNames() {
+    const longGone = lt(t.members.lastSeenAt, new Date(Date.now() - NAME_FADES_AFTER));
+    this.db
+      .update(t.members)
+      .set({ name: formerMember })
+      .where(and(longGone, ne(t.members.name, formerMember)))
+      .run();
   }
 
   private addPartner(id: number, createdAt = new Date()) {

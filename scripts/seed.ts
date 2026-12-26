@@ -59,7 +59,8 @@ async function fill([name, { statuses, conversations }]: [string, Sample]) {
   const names = new Set(conversations.flatMap(({ by, followUp }) => [by, ...(followUp ? [followUp.who] : [])]));
   const people = new Map<string, Awaited<ReturnType<typeof signIn>>>();
   for (const person of names) people.set(person, await signIn(person));
-  const [call] = people.values();
+  const team = [...people.values()];
+  const [call] = team;
   if (!call) return;
 
   let home = await call<Home>('GET', `${path}/home`);
@@ -71,11 +72,13 @@ async function fill([name, { statuses, conversations }]: [string, Sample]) {
     console.log(`${name} has conversations already`);
     return;
   }
+  // Everyone does a part: one person may write 60 times a minute.
+  let turn = 0;
   for (const { partner, ...programmes } of statuses) {
     const drawn = home.partners.find(({ id }) => id === idOf(partner));
     for (const programme of PROGRAMMES)
       if (programmes[programme] !== (drawn?.[programme] ?? null))
-        await call('PUT', `${path}/partners/${idOf(partner)}/programmes/${programme}`, {
+        await team[turn++ % team.length]?.('PUT', `${path}/partners/${idOf(partner)}/programmes/${programme}`, {
           status: programmes[programme],
         });
   }
