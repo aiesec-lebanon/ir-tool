@@ -8,6 +8,7 @@ import { nav, spoken } from '../copy.ts';
 import { useToday } from '../days.ts';
 import { lateOnes } from '../network/headline.ts';
 import { officeName } from '../offices.ts';
+import { Search } from '../search/Search.tsx';
 import { Account } from './Account.tsx';
 
 const Mark = () => (
@@ -79,6 +80,7 @@ export function OfficeBar({ officeId }: { officeId: number }) {
         </Link>
       </nav>
       <div className="bar__end">
+        <Search officeId={officeId} mayEdit={own} />
         {own && (
           <Link className="ae-btn ae-btn--primary" to="." search={(old) => ({ ...old, log: '1' })}>
             {nav.log}

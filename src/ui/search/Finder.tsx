@@ -73,8 +73,10 @@ export function Finder({ label, none, among, onPick, ring, says }: Props) {
               {entry.group === 0 ? <b>{entry.name}</b> : entry.name}
               {entry.country && <small className="ae-body-sm muted">{entry.country}</small>}
             </span>
-            {says && <span className="muted">{says(entry.id)}</span>}
-            {index === at && <CornerDownLeft size={18} aria-hidden />}
+            <span className="finder__says muted">
+              {says?.(entry.id)}
+              {index === at && <CornerDownLeft size={18} aria-hidden />}
+            </span>
           </div>
         ))}
       </div>

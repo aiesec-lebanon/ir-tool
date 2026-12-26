@@ -1259,12 +1259,6 @@ textarea.field {
   border-radius: var(--ae-radius-md);
   background: var(--ae-surface);
 }
-.scrim {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  background: var(--ae-scrim);
-}
 .finder {
   display: flex;
   flex-direction: column;
@@ -1318,6 +1312,11 @@ textarea.field {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.finder__says {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .finder__name small {
   margin-inline-start: 10px;
 }
@@ -1332,6 +1331,43 @@ textarea.field {
 }
 .finder__none:not(:empty) {
   padding: var(--ae-space-5);
+}
+.over--dark {
+  background: var(--ae-scrim);
+}
+.finder--over {
+  margin: 112px auto 0;
+}
+.finder--page {
+  width: auto;
+  margin-top: var(--ae-space-5);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.finder--page .finder__in {
+  height: 48px;
+  padding-inline: 14px;
+  border: 1px solid var(--ae-border-strong);
+  border-radius: var(--ae-radius-md);
+  background: var(--ae-surface);
+}
+.finder--page .finder__in:focus-within {
+  border-color: var(--ae-focus);
+  box-shadow: 0 0 0 1px var(--ae-focus);
+}
+.finder--page .finder__list {
+  max-height: 440px;
+  margin-top: var(--ae-space-2);
+}
+.finder--page .finder__list > div {
+  min-height: 48px;
+  padding-inline: 14px;
+  border-radius: var(--ae-radius-md);
+}
+.finder--page .finder__none:not(:empty) {
+  padding-inline: 0;
 }
 .finder--field {
   width: var(--trigger-width, 484px);

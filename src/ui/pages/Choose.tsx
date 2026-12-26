@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useMemo } from 'react';
 import { canView, regionOf } from '../../shared/access.ts';
 import { me, network } from '../api.ts';
 import { choose } from '../copy.ts';
@@ -8,15 +9,19 @@ import { Frame } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
 import { fullName, placeOf } from '../offices.ts';
 import { REGIONS } from '../regions.ts';
+import { Finder } from '../search/Finder.tsx';
+import { entries } from '../search/find.ts';
 
 export function Choose() {
   const { held } = useSuspenseQuery(me).data;
   const offices = useSuspenseQuery(network).data;
   const { all, open } = offices;
+  const navigate = useNavigate();
   const own = held.filter((id) => canView(held, id, open));
   const mcs = [...open.values()]
     .filter((office) => office.type === 'mc' && canView(held, office.id, open))
     .sort((a, b) => a.name.localeCompare(b.name));
+  const among = useMemo(() => entries(offices, offices.open, (id) => canView(held, id, offices.open)), [offices, held]);
   const regions = REGIONS.map((id) => ({ id, mcs: mcs.filter((mc) => regionOf(mc.id, all)?.id === id) }));
   return (
     <>
@@ -25,6 +30,14 @@ export function Choose() {
         words={
           <>
             <Headline>{choose.title}</Headline>
+            <div className="finder finder--page">
+              <Finder
+                label={choose.find}
+                none={choose.none}
+                among={among}
+                onPick={(officeId) => navigate({ to: '/o/$officeId', params: { officeId } })}
+              />
+            </div>
             {own.length > 0 && (
               <ul className="own ae-body">
                 {own.map((id) => (
