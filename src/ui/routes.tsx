@@ -1,7 +1,15 @@
-import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  notFound,
+  Outlet,
+  redirect,
+} from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import { z } from 'zod';
-import { canEdit, canView } from '../shared/access.ts';
+import { canEdit, canPartner, canView } from '../shared/access.ts';
 import { readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
 import { nav } from './copy.ts';
@@ -116,7 +124,10 @@ const partner = createRoute({
     parse: ({ partnerId }) => ({ partnerId: id.parse(partnerId) }),
     stringify: ({ partnerId }) => ({ partnerId: `${partnerId}` }),
   },
-  component: page(nav.network),
+  beforeLoad: ({ context: { offices }, params: { officeId, partnerId } }) => {
+    if (!canPartner(officeId, partnerId, offices.all)) throw notFound();
+  },
+  component: lazyRouteComponent(() => import('./partner/page.tsx'), 'PartnerPage'),
 });
 const insights = createRoute({ getParentRoute: () => office, path: '/insights', component: page(nav.insights) });
 const importer = createRoute({ getParentRoute: () => office, path: '/import', component: page(nav.network) });
