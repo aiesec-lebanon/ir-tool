@@ -114,7 +114,8 @@ const lcs = createRoute({
   beforeLoad: ({ context: { offices }, params: { officeId } }) => {
     if (offices.all.get(officeId)?.type !== 'mc') throw redirect({ to: '/no-access' });
   },
-  component: page(nav.lcs),
+  validateSearch: networkSearch.pick({ off: true }),
+  component: lazyRouteComponent(() => import('./lcs/page.tsx'), 'LcsPage'),
 });
 const partner = createRoute({
   getParentRoute: () => office,

@@ -600,6 +600,16 @@ h1.ae-h1 {
 }
 
 /* LCs */
+.unrolled {
+  padding: 80px var(--ae-space-5) var(--ae-space-6) var(--ae-space-6);
+}
+.offices thead th:first-child {
+  width: 112px;
+}
+.late__all {
+  min-height: 44px;
+  margin-top: 4px;
+}
 .offices {
   width: 100%;
   border-collapse: collapse;
@@ -1660,6 +1670,9 @@ textarea.field {
   }
   .step__when > h2 {
     font-weight: 700;
+  }
+  .picture:has(> .strips) {
+    padding-top: var(--ae-space-2);
   }
   .picture:has(> .chain-down) {
     padding-top: var(--ae-space-6);
