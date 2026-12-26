@@ -13,7 +13,7 @@ import { canPartner, canView } from '../shared/access.ts';
 import { readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
 import { nav } from './copy.ts';
-import { OfficeBar } from './frame/Bar.tsx';
+import { BottomBar, OfficeBar } from './frame/Bar.tsx';
 import { Frame } from './frame/Frame.tsx';
 import { Headline } from './frame/Headline.tsx';
 import { NetworkPage } from './network/page.tsx';
@@ -93,6 +93,7 @@ const office = createRoute({
       <>
         <OfficeBar officeId={officeId} />
         <Outlet />
+        <BottomBar officeId={officeId} />
         <Suspense>
           <LogPanel officeId={officeId} />
         </Suspense>

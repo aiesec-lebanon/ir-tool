@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { Link, type LinkProps } from '@tanstack/react-router';
-import { ChevronDown } from 'lucide-react';
+import { Link, type LinkProps, useParams } from '@tanstack/react-router';
+import { ArrowLeft, Building2, ChartScatter, ChevronDown, Orbit } from 'lucide-react';
 import { useEffect } from 'react';
 import { canEdit, canView, mcOf } from '../../shared/access.ts';
 import { home, me, network } from '../api.ts';
@@ -10,10 +10,11 @@ import { lateOnes } from '../network/headline.ts';
 import { officeName } from '../offices.ts';
 import { Search } from '../search/Search.tsx';
 import { Account } from './Account.tsx';
+import { usePhone } from './media.ts';
 
-const Mark = () => (
+const Mark = ({ alt = '' }: { alt?: string }) => (
   <span className="mark">
-    <img src="/brand/aiesec-human-white.svg" alt="" />
+    <img src="/brand/aiesec-human-white.svg" alt={alt} />
   </span>
 );
 
@@ -52,36 +53,46 @@ export function OfficeBar({ officeId }: { officeId: number }) {
   const name = officeName(officeId, offices);
   const own = canEdit(held, officeId, offices.open);
   const late = useLate(officeId, own);
-  const params = { officeId };
+  const phone = usePhone();
+  const { partnerId } = useParams({ strict: false });
+  if (phone && partnerId)
+    return (
+      <header className="bar ae-body-sm">
+        <Link
+          className="ae-btn ae-btn--ghost ae-btn--icon bar__back"
+          to="/o/$officeId"
+          params={{ officeId }}
+          aria-label={nav.network}
+        >
+          <ArrowLeft size={22} aria-hidden />
+        </Link>
+        {!own && <span className="muted">{name}</span>}
+      </header>
+    );
   return (
     <header className="bar ae-body">
-      <Link className="bar__home" {...to}>
-        <Mark />
-        {name}
-        {choose && <ChevronDown size={18} aria-hidden />}
-      </Link>
-      {!own && <span className="ae-body-sm muted">{nav.viewOnly}</span>}
-      <nav aria-label={spoken.main}>
-        <Link to="/o/$officeId" params={params} activeOptions={{ exact: true, includeSearch: false }}>
-          {nav.network}
-          {late > 0 && (
-            <span className="count" role="img" aria-label={spoken.lateCount(late)}>
-              {late}
-            </span>
+      <div className="bar__who">
+        <Link className="bar__home" {...to}>
+          {phone && !choose ? (
+            <Mark alt={name} />
+          ) : (
+            <>
+              <Mark />
+              <span className="bar__name">{name}</span>
+              {choose && <ChevronDown size={18} aria-hidden />}
+            </>
           )}
         </Link>
-        {offices.all.get(officeId)?.type === 'mc' && (
-          <Link to="/o/$officeId/lcs" params={params}>
-            {nav.lcs}
-          </Link>
-        )}
-        <Link to="/o/$officeId/insights" params={params} activeOptions={{ includeSearch: false }}>
-          {nav.insights}
-        </Link>
-      </nav>
+        {!own && <span className="ae-body-sm muted">{nav.viewOnly}</span>}
+      </div>
+      {!phone && (
+        <nav aria-label={spoken.main}>
+          <Pages officeId={officeId} late={late} />
+        </nav>
+      )}
       <div className="bar__end">
         <Search officeId={officeId} mayEdit={own} />
-        {own && (
+        {own && !phone && (
           <Link className="ae-btn ae-btn--primary" to="." search={(old) => ({ ...old, log: '1' })}>
             {nav.log}
           </Link>
@@ -92,17 +103,77 @@ export function OfficeBar({ officeId }: { officeId: number }) {
   );
 }
 
+/** The same pages at the bottom of a phone, with Log under the thumb. */
+export function BottomBar({ officeId }: { officeId: number }) {
+  const { held } = useSuspenseQuery(me).data;
+  const { open } = useSuspenseQuery(network).data;
+  if (!usePhone()) return null;
+  return (
+    <nav className="tabs ae-caption" aria-label={spoken.main}>
+      <Pages officeId={officeId} signs />
+      {canEdit(held, officeId, open) && (
+        <Link
+          className="ae-btn ae-btn--primary ae-btn--lg ae-body"
+          to="."
+          search={(old) => ({ ...old, log: '1' })}
+          aria-label={nav.log}
+        >
+          {nav.logShort}
+        </Link>
+      )}
+    </nav>
+  );
+}
+
+function Pages({ officeId, late = 0, signs = false }: { officeId: number; late?: number; signs?: boolean }) {
+  const { all } = useSuspenseQuery(network).data;
+  const { partnerId } = useParams({ strict: false });
+  const params = { officeId };
+  return (
+    <>
+      <Link
+        to="/o/$officeId"
+        params={params}
+        activeOptions={{ exact: true, includeSearch: false }}
+        aria-current={(signs && partnerId !== undefined) || undefined}
+      >
+        {signs && <Orbit size={22} aria-hidden />}
+        {nav.network}
+        {late > 0 && (
+          <span className="count" role="img" aria-label={spoken.lateCount(late)}>
+            {late}
+          </span>
+        )}
+      </Link>
+      {all.get(officeId)?.type === 'mc' && (
+        <Link to="/o/$officeId/lcs" params={params} activeOptions={{ includeSearch: false }}>
+          {signs && <Building2 size={22} aria-hidden />}
+          {nav.lcs}
+        </Link>
+      )}
+      <Link to="/o/$officeId/insights" params={params} activeOptions={{ includeSearch: false }}>
+        {signs && <ChartScatter size={22} aria-hidden />}
+        {nav.insights}
+      </Link>
+    </>
+  );
+}
+
 export function ChooseBar() {
   const { held } = useSuspenseQuery(me).data;
   const offices = useSuspenseQuery(network).data;
   const name = officeName(held[0] ?? 0, offices);
   return (
     <header className="bar ae-body">
-      <span className="bar__home">
-        <Mark />
-        {name}
-      </span>
-      {!held.some((id) => canEdit(held, id, offices.open)) && <span className="ae-body-sm muted">{nav.viewOnly}</span>}
+      <div className="bar__who">
+        <span className="bar__home">
+          <Mark />
+          <span className="bar__name">{name}</span>
+        </span>
+        {!held.some((id) => canEdit(held, id, offices.open)) && (
+          <span className="ae-body-sm muted">{nav.viewOnly}</span>
+        )}
+      </div>
       <div className="bar__end">
         <Account office={name} />
       </div>
