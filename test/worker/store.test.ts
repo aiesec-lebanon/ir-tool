@@ -1,0 +1,256 @@
+import { runInDurableObject } from 'cloudflare:test';
+import { env, exports } from 'cloudflare:workers';
+import { generateSignedCookie } from 'hono/cookie';
+import { describe, expect, it, vi } from 'vitest';
+import { newCommunication } from '../../src/shared/domain.ts';
+import { loadDirectory } from '../../src/worker/directory.ts';
+import type { OfficeStore } from '../../src/worker/office-store.ts';
+import { placeOf, storeFor } from '../../src/worker/stores.ts';
+import { lc, mc } from '../fake-expa/world.ts';
+
+const [BEIRUT, BYBLOS, CAIRO, KRAKOW] = [lc('Beirut'), lc('Byblos'), lc('Cairo'), lc('Krakow')];
+const [LEBANON, EGYPT] = [mc('Lebanon'), mc('Egypt')];
+const [AI, MIDDLE_EAST_AND_AFRICA, EUROPE] = [1626, 1632, 1629];
+
+async function as(held: number[], id = 1, exp = Date.now() + 60_000) {
+  const session = JSON.stringify({ id, name: 'Test', held, exp });
+  const cookie = await generateSignedCookie('session', session, env.SESSION_SECRET, {
+    prefix: 'host',
+    path: '/',
+    secure: true,
+  });
+  return (method: string, path: string, body?: unknown) =>
+    exports.default.fetch(`https://ir.test/api${path}`, {
+      method,
+      headers: {
+        cookie: cookie.split(';')[0] as string,
+        origin: 'https://ir.test',
+        'content-type': 'application/json',
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+}
+const store = async (officeId: number) => storeFor(officeId, (await loadDirectory(env)).all);
+const enter = async (officeId: number, id: number) =>
+  (await store(officeId)).enter(
+    { id: officeId, type: officeId > 1000 ? 'lc' : 'mc', mcId: LEBANON },
+    { id, name: `P${id}` },
+  );
+const call = (partnerId: number, assigneeId = 1) => ({
+  partnerId,
+  type: 'call',
+  topic: 'ep_case',
+  programme: 'gta',
+  occurredOn: '2026-12-20',
+  notes: 'secret note',
+  followUp: { what: 'Send the contract', dueOn: '2026-12-22', assigneeId },
+});
+type Home = {
+  members: unknown[];
+  partners: { id: number; lastOn: string | null }[];
+  openFollowUps: { id: number; partnerId: number }[];
+};
+
+describe('who reaches which database', () => {
+  it('keeps every office in its own', async () => {
+    await enter(BEIRUT, 1);
+    await enter(BYBLOS, 2);
+    const beirut = await as([BEIRUT]);
+    const byblos = await as([BYBLOS], 2);
+    expect((await beirut('POST', `/offices/${BEIRUT}/communications`, call(CAIRO))).status).toBe(201);
+
+    expect((await byblos('GET', `/offices/${BEIRUT}/home`)).status).toBe(403);
+    expect((await byblos('GET', `/offices/${BEIRUT}/partners/${CAIRO}`)).status).toBe(403);
+    expect((await byblos('POST', `/offices/${BEIRUT}/communications`, call(CAIRO, 2))).status).toBe(403);
+    const own = await byblos('GET', `/offices/${BYBLOS}/partners/${CAIRO}`);
+    expect(await own.json()).toMatchObject({ communications: [] });
+    expect(await (await beirut('GET', `/offices/${BEIRUT}/partners/${CAIRO}`)).json()).toMatchObject({
+      communications: [{ notes: 'secret note', followUps: [{ what: 'Send the contract' }] }],
+    });
+  });
+
+  it.each([
+    ['its MC', LEBANON, 200],
+    ['its Region', MIDDLE_EAST_AND_AFRICA, 200],
+    ['AI', AI, 200],
+    ['another MC', EGYPT, 403],
+    ['another Region', EUROPE, 403],
+  ])('lets %s read an LC as it should, and never change it', async (_, held, read) => {
+    await enter(BEIRUT, 1);
+    const reader = await as([held]);
+    expect((await reader('GET', `/offices/${BEIRUT}/home`)).status).toBe(read);
+    expect((await reader('GET', `/offices/${BEIRUT}/partners/${CAIRO}`)).status).toBe(read);
+    expect((await reader('POST', `/offices/${BEIRUT}/communications`, call(CAIRO))).status).toBe(403);
+    expect((await reader('PATCH', `/offices/${BEIRUT}/follow-ups/1`, { done: true })).status).toBe(403);
+  });
+
+  it('does not let an LC look up', async () => {
+    const beirut = await as([BEIRUT]);
+    expect((await beirut('GET', `/offices/${LEBANON}/home`)).status).toBe(403);
+    expect((await beirut('GET', `/offices/${LEBANON}/overview`)).status).toBe(403);
+  });
+
+  it('keeps an MC out of its own network until the tool opens to it', async () => {
+    const nour = await as([EGYPT]);
+    expect((await nour('GET', `/offices/${EGYPT}/home`)).status).toBe(403);
+    expect((await nour('POST', `/offices/${EGYPT}/communications`, call(BEIRUT))).status).toBe(403);
+    const offices = await (await nour('GET', '/offices')).json<{ id: number; open: boolean }[]>();
+    const open = (id: number) => offices.find((office) => office.id === id)?.open;
+    expect([LEBANON, BEIRUT, EGYPT, CAIRO].map(open)).toEqual([true, true, false, false]);
+  });
+
+  it('shows someone without a position that counts nothing at all', async () => {
+    const nobody = await as([]);
+    expect((await nobody('GET', '/me')).status).toBe(200);
+    for (const path of ['/offices', `/offices/${BEIRUT}/home`, `/offices/${LEBANON}/overview`])
+      expect((await nobody('GET', path)).status).toBe(403);
+  });
+
+  it('signs people out after their time is up', async () => {
+    const late = await as([BEIRUT], 1, Date.now() - 1);
+    expect((await late('GET', '/me')).status).toBe(401);
+    expect((await late('GET', `/offices/${BEIRUT}/home`)).status).toBe(401);
+  });
+
+  it('refuses a missing, forged or cross-site request', async () => {
+    expect((await exports.default.fetch('https://ir.test/api/me')).status).toBe(401);
+    const forged = await exports.default.fetch('https://ir.test/api/me', { headers: { cookie: '__Host-session=x.y' } });
+    expect(forged.status).toBe(401);
+    const crossSite = await exports.default.fetch(`https://ir.test/api/offices/${BEIRUT}/communications`, {
+      method: 'POST',
+      headers: { origin: 'https://elsewhere.test', 'content-type': 'text/plain' },
+      body: '{}',
+    });
+    expect(crossSite.status).toBe(403);
+  });
+});
+
+describe('logging a conversation', () => {
+  it('works with an LC or an MC abroad, and with nobody else', async () => {
+    await enter(BEIRUT, 1);
+    const me = await as([BEIRUT]);
+    const status = async (partnerId: number) =>
+      (await me('POST', `/offices/${BEIRUT}/communications`, call(partnerId))).status;
+    expect(await status(KRAKOW)).toBe(201);
+    expect(await status(EGYPT)).toBe(201);
+    expect(await status(BYBLOS)).toBe(422);
+    expect(await status(LEBANON)).toBe(422);
+    expect(await status(EUROPE)).toBe(422);
+    expect(await status(99_999)).toBe(422);
+  });
+
+  it('answers with the new home, the partner moved to the day of the talk', async () => {
+    await enter(BEIRUT, 1);
+    const me = await as([BEIRUT]);
+    const log = async (occurredOn: string) => {
+      const answer = await me('POST', `/offices/${BEIRUT}/communications`, { ...call(KRAKOW), occurredOn });
+      return (await answer.json<Home>()).partners.find((p) => p.id === KRAKOW)?.lastOn;
+    };
+    expect(await log('2026-12-21')).toBe('2026-12-21');
+    expect(await log('2026-11-01')).toBe('2026-12-21');
+  });
+
+  it('saves the conversation and its follow-up together, or neither', async () => {
+    await enter(BYBLOS, 2);
+    await runInDurableObject(await store(BYBLOS), (office: OfficeStore, { storage }) => {
+      storage.sql.exec('alter table follow_ups rename to elsewhere');
+      expect(() => office.log(2, newCommunication.parse(call(CAIRO, 2)))).toThrow('no such table');
+      storage.sql.exec('alter table elsewhere rename to follow_ups');
+      expect(office.partner(CAIRO).communications).toEqual([]);
+    });
+  });
+
+  it('names the wrong fields without repeating what was written', async () => {
+    const me = await as([BEIRUT]);
+    const bad = { ...call(CAIRO), occurredOn: '2026-02-31', followUp: { ...call(CAIRO).followUp, what: '' } };
+    const refused = await me('POST', `/offices/${BEIRUT}/communications`, bad);
+    expect(refused.status).toBe(422);
+    expect(await refused.json()).toEqual({ error: 'invalid', fields: ['occurredOn', 'followUp.what'] });
+  });
+});
+
+describe('follow-ups', () => {
+  it('close, reopen, and go with their conversation', async () => {
+    await enter(BYBLOS, 2);
+    const me = await as([BYBLOS], 2);
+    const open = async (answer: Response) => (await answer.json<Home>()).openFollowUps.length;
+    const logged = await me('POST', `/offices/${BYBLOS}/communications`, call(KRAKOW, 2));
+    const { openFollowUps } = await logged.clone().json<Home>();
+    const before = await open(logged);
+    const patch = (done: boolean) => me('PATCH', `/offices/${BYBLOS}/follow-ups/${openFollowUps[0]?.id}`, { done });
+    expect(await open(await patch(true))).toBe(before - 1);
+    expect(await open(await patch(false))).toBe(before);
+
+    const { communications } = await (await store(BYBLOS)).partner(KRAKOW);
+    const home = await (await store(BYBLOS)).deleteCommunication(communications[0]?.id ?? 0);
+    expect(home.openFollowUps).toHaveLength(before - 1);
+    expect(home.partners.find((p) => p.id === KRAKOW)?.lastOn).toBeNull();
+  });
+
+  it('belong to someone in the same office', async () => {
+    await enter(BEIRUT, 1);
+    const me = await as([BEIRUT]);
+    expect((await me('POST', `/offices/${BEIRUT}/communications`, call(CAIRO, 999))).status).toBe(422);
+  });
+});
+
+describe('the home row', () => {
+  const keptAndDrawn = async (officeId: number) => {
+    const office = await store(officeId);
+    const kept = await office.home();
+    await runInDurableObject(office, (_, { storage }) => storage.kv.put('home', { version: 'the last release' }));
+    return [kept, await office.home()];
+  };
+  it('follows every change', async () => {
+    await enter(BEIRUT, 1);
+    const beirut = await store(BEIRUT);
+    await vi.waitFor(async () => expect((await beirut.home()).sync.lastOkAt).not.toBeNull(), { timeout: 10_000 });
+    const changes = [
+      () => beirut.log(1, { ...call(KRAKOW), type: 'call', topic: 'ep_case', programme: 'gv' }),
+      () => beirut.setStatus(KRAKOW, 'gte', 'prospect'),
+      async () => beirut.updateFollowUp((await beirut.home()).openFollowUps[0]?.id ?? 0, { done: true }),
+      async () => beirut.deleteCommunication((await beirut.partner(KRAKOW)).communications[0]?.id ?? 0),
+      () => enter(BEIRUT, 4),
+    ];
+    for (const change of changes) {
+      const before = await beirut.home();
+      await change();
+      const [kept, drawn] = await keptAndDrawn(BEIRUT);
+      expect(kept).toEqual(drawn);
+      expect(kept).not.toEqual(before);
+    }
+  });
+});
+
+describe('an MC and its LCs on one page', () => {
+  it('answers with the MC first and every LC of it, also one nobody has opened', async () => {
+    await enter(LEBANON, 1);
+    await enter(BEIRUT, 3);
+    const lina = await as([LEBANON]);
+    const { offices, next } = await (await lina('GET', `/offices/${LEBANON}/overview`)).json<{
+      offices: { id: number; home: Home }[];
+      next: number | null;
+    }>();
+    expect(offices.map((o) => o.id)).toEqual([LEBANON, BEIRUT, BYBLOS, lc('Saida'), lc('Tripoli'), lc('Zahle')]);
+    expect(offices.at(-1)?.home).toMatchObject({ members: [], partners: [] });
+    expect(next).toBeNull();
+    const rest = await (await lina('GET', `/offices/${LEBANON}/overview?from=4`)).json<{ offices: { id: number }[] }>();
+    expect(rest.offices.map((o) => o.id)).toEqual([lc('Tripoli'), lc('Zahle')]);
+  });
+  it('never holds a note', async () => {
+    await enter(BEIRUT, 1);
+    await (await as([BEIRUT]))('POST', `/offices/${BEIRUT}/communications`, call(CAIRO));
+    const answer = await (await as([LEBANON]))('GET', `/offices/${LEBANON}/overview`);
+    const text = await answer.text();
+    expect(text).toContain('Send the contract');
+    expect(text).not.toContain('secret note');
+  });
+});
+
+describe('where a database lives', () => {
+  it('is inside the EU for every office in Europe, and near its Region for the others', async () => {
+    const { all } = await loadDirectory(env);
+    const places = [KRAKOW, mc('Poland'), BEIRUT, mc('India'), lc('Lima')].map((id) => placeOf(id, all));
+    expect(places).toEqual(['eu', 'eu', 'me', 'apac', 'sam']);
+  });
+});

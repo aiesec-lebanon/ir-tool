@@ -1,0 +1,1690 @@
+{
+  "Lebanon": {
+    "statuses": [
+      { "partner": "Germany", "gv": "active", "gta": "active", "gte": null },
+      { "partner": "Poland", "gv": "active", "gta": null, "gte": "active" },
+      { "partner": "Italy", "gv": "active", "gta": "prospect", "gte": null },
+      { "partner": "Spain", "gv": "paused", "gta": null, "gte": null },
+      { "partner": "Romania", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Portugal", "gv": "paused", "gta": null, "gte": "paused" },
+      { "partner": "Greece", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Hungary", "gv": "paused", "gta": null, "gte": null },
+      { "partner": "India", "gv": "active", "gta": "active", "gte": "active" },
+      { "partner": "Indonesia", "gv": "active", "gta": null, "gte": "prospect" },
+      { "partner": "Vietnam", "gv": "active", "gta": null, "gte": "active" },
+      { "partner": "Malaysia", "gv": "prospect", "gta": "active", "gte": null },
+      { "partner": "Philippines", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Nepal", "gv": "paused", "gta": null, "gte": null },
+      { "partner": "Thailand", "gv": "inactive", "gta": "paused", "gte": null },
+      { "partner": "Egypt", "gv": "active", "gta": "active", "gte": "active" },
+      { "partner": "Tunisia", "gv": "active", "gta": "prospect", "gte": null },
+      { "partner": "Morocco", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Jordan", "gv": "prospect", "gta": null, "gte": null },
+      { "partner": "Kenya", "gv": "prospect", "gta": null, "gte": "prospect" },
+      { "partner": "Ghana", "gv": "paused", "gta": null, "gte": null },
+      { "partner": "Brazil", "gv": "active", "gta": "prospect", "gte": "active" },
+      { "partner": "Colombia", "gv": "active", "gta": null, "gte": "prospect" },
+      { "partner": "Mexico", "gv": "active", "gta": "paused", "gte": null },
+      { "partner": "Argentina", "gv": "paused", "gta": null, "gte": null },
+      { "partner": "Peru", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Costa Rica", "gv": "inactive", "gta": null, "gte": "inactive" }
+    ],
+    "conversations": [
+      {
+        "partner": "Malaysia",
+        "by": "lina",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 335
+      },
+      {
+        "partner": "Poland",
+        "by": "omar",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 335
+      },
+      {
+        "partner": "Colombia",
+        "by": "omar",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Jordan",
+        "by": "omar",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "India",
+        "by": "lina",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Italy",
+        "by": "lina",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Kenya",
+        "by": "lina",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Romania",
+        "by": "maya",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Vietnam",
+        "by": "lina",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Brazil",
+        "by": "lina",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 281
+      },
+      {
+        "partner": "Indonesia",
+        "by": "maya",
+        "type": "meeting",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 281
+      },
+      {
+        "partner": "Philippines",
+        "by": "maya",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 281
+      },
+      {
+        "partner": "Spain",
+        "by": "maya",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 281
+      },
+      {
+        "partner": "Egypt",
+        "by": "lina",
+        "type": "meeting",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 263
+      },
+      {
+        "partner": "Germany",
+        "by": "lina",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 263
+      },
+      {
+        "partner": "Mexico",
+        "by": "omar",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 263
+      },
+      {
+        "partner": "Morocco",
+        "by": "omar",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 263
+      },
+      {
+        "partner": "Tunisia",
+        "by": "lina",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 263
+      },
+      {
+        "partner": "Colombia",
+        "by": "lina",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 258
+      },
+      {
+        "partner": "India",
+        "by": "maya",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 256
+      },
+      {
+        "partner": "Indonesia",
+        "by": "omar",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 246
+      },
+      {
+        "partner": "Egypt",
+        "by": "maya",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 231
+      },
+      {
+        "partner": "Poland",
+        "by": "lina",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 222
+      },
+      {
+        "partner": "Brazil",
+        "by": "maya",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 220
+      },
+      {
+        "partner": "Germany",
+        "by": "maya",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 212
+      },
+      {
+        "partner": "India",
+        "by": "omar",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 208
+      },
+      {
+        "partner": "Malaysia",
+        "by": "maya",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 205
+      },
+      {
+        "partner": "Poland",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 202
+      },
+      {
+        "partner": "Morocco",
+        "by": "lina",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 200
+      },
+      {
+        "partner": "India",
+        "by": "lina",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 198
+      },
+      {
+        "partner": "Thailand",
+        "by": "omar",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 195
+      },
+      {
+        "partner": "Egypt",
+        "by": "omar",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 194
+      },
+      {
+        "partner": "Egypt",
+        "by": "lina",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 186
+      },
+      {
+        "partner": "Italy",
+        "by": "maya",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 185
+      },
+      {
+        "partner": "Indonesia",
+        "by": "lina",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 176
+      },
+      {
+        "partner": "Costa Rica",
+        "by": "lina",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 174
+      },
+      {
+        "partner": "Colombia",
+        "by": "maya",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 172
+      },
+      {
+        "partner": "Brazil",
+        "by": "omar",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 164
+      },
+      {
+        "partner": "Tunisia",
+        "by": "maya",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 163
+      },
+      {
+        "partner": "Germany",
+        "by": "omar",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 157
+      },
+      {
+        "partner": "India",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 154
+      },
+      {
+        "partner": "Brazil",
+        "by": "lina",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 153
+      },
+      {
+        "partner": "Egypt",
+        "by": "maya",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 153
+      },
+      {
+        "partner": "Jordan",
+        "by": "lina",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 153
+      },
+      {
+        "partner": "Mexico",
+        "by": "lina",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 152
+      },
+      {
+        "partner": "Nepal",
+        "by": "lina",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 150
+      },
+      {
+        "partner": "Germany",
+        "by": "lina",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 145
+      },
+      {
+        "partner": "Tunisia",
+        "by": "omar",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 145
+      },
+      {
+        "partner": "Portugal",
+        "by": "lina",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 131
+      },
+      {
+        "partner": "Vietnam",
+        "by": "maya",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 124
+      },
+      {
+        "partner": "Egypt",
+        "by": "omar",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 122
+      },
+      {
+        "partner": "Poland",
+        "by": "omar",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 122
+      },
+      {
+        "partner": "Egypt",
+        "by": "lina",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 115
+      },
+      {
+        "partner": "India",
+        "by": "omar",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 115
+      },
+      {
+        "partner": "Indonesia",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 115
+      },
+      {
+        "partner": "Brazil",
+        "by": "maya",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 114
+      },
+      {
+        "partner": "Romania",
+        "by": "omar",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 107
+      },
+      {
+        "partner": "India",
+        "by": "lina",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 106
+      },
+      {
+        "partner": "Argentina",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 100
+      },
+      {
+        "partner": "Brazil",
+        "by": "omar",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 100
+      },
+      {
+        "partner": "Colombia",
+        "by": "omar",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 99
+      },
+      {
+        "partner": "Germany",
+        "by": "maya",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 97
+      },
+      {
+        "partner": "Vietnam",
+        "by": "omar",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 97
+      },
+      {
+        "partner": "Brazil",
+        "by": "lina",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "First call with the new team. They want more volunteers for the January peak.",
+        "daysAgo": 91
+      },
+      {
+        "partner": "Morocco",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 90
+      },
+      {
+        "partner": "Egypt",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 87
+      },
+      {
+        "partner": "Italy",
+        "by": "omar",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 87
+      },
+      {
+        "partner": "Colombia",
+        "by": "lina",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 84
+      },
+      {
+        "partner": "Tunisia",
+        "by": "lina",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 78
+      },
+      {
+        "partner": "Mexico",
+        "by": "maya",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 75
+      },
+      {
+        "partner": "India",
+        "by": "maya",
+        "type": "meeting",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 72
+      },
+      {
+        "partner": "Brazil",
+        "by": "lina",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4398127 needs a new arrival date. They can host from 4 January.",
+        "daysAgo": 69
+      },
+      {
+        "partner": "Italy",
+        "by": "lina",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 69
+      },
+      {
+        "partner": "Indonesia",
+        "by": "omar",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 63
+      },
+      {
+        "partner": "Jordan",
+        "by": "maya",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 63
+      },
+      {
+        "partner": "Egypt",
+        "by": "omar",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 61
+      },
+      {
+        "partner": "Malaysia",
+        "by": "omar",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 61
+      },
+      {
+        "partner": "Poland",
+        "by": "lina",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 58
+      },
+      {
+        "partner": "Romania",
+        "by": "lina",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 57
+      },
+      {
+        "partner": "Germany",
+        "by": "omar",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 56
+      },
+      {
+        "partner": "Brazil",
+        "by": "omar",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "Agreed on 10 places for spring. They send the list of schools.",
+        "daysAgo": 53
+      },
+      {
+        "partner": "Indonesia",
+        "by": "lina",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 53
+      },
+      {
+        "partner": "Spain",
+        "by": "omar",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 52
+      },
+      {
+        "partner": "Germany",
+        "by": "lina",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 48
+      },
+      {
+        "partner": "Poland",
+        "by": "maya",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 46
+      },
+      {
+        "partner": "India",
+        "by": "omar",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 43
+      },
+      {
+        "partner": "Philippines",
+        "by": "omar",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 41
+      },
+      {
+        "partner": "Morocco",
+        "by": "omar",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 40
+      },
+      {
+        "partner": "Egypt",
+        "by": "lina",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 39
+      },
+      {
+        "partner": "Egypt",
+        "by": "maya",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 35
+      },
+      {
+        "partner": "Brazil",
+        "by": "omar",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "The list arrived. Two schools can start in February.",
+        "daysAgo": 33
+      },
+      {
+        "partner": "Colombia",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 33
+      },
+      {
+        "partner": "Tunisia",
+        "by": "maya",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 32
+      },
+      {
+        "partner": "Vietnam",
+        "by": "lina",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 28
+      },
+      {
+        "partner": "Kenya",
+        "by": "maya",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 27,
+        "followUp": { "what": "Set a first call", "inDays": 7, "who": "maya" }
+      },
+      {
+        "partner": "Italy",
+        "by": "maya",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 24
+      },
+      {
+        "partner": "Tunisia",
+        "by": "omar",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 22,
+        "followUp": { "what": "Review the new agreement", "inDays": -1, "who": "maya" }
+      },
+      {
+        "partner": "India",
+        "by": "lina",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 20
+      },
+      {
+        "partner": "Brazil",
+        "by": "lina",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "Open to Global Talent from March. We write the first contract.",
+        "daysAgo": 19,
+        "followUp": { "what": "Send the Global Talent contract", "inDays": -4, "who": "lina" }
+      },
+      {
+        "partner": "Germany",
+        "by": "maya",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 19
+      },
+      {
+        "partner": "Egypt",
+        "by": "omar",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 18
+      },
+      {
+        "partner": "Indonesia",
+        "by": "maya",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 17
+      },
+      {
+        "partner": "India",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 16
+      },
+      {
+        "partner": "Poland",
+        "by": "omar",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 14,
+        "followUp": { "what": "Share the January opportunities", "inDays": -1, "who": "lina" }
+      },
+      {
+        "partner": "Colombia",
+        "by": "omar",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 12,
+        "followUp": { "what": "Agree on the Global Teacher goal", "inDays": 3, "who": "lina" }
+      },
+      {
+        "partner": "Egypt",
+        "by": "lina",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 6
+      },
+      {
+        "partner": "Germany",
+        "by": "omar",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 6,
+        "followUp": { "what": "Check on EP 4471920", "inDays": 2, "who": "omar" }
+      },
+      {
+        "partner": "India",
+        "by": "omar",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 5,
+        "followUp": { "what": "Call back about visa letters", "inDays": 0, "who": "lina" }
+      },
+      {
+        "partner": "Indonesia",
+        "by": "omar",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 4,
+        "followUp": { "what": "Send the EP list", "inDays": 4, "who": "omar" }
+      },
+      {
+        "partner": "Egypt",
+        "by": "maya",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 3,
+        "followUp": { "what": "Confirm arrival dates", "inDays": -2, "who": "lina" }
+      }
+    ]
+  },
+  "Beirut": {
+    "statuses": [
+      { "partner": "Cairo", "gv": "active", "gta": null, "gte": "active" },
+      { "partner": "Alexandria", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Krakow", "gv": "active", "gta": "prospect", "gte": null },
+      { "partner": "Athens", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Milan", "gv": "active", "gta": "paused", "gte": null },
+      { "partner": "São Paulo", "gv": "active", "gta": "prospect", "gte": null },
+      { "partner": "Bandung", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Bangalore", "gv": "active", "gta": "active", "gte": "active" },
+      { "partner": "Casablanca", "gv": "paused", "gta": null, "gte": null },
+      { "partner": "Tunisia", "gv": "prospect", "gta": null, "gte": null },
+      { "partner": "Medellin", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Nairobi", "gv": "prospect", "gta": null, "gte": "prospect" },
+      { "partner": "Lima", "gv": "paused", "gta": null, "gte": null }
+    ],
+    "conversations": [
+      {
+        "partner": "Athens",
+        "by": "rami",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Cairo",
+        "by": "rami",
+        "type": "meeting",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Milan",
+        "by": "yara",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "São Paulo",
+        "by": "yara",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Alexandria",
+        "by": "yara",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Bandung",
+        "by": "yara",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Bangalore",
+        "by": "rami",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Krakow",
+        "by": "rami",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Cairo",
+        "by": "yara",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 221
+      },
+      {
+        "partner": "Cairo",
+        "by": "rami",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 200
+      },
+      {
+        "partner": "Krakow",
+        "by": "yara",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 177
+      },
+      {
+        "partner": "Athens",
+        "by": "yara",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 161
+      },
+      {
+        "partner": "Bangalore",
+        "by": "yara",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 155
+      },
+      {
+        "partner": "São Paulo",
+        "by": "rami",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gta",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 151
+      },
+      {
+        "partner": "Alexandria",
+        "by": "rami",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 146
+      },
+      {
+        "partner": "Nairobi",
+        "by": "yara",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 144,
+        "followUp": { "what": "Set a first call", "inDays": 3, "who": "rami" }
+      },
+      {
+        "partner": "Cairo",
+        "by": "yara",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 120
+      },
+      {
+        "partner": "Casablanca",
+        "by": "yara",
+        "type": "meeting",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 84
+      },
+      {
+        "partner": "Krakow",
+        "by": "rami",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 73
+      },
+      {
+        "partner": "Milan",
+        "by": "rami",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Short catch-up. Both teams stay as they are until July.",
+        "daysAgo": 58
+      },
+      {
+        "partner": "Cairo",
+        "by": "rami",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gte",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 55
+      },
+      {
+        "partner": "Krakow",
+        "by": "yara",
+        "type": "meeting",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 53
+      },
+      {
+        "partner": "Bandung",
+        "by": "rami",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 48
+      },
+      {
+        "partner": "Athens",
+        "by": "rami",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 45
+      },
+      {
+        "partner": "Tunisia",
+        "by": "rami",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 39
+      },
+      {
+        "partner": "Bangalore",
+        "by": "rami",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gte",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 30,
+        "followUp": { "what": "Plan the winter peak", "inDays": 4, "who": "rami" }
+      },
+      {
+        "partner": "São Paulo",
+        "by": "yara",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 27
+      },
+      {
+        "partner": "Athens",
+        "by": "yara",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 25,
+        "followUp": { "what": "Answer about housing", "inDays": -2, "who": "yara" }
+      },
+      {
+        "partner": "Milan",
+        "by": "yara",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 21
+      },
+      {
+        "partner": "Alexandria",
+        "by": "yara",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 13
+      },
+      {
+        "partner": "Cairo",
+        "by": "yara",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 11
+      },
+      {
+        "partner": "São Paulo",
+        "by": "rami",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 6
+      },
+      {
+        "partner": "Krakow",
+        "by": "rami",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 5,
+        "followUp": { "what": "Share our January EPs", "inDays": 1, "who": "yara" }
+      },
+      {
+        "partner": "Cairo",
+        "by": "rami",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 3,
+        "followUp": { "what": "Send the arrival list", "inDays": -6, "who": "yara" }
+      }
+    ]
+  },
+  "Byblos": {
+    "statuses": [
+      { "partner": "Cairo", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Mansoura", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Warsaw", "gv": "active", "gta": null, "gte": "active" },
+      { "partner": "Bucharest", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Delhi", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Rome", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Porto", "gv": "paused", "gta": null, "gte": null }
+    ],
+    "conversations": [
+      {
+        "partner": "Bucharest",
+        "by": "dana",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Cairo",
+        "by": "dana",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Delhi",
+        "by": "dana",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Warsaw",
+        "by": "dana",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Mansoura",
+        "by": "dana",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 281
+      },
+      {
+        "partner": "Cairo",
+        "by": "dana",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 151
+      },
+      {
+        "partner": "Mansoura",
+        "by": "dana",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 151
+      },
+      {
+        "partner": "Mansoura",
+        "by": "dana",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 129
+      },
+      {
+        "partner": "Rome",
+        "by": "dana",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 119
+      },
+      {
+        "partner": "Warsaw",
+        "by": "dana",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 67
+      },
+      {
+        "partner": "Delhi",
+        "by": "dana",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 52
+      },
+      {
+        "partner": "Mansoura",
+        "by": "dana",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 51
+      },
+      {
+        "partner": "Bucharest",
+        "by": "dana",
+        "type": "message",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 42
+      },
+      {
+        "partner": "Warsaw",
+        "by": "dana",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 31
+      },
+      {
+        "partner": "Cairo",
+        "by": "dana",
+        "type": "meeting",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 28
+      },
+      {
+        "partner": "Mansoura",
+        "by": "dana",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 24,
+        "followUp": { "what": "Confirm four arrival dates", "inDays": -3, "who": "dana" }
+      },
+      {
+        "partner": "Delhi",
+        "by": "dana",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They can take more EPs in summer.",
+        "daysAgo": 14,
+        "followUp": { "what": "Send photos of the project", "inDays": 2, "who": "dana" }
+      },
+      {
+        "partner": "Cairo",
+        "by": "dana",
+        "type": "message",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 7
+      }
+    ]
+  },
+  "Saida": {
+    "statuses": [
+      { "partner": "Sfax", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Cairo", "gv": "active", "gta": null, "gte": "prospect" },
+      { "partner": "Jakarta", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Berlin", "gv": null, "gta": "active", "gte": null },
+      { "partner": "Hanoi", "gv": "active", "gta": null, "gte": null }
+    ],
+    "conversations": [
+      {
+        "partner": "Berlin",
+        "by": "ziad",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Cairo",
+        "by": "ziad",
+        "type": "call",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 317
+      },
+      {
+        "partner": "Sfax",
+        "by": "ziad",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Sfax",
+        "by": "ziad",
+        "type": "meeting",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "They want one contact per programme.",
+        "daysAgo": 151
+      },
+      {
+        "partner": "Jakarta",
+        "by": "ziad",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 73
+      },
+      {
+        "partner": "Berlin",
+        "by": "ziad",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "Met their new team. They answer fastest on Mondays.",
+        "daysAgo": 54
+      },
+      {
+        "partner": "Cairo",
+        "by": "ziad",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 33
+      },
+      {
+        "partner": "Sfax",
+        "by": "ziad",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 22,
+        "followUp": { "what": "Agree on spring places", "inDays": 7, "who": "ziad" }
+      }
+    ]
+  },
+  "Tripoli": {
+    "statuses": [
+      { "partner": "Recife", "gv": "active", "gta": "active", "gte": null },
+      { "partner": "Alexandria", "gv": "active", "gta": null, "gte": null },
+      { "partner": "Curitiba", "gv": "prospect", "gta": null, "gte": null },
+      { "partner": "Athens", "gv": "paused", "gta": null, "gte": null }
+    ],
+    "conversations": [
+      {
+        "partner": "Recife",
+        "by": "hala",
+        "type": "call",
+        "topic": "partnership_deal",
+        "programme": "gv",
+        "notes": "Agreed on the numbers for next season.",
+        "daysAgo": 299
+      },
+      {
+        "partner": "Recife",
+        "by": "hala",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 124
+      },
+      {
+        "partner": "Curitiba",
+        "by": "hala",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "EP 4471920 waits for a contract. They answer this week.",
+        "daysAgo": 112
+      },
+      {
+        "partner": "Alexandria",
+        "by": "hala",
+        "type": "call",
+        "topic": "ep_case",
+        "programme": "gv",
+        "notes": "Two EPs still need a place. They look for one near the city.",
+        "daysAgo": 101
+      },
+      {
+        "partner": "Recife",
+        "by": "hala",
+        "type": "meeting",
+        "topic": "relationship",
+        "programme": null,
+        "notes": "They liked how the last peak went and want to keep it.",
+        "daysAgo": 97
+      },
+      {
+        "partner": "Recife",
+        "by": "hala",
+        "type": "message",
+        "topic": "ep_case",
+        "programme": "gta",
+        "notes": "EP 4402210 can start two weeks later.",
+        "daysAgo": 28,
+        "followUp": { "what": "Send the contract back", "inDays": -12, "who": "hala" }
+      }
+    ]
+  }
+}

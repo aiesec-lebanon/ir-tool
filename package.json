@@ -1,0 +1,58 @@
+{
+  "name": "aiesec-ir-tool",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "pnpm run --parallel \"/^dev:/\"",
+    "dev:app": "cf dev",
+    "dev:expa": "node test/fake-expa/server.ts",
+    "build": "cf build",
+    "types": "cf workers types -q",
+    "check": "pnpm types && biome check . && tsc -p . && vitest run",
+    "fix": "biome check --write .",
+    "test": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "expa:check": "node --env-file=.secrets.expa scripts/expa-check.ts",
+    "deploy:check": "cf deploy --mode staging --dry-run && cf deploy --dry-run",
+    "deploy:staging": "cf deploy --mode staging",
+    "deploy:production": "cf deploy"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "0.9.2",
+    "@internationalized/date": "3.12.4",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.172.1",
+    "@xyflow/react": "13.1.0",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.5",
+    "lucide-react": "1.96.0",
+    "papaparse": "5.7.2",
+    "react": "19.3.1",
+    "react-aria": "3.54.0",
+    "react-aria-components": "1.23.0",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "cf": "1.4.0",
+    "drizzle-kit": "0.31.11",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

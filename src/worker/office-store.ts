@@ -1,0 +1,218 @@
+import { DurableObject } from 'cloudflare:workers';
+import { asc, desc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
+import { type DrizzleSqliteDODatabase, drizzle } from 'drizzle-orm/durable-sqlite';
+import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
+import type { FollowUpPatch, NewCommunication, Programme, Status } from '../shared/domain.ts';
+import { monthsBack, STAGES } from '../shared/exchange.ts';
+import migrations from './db/migrations/migrations.js';
+import * as t from './db/schema.ts';
+import {
+  addTo,
+  approvedAt,
+  drawPartners,
+  type Job,
+  refreshApproved,
+  saveMonths,
+  sentTo,
+  type Tally,
+} from './exchange.ts';
+import { outgoingPage, type Sender } from './expa.ts';
+import { logError } from './log.ts';
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+// The free plan allows 50 outside requests per run.
+const PAGES_PER_RUN = 40;
+const FIRST_SYNC_MONTHS = 24;
+const HERE_FOR = 60 * DAY;
+
+// Spread over two hours, so EXPA never sees every office at once.
+const nextNight = (officeId: number) => Math.floor(Date.now() / DAY + 1) * DAY + HOUR + (officeId % 7200) * 1000;
+
+type SyncState = {
+  lastOkAt: number | null;
+  error: string | null;
+  jobs: Job[];
+  page: number;
+  tally: Tally;
+};
+const IDLE: SyncState = { lastOkAt: null, error: null, jobs: [], page: 1, tally: {} };
+
+export type Db = DrizzleSqliteDODatabase<typeof t>;
+export type Home = ReturnType<typeof readHome>;
+type Kept = { version: string; home: Home };
+
+export class OfficeStore extends DurableObject<Env> {
+  private readonly db: Db;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.db = drizzle(ctx.storage, { schema: t, casing: 'snake_case' });
+    ctx.blockConcurrencyWhile(() => migrate(this.db, migrations));
+  }
+
+  async enter(self: Sender, person: { id: number; name: string }) {
+    const first = this.ctx.storage.kv.get('self') === undefined;
+    this.change(() => {
+      this.ctx.storage.kv.put('self', self);
+      const member = { ...person, lastSeenAt: new Date() };
+      this.db.insert(t.members).values(member).onConflictDoUpdate({ target: t.members.id, set: member }).run();
+    });
+    if (first) await this.ctx.storage.setAlarm(Date.now());
+  }
+
+  // Kept ready in one row, because the free plan counts rows. A new release draws it again.
+  home(): Home {
+    const kept = this.ctx.storage.kv.get<Kept>('home');
+    return kept?.version === this.env.VERSION.id ? kept.home : this.change(() => {});
+  }
+
+  partner(partnerId: number, limit = 12) {
+    const communications = this.db
+      .select()
+      .from(t.communications)
+      .where(eq(t.communications.partnerId, partnerId))
+      .orderBy(desc(t.communications.occurredOn), desc(t.communications.id))
+      .limit(limit)
+      .all();
+    const ids = communications.map((c) => c.id);
+    const followUps = this.db.select().from(t.followUps).where(inArray(t.followUps.communicationId, ids)).all();
+    return {
+      communications: communications.map((c) => ({
+        ...c,
+        followUps: followUps.filter((f) => f.communicationId === c.id),
+      })),
+      months: sentTo(this.db, partnerId),
+    };
+  }
+
+  log(authorId: number, { followUp, ...communication }: NewCommunication) {
+    if (followUp && !this.isMember(followUp.assigneeId)) return { error: 'assignee_not_member' as const };
+    const createdAt = new Date();
+    return this.change(() => {
+      this.addPartner(communication.partnerId);
+      const { id } = this.db
+        .insert(t.communications)
+        .values({ ...communication, authorId, createdAt })
+        .returning({ id: t.communications.id })
+        .get();
+      if (followUp) {
+        const values = { ...followUp, communicationId: id, createdAt };
+        this.db.insert(t.followUps).values(values).run();
+      }
+      this.refreshLastOn(communication.partnerId);
+    });
+  }
+
+  updateFollowUp(id: number, { done, ...changes }: FollowUpPatch) {
+    if (changes.assigneeId && !this.isMember(changes.assigneeId)) return { error: 'assignee_not_member' as const };
+    const known = this.db.select({ id: t.followUps.id }).from(t.followUps).where(eq(t.followUps.id, id)).get();
+    if (!known) return { error: 'not_found' as const };
+    const set = { ...changes, ...(done === undefined ? {} : { completedAt: done ? new Date() : null }) };
+    return this.change(() => this.db.update(t.followUps).set(set).where(eq(t.followUps.id, id)).run());
+  }
+
+  setStatus(partnerId: number, programme: Programme, status: Status | null) {
+    return this.change(() => {
+      this.addPartner(partnerId);
+      const set = { [programme]: status };
+      this.db.update(t.partnerships).set(set).where(eq(t.partnerships.id, partnerId)).run();
+    });
+  }
+
+  deleteCommunication(id: number) {
+    return this.change(() => {
+      const [gone] = this.db
+        .delete(t.communications)
+        .where(eq(t.communications.id, id))
+        .returning({ partnerId: t.communications.partnerId })
+        .all();
+      if (gone) this.refreshLastOn(gone.partnerId);
+    });
+  }
+
+  override async alarm() {
+    const self = this.ctx.storage.kv.get<Sender>('self');
+    if (!self) return;
+    let state: SyncState = { ...(this.ctx.storage.kv.get<SyncState>('sync') ?? IDLE), error: null };
+    if (state.jobs.length === 0) {
+      const months = monthsBack(state.lastOkAt ? 2 : FIRST_SYNC_MONTHS);
+      state = { ...state, jobs: months.flatMap((month) => STAGES.map((stage) => ({ month, stage }))) };
+    }
+    const answered: (Job & { tally: Tally })[] = [];
+    try {
+      for (let asked = 0; asked < PAGES_PER_RUN && state.jobs[0]; asked++) {
+        const [job, ...rest] = state.jobs;
+        const { sent, done } = await outgoingPage(this.env, self, job.month, job.stage, state.page);
+        const tally = addTo(state.tally, sent);
+        if (done) answered.push({ ...job, tally });
+        state = done ? { ...state, jobs: rest, page: 1, tally: {} } : { ...state, page: state.page + 1, tally };
+      }
+    } catch (error) {
+      state = { ...state, error: logError('sync_failed', error, { officeId: self.id }) };
+    }
+    const finished = state.jobs.length === 0;
+    this.change(() => {
+      saveMonths(this.db, answered);
+      if (finished && !state.lastOkAt) drawPartners(this.db, self);
+      if (finished) refreshApproved(this.db);
+      this.ctx.storage.kv.put('sync', finished ? { ...state, lastOkAt: Date.now() } : state);
+    });
+    await this.ctx.storage.setAlarm(state.error ? Date.now() + HOUR : finished ? nextNight(self.id) : Date.now());
+  }
+
+  // The only way to write: all or nothing, and the home row follows.
+  private change(write: () => void): Home {
+    return this.ctx.storage.transactionSync(() => {
+      write();
+      const home = readHome(this.db, this.ctx.storage.kv.get<SyncState>('sync') ?? IDLE);
+      this.ctx.storage.kv.put<Kept>('home', { version: this.env.VERSION.id, home });
+      return home;
+    });
+  }
+
+  private addPartner(id: number) {
+    const known = this.db.select({ id: t.partnerships.id }).from(t.partnerships).where(eq(t.partnerships.id, id)).get();
+    if (known) return;
+    this.db
+      .insert(t.partnerships)
+      .values({ id, approved: approvedAt(this.db, id), createdAt: new Date() })
+      .run();
+  }
+
+  private refreshLastOn(partnerId: number) {
+    const newest = sql`(select max(occurred_on) from communications where partner_id = ${partnerId})`;
+    this.db.update(t.partnerships).set({ lastOn: newest }).where(eq(t.partnerships.id, partnerId)).run();
+  }
+
+  private isMember(id: number) {
+    return this.db.select({ id: t.members.id }).from(t.members).where(eq(t.members.id, id)).get() !== undefined;
+  }
+}
+
+function readHome(db: Db, { lastOkAt, jobs, error }: SyncState) {
+  const { createdAt, ...partner } = getTableColumns(t.partnerships);
+  return {
+    members: db
+      .select()
+      .from(t.members)
+      .all()
+      .map(({ id, name, lastSeenAt }) => ({ id, name, here: lastSeenAt.getTime() > Date.now() - HERE_FOR })),
+    partners: db.select(partner).from(t.partnerships).all(),
+    openFollowUps: db
+      .select({
+        id: t.followUps.id,
+        what: t.followUps.what,
+        dueOn: t.followUps.dueOn,
+        assigneeId: t.followUps.assigneeId,
+        partnerId: t.communications.partnerId,
+        communicationId: t.followUps.communicationId,
+      })
+      .from(t.followUps)
+      .innerJoin(t.communications, eq(t.followUps.communicationId, t.communications.id))
+      .where(isNull(t.followUps.completedAt))
+      .orderBy(asc(t.followUps.dueOn))
+      .all(),
+    sync: { lastOkAt, left: jobs.length, failed: error !== null },
+  };
+}
