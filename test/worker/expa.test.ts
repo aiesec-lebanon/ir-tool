@@ -27,8 +27,9 @@ describe('the office list', () => {
   });
   it('stays as it was when EXPA leaves out the LCs', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, init) => {
-      const { tag } = JSON.parse(String(init?.body)).variables;
-      const data = tag === 'LC' ? [] : [{ id: '1', name: tag, parent: null }];
+      const [parent] = JSON.parse(String(init?.body)).variables.parents;
+      const child = { 1626: '1', 1: '2' }[parent as number];
+      const data = child ? [{ id: child, name: 'A', parent: { id: String(parent) } }] : [];
       return Response.json({ data: { committees: { paging: { total_pages: 1 }, data } } });
     });
     await expect(refreshDirectory(env)).rejects.toThrow('no office of type lc');

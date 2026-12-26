@@ -98,12 +98,22 @@ export const mc = (name: string) => officeId('mc', name);
 export const lc = (name: string) => officeId('lc', name);
 const mcOfLc = (id: number) => Math.floor(id / 10);
 
-type Person = { id: number; name: string; note: string; positions: { role: string; officeId: number }[] };
-const at = (id: number, name: string, note: string, ...positions: [role: string, officeId: number][]): Person => ({
+type Person = {
+  id: number;
+  name: string;
+  note: string;
+  positions: { role: string; officeId: number; endedOn?: string }[];
+};
+const at = (
+  id: number,
+  name: string,
+  note: string,
+  ...positions: [role: string, officeId: number, endedOn?: string][]
+): Person => ({
   id,
   name,
   note,
-  positions: positions.map(([role, office]) => ({ role, officeId: office })),
+  positions: positions.map(([role, officeId, endedOn]) => ({ role, officeId, ...(endedOn ? { endedOn } : {}) })),
 });
 export const PEOPLE: Record<string, Person> = {
   lina: at(1, 'Lina Haddad', 'MC Lebanon', ['MCVP', mc('Lebanon')]),
@@ -114,7 +124,13 @@ export const PEOPLE: Record<string, Person> = {
   dana: at(12, 'Dana Farah', 'LCVP in Byblos', ['LCVP', lc('Byblos')]),
   ziad: at(13, 'Ziad Matar', 'LCP in Saida', ['LCP', lc('Saida')]),
   hala: at(14, 'Hala Issa', 'LCVP in Tripoli', ['LCVP', lc('Tripoli')]),
-  karim: at(8, 'Karim Nasr', 'Team Leader in Beirut, no access', ['Team Leader', lc('Beirut')]),
+  karim: at(
+    8,
+    'Karim Nasr',
+    'Team Leader in Beirut, no access',
+    ['TL', lc('Beirut')],
+    ['LCVP', lc('Byblos'), '2026-07-31'],
+  ),
   nour: at(4, 'Nour Adel', 'MC Egypt', ['MCP', mc('Egypt')]),
   sara: at(5, 'Sara Lind', 'Region Europe', ['RD', EUROPE]),
   aiko: at(6, 'Aiko Mori', 'AI', ['AIVP', AI]),
