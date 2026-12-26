@@ -1,4 +1,4 @@
-import { MutationCache, QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
 import { type ClientResponse, hc, type InferResponseType } from 'hono/client';
 import type { Api } from '../worker/index.ts';
 import { networkOf } from './offices.ts';
@@ -28,6 +28,7 @@ export async function ask<R extends ClientResponse<unknown, number, string>>(req
 export type Home = InferResponseType<typeof office.home.$get>;
 export type FollowUp = Home['openFollowUps'][number];
 export type Partner = Home['partners'][number];
+export type Overview = InferResponseType<typeof office.overview.$get, 200>;
 export type Partnership = InferResponseType<(typeof office.partners)[':partnerId']['$get'], 200>;
 
 const signedOut = (error: unknown) => {
@@ -59,6 +60,15 @@ export const network = queryOptions({
 });
 export const home = (officeId: number) =>
   queryOptions({ queryKey: ['home', officeId], queryFn: () => ask(office.home.$get({ param: param(officeId) })) });
+
+/** An MC and its LCs, in as many parts as the server makes of them. */
+export const overview = (officeId: number) =>
+  infiniteQueryOptions({
+    queryKey: ['overview', officeId],
+    queryFn: ({ pageParam }) => ask(office.overview.$get({ param: param(officeId), query: { from: `${pageParam}` } })),
+    initialPageParam: 0,
+    getNextPageParam: (last) => last.next,
+  });
 
 export const partnership = (officeId: number, partnerId: number, limit?: number) =>
   queryOptions({

@@ -63,22 +63,26 @@ const api = new Hono<App>()
     return c.json([...all.values()].map((office) => ({ ...office, open: open.has(office.id) })));
   })
   .get('/offices/:officeId/home', async (c) => c.json(await c.var.store.home()))
-  .get('/offices/:officeId/overview', async (c) => {
-    const { all } = c.var.directory;
-    const lcs = [...all.values()].filter((o) => o.type === 'lc' && o.parentId === c.var.officeId);
-    const ids = [c.var.officeId, ...lcs.map((lc) => lc.id)];
-    const from = Number(c.req.query('from')) || 0;
-    const next = from + OFFICES_PER_ANSWER;
-    const offices = await Promise.all(
-      ids.slice(from, next).map(async (id) => {
-        const home = await storeFor(id, all)
-          .home()
-          .catch((error) => void logError('office_failed', error, { officeId: id }));
-        return { id, home: home ?? null };
-      }),
-    );
-    return c.json({ offices, next: next < ids.length ? next : null });
-  })
+  .get(
+    '/offices/:officeId/overview',
+    valid('query', z.object({ from: z.coerce.number().int().min(0) }).partial()),
+    async (c) => {
+      const { all } = c.var.directory;
+      const lcs = [...all.values()].filter((o) => o.type === 'lc' && o.parentId === c.var.officeId);
+      const ids = [c.var.officeId, ...lcs.map((lc) => lc.id)];
+      const { from = 0 } = c.req.valid('query');
+      const next = from + OFFICES_PER_ANSWER;
+      const offices = await Promise.all(
+        ids.slice(from, next).map(async (id) => {
+          const home = await storeFor(id, all)
+            .home()
+            .catch((error) => void logError('office_failed', error, { officeId: id }));
+          return { id, home: home ?? null };
+        }),
+      );
+      return c.json({ offices, next: next < ids.length ? next : null });
+    },
+  )
   .get(
     '/offices/:officeId/partners/:partnerId',
     valid('query', z.object({ limit: wholeId.max(1000).optional() })),

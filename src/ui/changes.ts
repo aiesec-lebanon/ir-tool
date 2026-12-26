@@ -22,6 +22,7 @@ function useChange<V>(officeId: number, send: (value: V) => Promise<Home>, guess
     onSuccess: (answer) => {
       // An older answer would undo what was pressed after it.
       if (client.isMutating({ mutationKey }) === 1) client.setQueryData(queryKey, answer);
+      void client.invalidateQueries({ queryKey: ['overview'] });
     },
     onError: (_error, _value, before) => {
       if (before) client.setQueryData(queryKey, before);
