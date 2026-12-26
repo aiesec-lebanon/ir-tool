@@ -49,8 +49,9 @@ export const signIn = {
   who: 'For LCPs, LCVPs, MC, Region and AI teams.',
   failed: 'EXPA did not let us in. Try again.',
   expired: 'Signed out after 24 hours. Sign in to go on.',
-  privacy: 'Privacy',
+  how: 'How it works',
   status: 'Is it working?',
+  privacy: 'Privacy',
 };
 
 export const privacy = {
@@ -382,7 +383,10 @@ export const tour = {
       title: 'The ring around a partner',
       body: 'One colour per programme. The stroke says how it stands: agreed, still talking, stopped for now, or ended.',
     },
-    partners: { title: 'Partners', body: 'Late ones first, then the quietest. Open one to see everything about it.' },
+    partners: {
+      title: 'Partners as a list',
+      body: 'Late ones first, then the quietest. Open one to see everything about it.',
+    },
     log: {
       title: 'Log a conversation',
       body: 'Write what was said and what comes next. The partner moves closer to the middle.',
@@ -425,7 +429,7 @@ export const tour = {
   insights: {
     intro: {
       title: 'Is it paying off?',
-      body: 'Four answers from your own work and EXPA. Choose how many months they look back.',
+      body: 'Four answers from the conversations and EXPA. Choose how many months they look back.',
     },
     late: {
       title: 'Who has what open',
@@ -436,7 +440,7 @@ export const tour = {
       title: 'EPs sent',
       body: 'Applied, approved and realized per partner. Press a partner for its months.',
     },
-    talks: { title: 'Conversations', body: 'A dot per partner and month. The bigger the dot, the more you talked.' },
+    talks: { title: 'Conversations', body: 'A dot per partner and month. The bigger the dot, the more conversations.' },
   },
   import: {
     intro: {
@@ -458,6 +462,31 @@ export const tour = {
     save: { title: 'Import', body: 'Saves all rows at once. A row that is here already is not saved twice.' },
     earlier: { title: 'Earlier imports', body: 'Take a whole import back, with the partners only it added.' },
   },
+};
+
+export const guide = {
+  title: 'How it *works*',
+  idea: 'Log what was said with a partner abroad, and who does what by when. It stays in sight until it is done.',
+  roles: {
+    lc: {
+      name: 'LC',
+      title: 'For an *LC*',
+      about: 'LCPs and LCVPs keep the network of their LC. Their MC, their Region and AI can read it.',
+    },
+    mc: { name: 'MC', title: 'For an *MC*', about: 'The MC team keeps its own network, and reads those of its LCs.' },
+    region: {
+      name: 'Region',
+      title: 'For a *Region*',
+      about: 'A Region team reads the network of every MC and LC in its Region.',
+    },
+    ai: { name: 'AI', title: 'For *AI*', about: 'The AI team reads the network of every MC and LC.' },
+  },
+  pdf: 'PDF',
+  pdfOf: (name: string) => `${name} guide as a PDF`,
+  download: 'Download as PDF',
+  others: 'Other guides',
+  picture: (title: string) => `${title}, with invented data`,
+  invented: 'The people and numbers in the pictures are invented.',
 };
 
 export const spoken = {

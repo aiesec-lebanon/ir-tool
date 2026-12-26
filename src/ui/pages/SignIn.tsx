@@ -41,11 +41,14 @@ export function SignIn() {
           <p className="ae-body muted">{signIn.who}</p>
         </div>
         <p className="door__links ae-body-sm">
-          <Link className="link" to="/privacy">
-            {signIn.privacy}
+          <Link className="link" to="/how-it-works">
+            {signIn.how}
           </Link>
           <Link className="link" to="/status">
             {signIn.status}
+          </Link>
+          <Link className="link" to="/privacy">
+            {signIn.privacy}
           </Link>
         </p>
       </section>

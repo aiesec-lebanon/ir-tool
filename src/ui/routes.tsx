@@ -13,6 +13,7 @@ import { canEdit, canPartner, canView } from '../shared/access.ts';
 import { readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
 import { BottomBar, OfficeBar } from './frame/Bar.tsx';
+import { ROLES } from './guide/roles.ts';
 import { insightsSearch } from './insights/search.ts';
 import { NetworkPage } from './network/page.tsx';
 import { networkSearch } from './network/search.ts';
@@ -39,6 +40,23 @@ const status = createRoute({
   getParentRoute: () => root,
   path: '/status',
   component: lazyRouteComponent(() => import('./pages/Status.tsx'), 'StatusPage'),
+});
+const howItWorks = createRoute({
+  getParentRoute: () => root,
+  path: '/how-it-works',
+  component: lazyRouteComponent(() => import('./guide/page.tsx'), 'HowItWorks'),
+});
+const guide = createRoute({
+  getParentRoute: () => root,
+  path: '/how-it-works/$role',
+  params: {
+    parse: ({ role }) => {
+      const known = ROLES.find((one) => one === role);
+      if (!known) throw notFound();
+      return { role: known };
+    },
+  },
+  component: lazyRouteComponent(() => import('./guide/page.tsx'), 'Guide'),
 });
 const noAccess = createRoute({ getParentRoute: () => root, path: '/no-access', component: NoAccess });
 
@@ -152,6 +170,8 @@ const tree = root.addChildren([
   signIn,
   privacy,
   status,
+  howItWorks,
+  guide,
   noAccess,
   signedIn.addChildren([start, choose, office.addChildren([waiting, lcs, partner, insights, importer])]),
 ]);

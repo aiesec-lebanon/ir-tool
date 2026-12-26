@@ -329,7 +329,7 @@ h1.ae-h1 {
   padding-block: var(--ae-space-5);
   border-bottom: 1px solid var(--ae-border);
 }
-.parts > li > :not(h2, .parts__state) {
+.parts > li > :not(h2, .parts__state, .parts__file) {
   grid-column: 1 / -1;
 }
 .parts h2 {
@@ -1106,6 +1106,57 @@ h1.ae-h1 {
   color: var(--ae-primary-text);
   border-color: var(--ae-primary);
   padding: 0;
+}
+
+/* How it works */
+.guide__head {
+  display: grid;
+  justify-items: start;
+  gap: var(--ae-space-4);
+  padding: var(--ae-space-8) var(--ae-space-7) var(--ae-space-9);
+}
+.guide__head img {
+  display: block;
+  height: 28px;
+  margin-bottom: var(--ae-space-7);
+}
+.guide__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ae-space-3) var(--ae-space-5);
+  margin-top: var(--ae-space-3);
+}
+.guide__part {
+  display: grid;
+  grid-template-columns: var(--words) minmax(0, 1fr);
+  border-top: 1px solid var(--ae-border);
+}
+.guide__part h2 {
+  margin-bottom: var(--ae-space-2);
+}
+.guide__part dl {
+  display: grid;
+  gap: var(--ae-space-4);
+  margin-top: var(--ae-space-5);
+}
+.guide__part dt {
+  font-weight: 700;
+}
+.guide__picture {
+  padding: var(--ae-space-7);
+  background: var(--ae-bg-subtle);
+}
+.guide__picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ae-border);
+  border-radius: 12px;
+}
+.guide__note {
+  padding: var(--ae-space-6) var(--ae-space-7) var(--ae-space-8);
+  border-top: 1px solid var(--ae-border);
 }
 
 /* Tour */
@@ -2000,6 +2051,7 @@ abbr[title] {
 
 @media (max-width: 1023.98px) {
   .frame,
+  .guide__part,
   .insight {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2064,6 +2116,23 @@ abbr[title] {
   }
 }
 @media (max-width: 767.98px) {
+  .guide__head,
+  .guide__note {
+    padding-inline: var(--ae-space-4);
+  }
+  .guide__part > .words {
+    padding-block: var(--ae-space-6);
+  }
+  .guide__picture {
+    padding: var(--ae-space-4);
+  }
+  .door__links a,
+  .parts a,
+  .guide__actions .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
   .tour__card {
     width: auto;
   }
@@ -2387,5 +2456,26 @@ abbr[title] {
     inset-inline: var(--ae-space-4);
     bottom: calc(92px + env(safe-area-inset-bottom));
     width: auto;
+  }
+}
+
+@media print {
+  .guide__actions {
+    display: none;
+  }
+  .guide__head {
+    padding-block: var(--ae-space-6) 0;
+  }
+  .guide__head img {
+    margin-bottom: var(--ae-space-4);
+  }
+  .guide__part {
+    border-top: 0;
+  }
+  .guide__part + .guide__part {
+    break-before: page;
+  }
+  .guide__picture {
+    background: none;
   }
 }
