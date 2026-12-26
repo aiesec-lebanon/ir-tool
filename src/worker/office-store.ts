@@ -71,6 +71,10 @@ export class OfficeStore extends DurableObject<Env> {
     if (first) await this.ctx.storage.setAlarm(Date.now());
   }
 
+  ping() {
+    return this.db.get(sql`select 1`) !== undefined;
+  }
+
   // Kept ready in one row, because the free plan counts rows. A new release draws it again.
   home(): Home {
     const kept = this.ctx.storage.kv.get<Kept>('home');

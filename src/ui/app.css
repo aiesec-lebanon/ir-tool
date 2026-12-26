@@ -302,6 +302,7 @@ h1.ae-h1 {
   fill: var(--ae-white);
 }
 .plain {
+  gap: var(--ae-space-6);
   max-width: 720px;
   min-height: 100dvh;
 }
@@ -311,6 +312,92 @@ h1.ae-h1 {
 .plain__lines {
   display: grid;
   gap: var(--ae-space-4);
+}
+.door__links {
+  display: flex;
+  gap: var(--ae-space-5);
+}
+.plain .waiting,
+.parts {
+  width: 100%;
+}
+.parts > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--ae-space-1) var(--ae-space-5);
+  padding-block: var(--ae-space-5);
+  border-bottom: 1px solid var(--ae-border);
+}
+.parts > li > :not(h2, .parts__state) {
+  grid-column: 1 / -1;
+}
+.parts h2 {
+  font-weight: 700;
+}
+.parts h3 {
+  margin-top: var(--ae-space-4);
+}
+.parts__state {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-2);
+}
+.parts__state svg {
+  color: var(--ae-success-text);
+}
+.parts__state:is([data-state="late"], [data-state="failed"], [data-state="unknown"]) svg {
+  color: var(--ae-warning-text);
+}
+.parts__state[data-state="down"] svg {
+  color: var(--ae-danger-text);
+}
+.nights {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: var(--ae-space-1);
+  margin-top: var(--ae-space-2);
+}
+.night {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border: 1px solid var(--ae-border);
+  border-radius: 6px;
+}
+.night[data-outcome="updated"] {
+  border-color: transparent;
+  background: var(--ae-success-soft);
+  color: var(--ae-success-text);
+}
+.night[data-outcome="failed"] {
+  border-color: transparent;
+  background: var(--ae-danger-soft);
+  color: var(--ae-danger-text);
+}
+.night[data-outcome="missed"] {
+  border-color: transparent;
+  background: var(--ae-warning-soft);
+  color: var(--ae-warning-text);
+}
+.nights__ends {
+  display: flex;
+  justify-content: space-between;
+}
+.nights__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ae-space-2) var(--ae-space-5);
+  margin-top: var(--ae-space-3);
+}
+.nights__key li {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-2);
+}
+.nights__key .night {
+  width: 24px;
+  height: 24px;
 }
 .own {
   margin-top: var(--ae-space-5);

@@ -58,6 +58,13 @@ export const me = queryOptions({
   queryFn: () => ask(api.me.$get()),
   staleTime: Number.POSITIVE_INFINITY,
 });
+/** Also an answer when the tool is down. */
+export const health = queryOptions({
+  queryKey: ['health'],
+  queryFn: async () => (await api.health.$get()).json(),
+  refetchInterval: MINUTE,
+  retry: false,
+});
 export const network = queryOptions({
   queryKey: ['offices'],
   queryFn: async () => networkOf(await ask(api.offices.$get())),

@@ -50,6 +50,7 @@ export const signIn = {
   failed: 'EXPA did not let us in. Try again.',
   expired: 'Signed out after 24 hours. Sign in to go on.',
   privacy: 'Privacy',
+  status: 'Is it working?',
 };
 
 export const privacy = {
@@ -61,6 +62,42 @@ export const privacy = {
     'One cookie that keeps you signed in for 24 hours. No tracking.',
     'Everything is stored with Cloudflare. What you delete is gone from backups after 30 days.',
   ],
+};
+
+export const status = {
+  title: {
+    checking: 'Is it *working*?',
+    ok: 'Everything is *working*',
+    degraded: 'Something is *not working*',
+    down: 'The tool is *down*',
+    unreachable: 'The tool does *not answer*',
+  },
+  unreachable: 'Check your connection. This page asks again every minute.',
+  checked: (clock: string) => `Checked at ${clock}, your time. This page asks again every minute.`,
+  databases: {
+    name: 'Networks and conversations',
+    about: 'Opening your network, logging and ticking off.',
+    state: { ok: 'Working', down: 'Down' },
+  },
+  signIn: {
+    name: 'EXPA sign-in',
+    about: 'The EXPA page you sign in with.',
+    state: { ok: 'Working', down: 'Does not answer' },
+  },
+  officeList: {
+    name: 'Nightly office list',
+    about: 'Every night EXPA tells us which MCs and LCs exist.',
+    state: {
+      ok: 'Up to date',
+      late: 'Late',
+      failed: 'Failed last time',
+      none: 'First night to come',
+      unknown: 'Not known',
+    },
+  },
+  lastList: (day: string, clock: string) => `Last came in on ${day} at ${clock}.`,
+  nights: (n: number) => `Last ${n} nights`,
+  outcome: { updated: 'Came in', failed: 'Failed', missed: 'Did not run', waiting: 'Not yet' },
 };
 
 export const noAccess = {

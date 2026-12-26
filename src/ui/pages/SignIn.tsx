@@ -40,9 +40,12 @@ export function SignIn() {
           </Button>
           <p className="ae-body muted">{signIn.who}</p>
         </div>
-        <p className="ae-body-sm">
+        <p className="door__links ae-body-sm">
           <Link className="link" to="/privacy">
             {signIn.privacy}
+          </Link>
+          <Link className="link" to="/status">
+            {signIn.status}
           </Link>
         </p>
       </section>

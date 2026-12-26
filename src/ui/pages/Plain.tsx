@@ -7,7 +7,7 @@ import { noAccess, privacy, problems } from '../copy.ts';
 import { Headline } from '../frame/Headline.tsx';
 import { mayOpenAny } from '../offices.ts';
 
-function Plain({ title, children }: { title: string; children?: ReactNode }) {
+export function Plain({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <main className="plain">
       <Link to="/">

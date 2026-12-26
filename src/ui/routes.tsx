@@ -34,6 +34,11 @@ const signIn = createRoute({
   component: SignIn,
 });
 const privacy = createRoute({ getParentRoute: () => root, path: '/privacy', component: Privacy });
+const status = createRoute({
+  getParentRoute: () => root,
+  path: '/status',
+  component: lazyRouteComponent(() => import('./pages/Status.tsx'), 'StatusPage'),
+});
 const noAccess = createRoute({ getParentRoute: () => root, path: '/no-access', component: NoAccess });
 
 const signedIn = createRoute({
@@ -144,6 +149,7 @@ const importer = createRoute({
 const tree = root.addChildren([
   signIn,
   privacy,
+  status,
   noAccess,
   signedIn.addChildren([start, choose, office.addChildren([waiting, lcs, partner, insights, importer])]),
 ]);

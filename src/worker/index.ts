@@ -20,6 +20,7 @@ import { newImport } from '../shared/import.ts';
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
 import { csvOf } from './export.ts';
+import { health, recordNight } from './health.ts';
 import { logError, logEvent } from './log.ts';
 import { storeFor } from './stores.ts';
 
@@ -168,7 +169,7 @@ const api = new Hono<App>()
     return 'error' in result ? c.json(result, result.error === 'not_found' ? 404 : 422) : c.json(result);
   });
 
-const app = new Hono<App>().route('/api', api).route('/auth', auth);
+const app = new Hono<App>().route('/api/health', health).route('/api', api).route('/auth', auth);
 app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse();
   logError('unexpected', error, { route: routePath(c) });
@@ -179,6 +180,12 @@ export type Api = typeof app;
 export default {
   fetch: app.fetch,
   scheduled: async (_event, env) => {
-    await refreshDirectory(env).catch((error) => logError('offices_failed', error));
+    const ok = await refreshDirectory(env)
+      .then(() => true)
+      .catch((error) => {
+        logError('offices_failed', error);
+        return false;
+      });
+    await recordNight(env, ok);
   },
 } satisfies ExportedHandler<Env>;
