@@ -113,8 +113,12 @@ export function talks({ conversations, months }: Insights, off: Off, offices: Ne
     total: sum(ones.map((one) => one.count)),
     byMonth: months.map((month) => sum(ones.filter((one) => one.month === month).map((one) => one.count))),
   }));
+  rows.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  const [first, second] = rows;
   return {
     total: sum(rows.map(({ total }) => total)),
-    rows: rows.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
+    /** Whoever is ahead of all others. */
+    most: first && first.total > (second?.total ?? 0) ? first.name : null,
+    rows,
   };
 }

@@ -11,6 +11,9 @@ const short = format({ day: 'numeric', month: 'short' });
 export const longDay = format({ day: 'numeric', month: 'long' });
 const withYear = format({ day: 'numeric', month: 'short', year: 'numeric' });
 
+const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+export const clock = (at: number) => time.format(at);
+
 /** The day where the reader is, not in UTC. */
 export function today(now = new Date()): string {
   const two = (n: number) => `${n}`.padStart(2, '0');
@@ -27,6 +30,11 @@ export const useToday = () =>
       document.removeEventListener('visibilitychange', changed);
     };
   }, today);
+
+/** "Feb" and "February 2026", from "2026-02". */
+const months = { short: format({ month: 'short' }), long: format({ month: 'long', year: 'numeric' }) };
+export const monthShort = (month: string) => months.short(`${month}-01`).slice(0, 3);
+export const monthName = (month: string) => months.long(`${month}-01`);
 
 export const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / DAY;
 export const addDays = (day: string, days: number) => new Date(Date.parse(day) + days * DAY).toISOString().slice(0, 10);

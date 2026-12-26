@@ -226,11 +226,25 @@ export const insights = {
   outcomes: (approved: string, realized: string, applied: string) =>
     `*${approved} approved* and ${realized} realized from ${applied} applications`,
   source: (when: string) => `EXPA, ${when}`,
-  columns: { conversations: 'Conversations', approved: '% approved', realized: '% realized' },
+  columns: {
+    partner: 'Partner',
+    eps: 'EPs sent',
+    conversations: 'Conversations',
+    approved: '% approved',
+    realized: '% realized',
+  },
+  outcomesTable: 'EPs sent by partner, most approved first',
+  talksTable: 'Conversations by partner and month',
+  eps: (applied: number, approved: number, realized: number) =>
+    `${applied} applied, ${approved} approved, ${realized} realized`,
+  drawing: 'EPs from EXPA are *on their way*',
   all: (n: number) => `Show all ${n} partners`,
   byMonth: 'by month',
   talks: (n: number, most: string) => `*${plural(n, 'conversation', 'conversations')}*, most with ${most}`,
-  empty: 'Nothing in this period',
+  talksWith: (n: number, whom: string) => `*${plural(n, 'conversation', 'conversations')}* with ${whom}`,
+  partners: (n: number) => plural(n, 'partner', 'partners'),
+  noEps: '*No EPs* in this period',
+  noTalks: '*No conversations* in this period',
 };
 
 export const importer = {
@@ -257,6 +271,7 @@ export const search = { label: 'Find an MC or LC', none: 'No office with that na
 
 export const sync = {
   stale: (day: string) => `EXPA numbers are from ${day}. We try again every hour.`,
+  at: (day: string, time: string) => `${day} at ${time}`,
   silent: 'EXPA does not answer. We try again every hour.',
 };
 

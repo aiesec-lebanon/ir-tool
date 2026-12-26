@@ -170,8 +170,8 @@ describe('conversations', () => {
   ];
 
   it('are counted by partner and month, the most first', () => {
-    const { total, rows } = talks({ ...NOTHING, conversations }, [], offices);
-    expect(total).toBe(7);
+    const { total, most, rows } = talks({ ...NOTHING, conversations }, [], offices);
+    expect([total, most]).toEqual([7, 'Egypt']);
     expect(rows.map(({ name, total, byMonth }) => [name, total, byMonth])).toEqual([
       ['Egypt', 5, [1, 4]],
       ['Brazil', 2, [2, 0]],
@@ -183,5 +183,10 @@ describe('conversations', () => {
     expect([total, rows.map(({ name }) => name)]).toEqual([3, ['Brazil', 'Egypt']]);
   });
 
-  it('can be none', () => expect(talks(NOTHING, [], offices)).toEqual({ total: 0, rows: [] }));
+  it('name nobody first when two are', () => {
+    const even = [talked(BRAZIL, '2026-12', 2), talked(EGYPT, '2027-01', 2)];
+    expect(talks({ ...NOTHING, conversations: even }, [], offices).most).toBeNull();
+  });
+
+  it('can be none', () => expect(talks(NOTHING, [], offices)).toEqual({ total: 0, most: null, rows: [] }));
 });

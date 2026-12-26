@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { addDays, ago, daysBetween, dueName, since, today } from '../../src/ui/days.ts';
+import { addDays, ago, daysBetween, dueName, monthName, monthShort, since, today } from '../../src/ui/days.ts';
 
 const zone = process.env.TZ;
 afterEach(() => {
@@ -56,4 +56,8 @@ describe('days', () => {
     expect(ago(day, '2027-01-11')).toBe(words);
     expect(since(day, '2027-01-11')).toBe(span);
   });
+});
+
+it('names months in three letters, also September', () => {
+  expect([monthShort('2026-09'), monthShort('2027-01'), monthName('2027-01')]).toEqual(['Sep', 'Jan', 'January 2027']);
 });

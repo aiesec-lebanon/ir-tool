@@ -3,18 +3,16 @@ import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { List, Orbit } from 'lucide-react';
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { canEdit } from '../../shared/access.ts';
-import { FIRST_MONTHS } from '../../shared/exchange.ts';
-import { Progress } from '../aiesec/Progress.tsx';
 import { type FollowUp, type Home, home, me, network } from '../api.ts';
 import { firstDay, network as map, problems, spoken, followUps as words } from '../copy.ts';
 import { since, useToday } from '../days.ts';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
+import { MonthsLoaded } from '../frame/MonthsLoaded.tsx';
 import { usePhone, useWide } from '../frame/media.ts';
 import { Segment } from '../frame/Segment.tsx';
 import { Stale } from '../frame/Stale.tsx';
 import { fullName, placeOf } from '../offices.ts';
-import { monthNow } from '../sync.ts';
 import { FollowUps } from './FollowUps.tsx';
 import { headline } from './headline.ts';
 import { PartnerList, PartnerRows } from './PartnerList.tsx';
@@ -140,7 +138,12 @@ function Says(props: { home: Home; shown: FollowUp[]; officeId: number; today: s
     case 'unused':
       return <Headline>{map.unused(placeOf(officeId, offices).name)}</Headline>;
     case 'drawing':
-      return <Drawing left={home.sync.left} own={own} />;
+      return (
+        <>
+          <Headline>{firstDay.drawing}</Headline>
+          <MonthsLoaded left={home.sync.left} own={own} />
+        </>
+      );
     case 'ready':
       return (
         <>
@@ -182,15 +185,4 @@ function Says(props: { home: Home; shown: FollowUp[]; officeId: number; today: s
         </>
       );
   }
-}
-
-function Drawing({ left, own }: { left: number; own: boolean }) {
-  const month = monthNow(left);
-  return (
-    <div className="drawing">
-      <Headline>{firstDay.drawing}</Headline>
-      <Progress value={month} max={FIRST_MONTHS} label={spoken.months} valueText={`${month}`} hideLabel />
-      {own && <p className="ae-body muted">{firstDay.progress(month, FIRST_MONTHS)}</p>}
-    </div>
-  );
 }

@@ -392,10 +392,10 @@ h1.ae-h1 {
 .welcome + .hint {
   margin-top: var(--ae-space-2);
 }
-.drawing .ae-progress {
+.loaded .ae-progress {
   margin-block: 20px 10px;
 }
-.drawing .ae-progress__bar {
+.loaded .ae-progress__bar {
   background: var(--ae-ink);
   animation: none;
   transition: none;
@@ -1345,6 +1345,115 @@ textarea.field {
   left: 0;
   border-radius: 3px;
 }
+[data-stage="applied"] {
+  background: var(--ae-fill-strong);
+  box-shadow: inset 0 0 0 1px var(--ae-border-strong);
+}
+[data-stage="approved"] {
+  background: var(--ae-grey-400);
+}
+[data-stage="realized"] {
+  background: var(--ae-ink);
+}
+.legend {
+  display: flex;
+  gap: 20px;
+}
+.legend > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+}
+.outcomes > * > tr > :is(:first-child, :nth-child(2)) {
+  width: 12%;
+}
+.outcomes > * > tr > :is(:nth-child(4), :nth-child(5)) {
+  width: 10%;
+}
+.outcomes[data-lcs] > * > tr > :first-child {
+  width: 20%;
+}
+.chart.outcomes > * > tr > :nth-child(3) {
+  padding-inline-start: var(--ae-space-5);
+}
+.opens {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+.opens svg {
+  flex: none;
+  color: var(--ae-text-muted);
+  opacity: 0;
+}
+.opens:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
+  opacity: 1;
+}
+.opens[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.named {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+a > .named {
+  display: block;
+}
+.more {
+  margin-top: 20px;
+}
+.months {
+  width: 100%;
+  margin-block: var(--ae-space-3) var(--ae-space-5);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.months :is(th, td) {
+  height: auto;
+  padding: 0;
+  text-align: center;
+  vertical-align: bottom;
+  font-weight: inherit;
+}
+.months tfoot th {
+  padding-top: 6px;
+}
+.months span {
+  position: relative;
+  display: block;
+  width: min(22px, 80%);
+  height: 82px;
+  margin-inline: auto;
+}
+.months i {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 3px;
+}
+abbr[title] {
+  text-decoration: none;
+}
+.talks th:first-child {
+  width: 16%;
+}
+.talks[data-lcs] th:first-child {
+  width: 20%;
+}
+.source {
+  margin-top: var(--ae-space-3);
+}
 .bubble {
   display: inline-block;
   vertical-align: middle;
@@ -1652,6 +1761,12 @@ textarea.field {
   .insight:last-child {
     grid-template-rows: auto 1fr;
   }
+  .outcomes > * > tr > :first-child {
+    width: 16%;
+  }
+  .outcomes > * > tr > :is(:nth-child(2), :nth-child(4), :nth-child(5)) {
+    width: 13%;
+  }
   .insight > .words {
     padding-block: var(--ae-space-7) var(--ae-space-5);
   }
@@ -1798,6 +1913,46 @@ textarea.field {
   }
   .chart.standing td {
     padding-inline-end: var(--ae-space-2);
+  }
+  .legend {
+    margin-bottom: var(--ae-space-3);
+  }
+  .outcomes > * > tr > :is(:nth-child(3), :nth-child(4)) {
+    width: 68px;
+  }
+  .outcomes > * > tr > :first-child,
+  .outcomes[data-lcs] > * > tr > :first-child {
+    width: 104px;
+  }
+  .chart.talks th:first-child {
+    width: 96px;
+  }
+  .chart.outcomes > tbody > tr > * {
+    height: 44px;
+  }
+  .outcomes > * > tr > :nth-child(2) {
+    width: auto;
+  }
+  .chart.outcomes > * > tr > :nth-child(3) {
+    padding-inline-start: 0;
+  }
+  .opens,
+  .talks a {
+    min-height: 44px;
+  }
+  .opens {
+    gap: 2px;
+  }
+  .opens svg {
+    width: 14px;
+    opacity: 1;
+  }
+  .talks a {
+    display: grid;
+    align-items: center;
+  }
+  .talks[data-many] {
+    width: 608px;
   }
   .standing__cell {
     grid-template-columns: 24px 1fr;

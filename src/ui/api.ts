@@ -90,9 +90,10 @@ export const partnership = (officeId: number, partnerId: number, limit?: number)
       ),
   });
 
-export const insights = (officeId: number, months: number) =>
+/** The numbers change with every sync, so its time is part of the key. */
+export const insights = (officeId: number, months: number, syncedAt: number | null) =>
   queryOptions({
-    queryKey: ['insights', officeId, months],
+    queryKey: ['insights', officeId, months, syncedAt],
     queryFn: () => ask(office.insights.$get({ param: param(officeId), query: { months: `${months}` } })),
   });
 
