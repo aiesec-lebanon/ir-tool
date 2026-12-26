@@ -1,0 +1,944 @@
+/* AIESEC — generated from tokens.json */
+:root, [data-theme="light"] {
+  --ae-aiesec-blue: #037ef3; /* AIESEC Blue, the primary brand colour ("If you don't know what colour to use, use AIESEC Blue"). AIESEC Member's programme colour. Exact Blue Book value. White on it is 3.98:1: large text (24px+, or 19px+ bold), icons and logos only. */
+  --ae-jade-green: #00c16e; /* Jade Green, Heading for the Future's programme colour. Exact Blue Book value. Fills and marks only: white on it is 2.37:1, so text on it uses `ae-on-h4tf`. */
+  --ae-astro-purple: #7552cc; /* Astro Purple, Youth Speak's programme colour. Exact Blue Book value. White text on it passes AA (5.48:1). */
+  --ae-strong-cyan: #0cb9c1; /* Strong Cyan, Global Talent's programme colour (incl. Remote and Partly Remote). Exact Blue Book value. Fills and marks only: white on it is 2.41:1, so text on it uses `ae-on-gta`. */
+  --ae-carrot-orange: #f48924; /* Carrot Orange, Global Teacher's programme colour. Exact Blue Book value. Fills and marks only: white on it is 2.49:1, so text on it uses `ae-on-gte`. */
+  --ae-bright-red: #f85a40; /* Bright Red, Global Volunteer's programme colour and the Blue Book's "Please don't" colour. Exact Blue Book value. White on it is 3.22:1: large text, icons and logos only. */
+  --ae-blue-50: #eff6ff; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-100: #deecff; /* Derived step, not in the Blue Book (1.2:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-200: #b8d7ff; /* Derived step, not in the Blue Book (1.5:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-300: #89bcff; /* Derived step, not in the Blue Book (2.0:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-400: #509efe; /* Derived step, not in the Blue Book (2.7:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-500: var(--ae-aiesec-blue); /* Alias of `ae-aiesec-blue` (exact Blue Book value) so the scale reads 50 to 950. */
+  --ae-blue-600: #006acf; /* Derived step, not in the Blue Book (5.3:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-700: #0057ac; /* Derived step, not in the Blue Book (7.1:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-800: #00458a; /* Derived step, not in the Blue Book (9.5:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-900: #00336a; /* Derived step, not in the Blue Book (12.5:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-blue-950: #002652; /* Derived step, not in the Blue Book (15.0:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-50: #effaf2; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-100: #ddf7e5; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-200: #baeeca; /* Derived step, not in the Blue Book (1.3:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-300: #90e1ac; /* Derived step, not in the Blue Book (1.5:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-400: #5fd18d; /* Derived step, not in the Blue Book (1.9:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-500: var(--ae-jade-green); /* Alias of `ae-jade-green` (exact Blue Book value) so the scale reads 50 to 950. */
+  --ae-green-600: #00a15b; /* Derived step, not in the Blue Book (3.4:1 vs white; 3:1 on white: large text and UI marks only). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-700: #008349; /* Derived step, not in the Blue Book (4.8:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-800: #006537; /* Derived step, not in the Blue Book (7.2:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-900: #004a26; /* Derived step, not in the Blue Book (10.5:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-green-950: #00351a; /* Derived step, not in the Blue Book (13.8:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-50: #f4f2ff; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-100: #e8e5ff; /* Derived step, not in the Blue Book (1.2:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-200: #cfc6fb; /* Derived step, not in the Blue Book (1.6:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-300: #b1a2ef; /* Derived step, not in the Blue Book (2.3:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-400: #927adf; /* Derived step, not in the Blue Book (3.5:1 vs white; 3:1 on white: large text and UI marks only). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-500: var(--ae-astro-purple); /* Alias of `ae-astro-purple` (exact Blue Book value) so the scale reads 50 to 950. */
+  --ae-purple-600: #6444b2; /* Derived step, not in the Blue Book (7.0:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-700: #543798; /* Derived step, not in the Blue Book (8.8:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-800: #442a7f; /* Derived step, not in the Blue Book (11.1:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-900: #351d67; /* Derived step, not in the Blue Book (13.8:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-purple-950: #291355; /* Derived step, not in the Blue Book (15.9:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-50: #eff9f9; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-100: #ddf5f6; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-200: #baeaec; /* Derived step, not in the Blue Book (1.3:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-300: #91dbdf; /* Derived step, not in the Blue Book (1.6:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-400: #60cad0; /* Derived step, not in the Blue Book (1.9:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-500: var(--ae-strong-cyan); /* Alias of `ae-strong-cyan` (exact Blue Book value) so the scale reads 50 to 950. */
+  --ae-cyan-600: #009ba2; /* Derived step, not in the Blue Book (3.4:1 vs white; 3:1 on white: large text and UI marks only). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-700: #007d83; /* Derived step, not in the Blue Book (4.9:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-800: #006165; /* Derived step, not in the Blue Book (7.2:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-900: #004649; /* Derived step, not in the Blue Book (10.6:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-cyan-950: #003235; /* Derived step, not in the Blue Book (13.9:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-50: #fff5ed; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-100: #ffecdf; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-200: #ffd8bd; /* Derived step, not in the Blue Book (1.3:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-300: #ffc091; /* Derived step, not in the Blue Book (1.6:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-400: #fca45f; /* Derived step, not in the Blue Book (2.0:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-500: var(--ae-carrot-orange); /* Alias of `ae-carrot-orange` (exact Blue Book value) so the scale reads 50 to 950. */
+  --ae-orange-600: #d06f10; /* Derived step, not in the Blue Book (3.5:1 vs white; 3:1 on white: large text and UI marks only). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-700: #ab5700; /* Derived step, not in the Blue Book (5.1:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-800: #864100; /* Derived step, not in the Blue Book (7.6:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-900: #622d00; /* Derived step, not in the Blue Book (11.1:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-orange-950: #481e00; /* Derived step, not in the Blue Book (14.4:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-50: #fff3f0; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-100: #ffe8e3; /* Derived step, not in the Blue Book (1.2:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-200: #ffcec4; /* Derived step, not in the Blue Book (1.4:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-300: #ffad9d; /* Derived step, not in the Blue Book (1.8:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-400: #ff856e; /* Derived step, not in the Blue Book (2.4:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-500: var(--ae-bright-red); /* Alias of `ae-bright-red` (exact Blue Book value) so the scale reads 50 to 950. */
+  --ae-red-600: #d4462f; /* Derived step, not in the Blue Book (4.5:1 vs white; 3:1 on white: large text and UI marks only). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-700: #b1331f; /* Derived step, not in the Blue Book (6.2:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-800: #90200e; /* Derived step, not in the Blue Book (8.8:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-900: #6f0d00; /* Derived step, not in the Blue Book (12.1:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-red-950: #530700; /* Derived step, not in the Blue Book (15.0:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-50: #fdf8ee; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-100: #fff4de; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-200: #ffecc4; /* Derived step, not in the Blue Book (1.2:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-300: #ffe1a3; /* Derived step, not in the Blue Book (1.3:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-400: #ffd57a; /* Derived step, not in the Blue Book (1.4:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-500: #ffc845; /* Blue Book yellow (unnamed in the Blue Book), exact. Highlights, warning fills and data marks; text on it uses `ae-on-warning`. White on it is 1.54:1. */
+  --ae-yellow-600: #daa12b; /* Derived step, not in the Blue Book (2.3:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-700: #b57c0f; /* Derived step, not in the Blue Book (3.6:1 vs white; 3:1 on white: large text and UI marks only). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-800: #8e5a00; /* Derived step, not in the Blue Book (5.8:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-900: #673c00; /* Derived step, not in the Blue Book (9.4:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-yellow-950: #492700; /* Derived step, not in the Blue Book (13.3:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-grey-50: #f8f9fe; /* Derived step, not in the Blue Book (1.1:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-grey-100: #f3f4f7; /* Blue Book light grey, exact: the Blue Book's panel colour. */
+  --ae-grey-200: #dfe1e5; /* Derived step, not in the Blue Book (1.3:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-grey-300: #caccd1; /* Blue Book mid grey, exact: the grey logo background. */
+  --ae-grey-400: #a9acb5; /* Derived step, not in the Blue Book (2.3:1 vs white; not for text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-grey-500: #868a92; /* Derived step, not in the Blue Book (3.5:1 vs white; 3:1 on white: large text and UI marks only). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-grey-600: #6a6d75; /* Derived step, not in the Blue Book (5.2:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-grey-700: #52565e; /* Blue Book dark grey, exact (7.36:1 on white). Its hue sets the calm theme's neutrals. */
+  --ae-grey-800: #3d4047; /* Derived step, not in the Blue Book (10.4:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-grey-900: #25282e; /* Derived step, not in the Blue Book (14.8:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-grey-950: #15171d; /* Derived step, not in the Blue Book (17.9:1 vs white; AA text on white). Prefer semantic tokens; use directly for tints and data visualisation. */
+  --ae-white: #ffffff; /* Pure white. Light surfaces, text on primary and dark fills, white logo variants. */
+  --ae-black: #000000; /* Pure black. Only as the background of the black logo variant; never for UI text (use `ae-text`). */
+  --ae-bg: #ffffff; /* Page background. */
+  --ae-bg-subtle: #f7f9fd; /* Secondary areas: sidebars, footers, table headers, wells. */
+  --ae-surface: #ffffff; /* Cards, inputs, table bodies. */
+  --ae-surface-raised: #ffffff; /* Anything floating: menus, popovers, modals, toasts (with a shadow). */
+  --ae-fill: #f1f2f6; /* Neutral hover and soft-button fill. */
+  --ae-fill-strong: #e4e9f1; /* Neutral pressed fill and the current item in navigation. */
+  --ae-scrim: #0d0f1499; /* Backdrop behind modals and the mobile navigation drawer. */
+  --ae-border: #dee2ea; /* Hairlines, dividers, card outlines. Decorative: never the only boundary of a control. */
+  --ae-border-strong: #82868e; /* Control boundaries (inputs, checkboxes, radios). 3:1 or more on every surface. */
+  --ae-text: #16181e; /* Headings and body text on every surface, fill and soft tint. */
+  --ae-text-muted: #60636a; /* Secondary text: hints, captions, metadata, placeholders, inactive navigation, labels of disabled controls. AA on every surface and fill. */
+  --ae-text-disabled: #a1a5ac; /* Disabled values only (WCAG exempts disabled controls). Never for readable content. */
+  --ae-ink: var(--ae-text); /* The strongest neutral fill. Marks place: the current page in pill navigation, a selected filter chip, tooltips. */
+  --ae-on-ink: #ffffff; /* Text and icons on `ae-ink`. */
+  --ae-neutral: #52555c; /* Neutral solid fill: count badges and neutral states (draft, archived). */
+  --ae-on-neutral: var(--ae-white); /* Text and icons on `ae-neutral`. */
+  --ae-brand: var(--ae-aiesec-blue); /* AIESEC Blue in every theme: hero bands, logo tiles, watermark tabs, brand moments (one large field per page at most). Not for small text or buttons (use `ae-primary`). */
+  --ae-on-brand: var(--ae-white); /* Text and icons on `ae-brand`: large text (24px+, or 19px+ bold), icons and logos only (3.98:1). */
+  --ae-primary: var(--ae-blue-600); /* The action colour: the one primary button per view, checked and selected form controls, progress. White text passes AA on it in every theme, so dark themes never glow. */
+  --ae-primary-hover: var(--ae-blue-700); /* Hover on `ae-primary` fills: darker in light themes, a touch lighter in dark ones. */
+  --ae-primary-active: var(--ae-blue-800); /* Pressed `ae-primary` fills. */
+  --ae-on-primary: var(--ae-white); /* Text and icons on the primary fills. */
+  --ae-primary-text: var(--ae-blue-600); /* Links and blue text at any size. AA on every surface and on `ae-primary-soft`. */
+  --ae-primary-soft: var(--ae-blue-50); /* Faint blue: the selected option in a list, text selection, the info tint. */
+  --ae-focus: var(--ae-aiesec-blue); /* Keyboard focus ring: 2px solid, 2px offset. 3:1 or more on every surface. */
+  --ae-info: var(--ae-primary); /* Info status fill. Alias of `ae-primary`: information is AIESEC Blue. */
+  --ae-on-info: var(--ae-on-primary); /* Text and icons on `ae-info`. */
+  --ae-info-text: var(--ae-primary-text); /* Info text and icons on surfaces and on `ae-info-soft`. */
+  --ae-info-soft: var(--ae-primary-soft); /* Info tint: alert and badge backgrounds. */
+  --ae-success: var(--ae-green-700); /* Success: completed, approved, realized. Solid fill for small marks and the confirm button of a destructive action. Always with an icon or word. */
+  --ae-on-success: var(--ae-white); /* Text and icons on `ae-success`. */
+  --ae-success-text: var(--ae-green-800); /* Success text and icons on surfaces and on `ae-success-soft`. */
+  --ae-success-soft: #ebfaef; /* Success tint: a faint wash behind alerts and badges, never a large area. */
+  --ae-warning: var(--ae-yellow-500); /* Warning: needs attention, pending, nearing a limit. Small solid marks only (a count, a meter); dark text on it (`ae-on-warning`). */
+  --ae-on-warning: var(--ae-grey-950); /* Text and icons on `ae-warning`. */
+  --ae-warning-text: var(--ae-yellow-800); /* Warning text and icons on surfaces and on `ae-warning-soft`. */
+  --ae-warning-soft: #fdf5e6; /* Warning tint: a faint wash behind alerts and badges, never a large area. */
+  --ae-danger: var(--ae-red-700); /* Danger: errors, destructive actions, rejected. Solid fill for small marks and the confirm button of a destructive action. Always with an icon or word. */
+  --ae-on-danger: var(--ae-white); /* Text and icons on `ae-danger`. */
+  --ae-danger-text: var(--ae-red-700); /* Danger text and icons on surfaces and on `ae-danger-soft`. */
+  --ae-danger-soft: #fff3f0; /* Danger tint: a faint wash behind alerts and badges, never a large area. */
+  --ae-am: var(--ae-aiesec-blue); /* AIESEC Member programme colour (exact Blue Book value) in every theme. Identity marks only: the programme swatch, logo, a chart series, a thin rule. Never a fill behind text. */
+  --ae-on-am: var(--ae-white); /* Text on `ae-am`. White: large text (24px+, or 19px+ bold), icons and logos only. */
+  --ae-am-soft: #f0f6ff; /* AIESEC Member tint: a faint wash for programme page sections. */
+  --ae-am-text: var(--ae-blue-600); /* AIESEC Member text on surfaces and on `ae-am-soft` (AA), for the rare programme-coloured word. */
+  --ae-gv: var(--ae-bright-red); /* Global Volunteer programme colour (exact Blue Book value) in every theme. Identity marks only: the programme swatch, logo, a chart series, a thin rule. Never a fill behind text. */
+  --ae-on-gv: var(--ae-white); /* Text on `ae-gv`. White: large text (24px+, or 19px+ bold), icons and logos only. */
+  --ae-gv-soft: #fff3f0; /* Global Volunteer tint: a faint wash for programme page sections. */
+  --ae-gv-text: var(--ae-red-700); /* Global Volunteer text on surfaces and on `ae-gv-soft` (AA), for the rare programme-coloured word. */
+  --ae-gta: var(--ae-strong-cyan); /* Global Talent programme colour (exact Blue Book value) in every theme. Identity marks only: the programme swatch, logo, a chart series, a thin rule. Never a fill behind text. */
+  --ae-on-gta: var(--ae-grey-950); /* Text on `ae-gta`. Dark ink: white fails on this fill. */
+  --ae-gta-soft: #e3fbfd; /* Global Talent tint: a faint wash for programme page sections. */
+  --ae-gta-text: var(--ae-cyan-800); /* Global Talent text on surfaces and on `ae-gta-soft` (AA), for the rare programme-coloured word. */
+  --ae-gte: var(--ae-carrot-orange); /* Global Teacher programme colour (exact Blue Book value) in every theme. Identity marks only: the programme swatch, logo, a chart series, a thin rule. Never a fill behind text. */
+  --ae-on-gte: var(--ae-grey-950); /* Text on `ae-gte`. Dark ink: white fails on this fill. */
+  --ae-gte-soft: #fff3eb; /* Global Teacher tint: a faint wash for programme page sections. */
+  --ae-gte-text: var(--ae-orange-800); /* Global Teacher text on surfaces and on `ae-gte-soft` (AA), for the rare programme-coloured word. */
+  --ae-h4tf: var(--ae-jade-green); /* Heading for the Future programme colour (exact Blue Book value) in every theme. Identity marks only: the programme swatch, logo, a chart series, a thin rule. Never a fill behind text. */
+  --ae-on-h4tf: var(--ae-grey-950); /* Text on `ae-h4tf`. Dark ink: white fails on this fill. */
+  --ae-h4tf-soft: #e9fbee; /* Heading for the Future tint: a faint wash for programme page sections. */
+  --ae-h4tf-text: var(--ae-green-800); /* Heading for the Future text on surfaces and on `ae-h4tf-soft` (AA), for the rare programme-coloured word. */
+  --ae-ys: var(--ae-astro-purple); /* Youth Speak programme colour (exact Blue Book value) in every theme. Identity marks only: the programme swatch, logo, a chart series, a thin rule. Never a fill behind text. */
+  --ae-on-ys: var(--ae-white); /* Text on `ae-ys`. Passes AA at any size. */
+  --ae-ys-soft: #f6f4ff; /* Youth Speak tint: a faint wash for programme page sections. */
+  --ae-ys-text: var(--ae-purple-500); /* Youth Speak text on surfaces and on `ae-ys-soft` (AA), for the rare programme-coloured word. */
+  --ae-accent: var(--ae-am); /* Programme accent; AIESEC Member (AIESEC Blue) unless an ancestor sets `data-program`. Identity marks only. Actions stay `ae-primary`. */
+  --ae-on-accent: var(--ae-on-am); /* Text on `ae-accent` (follows `data-program`). */
+  --ae-accent-text: var(--ae-am-text); /* Accent text on surfaces and `ae-accent-soft` (follows `data-program`). */
+  --ae-accent-soft: var(--ae-am-soft); /* Accent tint (follows `data-program`). */
+  --ae-shadow-xs: 0 1px 2px rgba(16, 18, 24, 0.05); /* Resting buttons and inputs: a hairline of depth. */
+  --ae-shadow-card: none; /* Cards at rest (none in calm and bold). */
+  --ae-shadow-sm: 0 1px 2px rgba(16, 18, 24, 0.05), 0 2px 6px rgba(16, 18, 24, 0.06); /* Linked cards on hover, the raised current item in a segmented control. */
+  --ae-shadow-md: 0 4px 12px -2px rgba(16, 18, 24, 0.1), 0 2px 4px -2px rgba(16, 18, 24, 0.06); /* Menus, popovers, select lists, calendars. */
+  --ae-shadow-lg: 0 24px 48px -12px rgba(16, 18, 24, 0.22), 0 8px 16px -8px rgba(16, 18, 24, 0.1); /* Modals and toasts. */
+}
+[data-theme="dark"] {
+  --ae-blue-500: var(--ae-aiesec-blue);
+  --ae-green-500: var(--ae-jade-green);
+  --ae-purple-500: var(--ae-astro-purple);
+  --ae-cyan-500: var(--ae-strong-cyan);
+  --ae-orange-500: var(--ae-carrot-orange);
+  --ae-red-500: var(--ae-bright-red);
+  --ae-bg: #0a0c11;
+  --ae-bg-subtle: #0e1016;
+  --ae-surface: #111419;
+  --ae-surface-raised: #191c22;
+  --ae-fill: #1f2228;
+  --ae-fill-strong: #272a30;
+  --ae-scrim: #000000b3;
+  --ae-border: #23262c;
+  --ae-border-strong: #6e7279;
+  --ae-text: #f0f2f5;
+  --ae-text-muted: #a7abb3;
+  --ae-text-disabled: #575b62;
+  --ae-ink: var(--ae-text);
+  --ae-on-ink: #0a0c11;
+  --ae-neutral: #3a3d44;
+  --ae-on-neutral: var(--ae-white);
+  --ae-brand: var(--ae-aiesec-blue);
+  --ae-on-brand: var(--ae-white);
+  --ae-primary: #1172d7;
+  --ae-primary-hover: #1775db;
+  --ae-primary-active: var(--ae-blue-600);
+  --ae-on-primary: var(--ae-white);
+  --ae-primary-text: var(--ae-blue-300);
+  --ae-primary-soft: #132e50;
+  --ae-focus: var(--ae-blue-400);
+  --ae-info: var(--ae-primary);
+  --ae-on-info: var(--ae-on-primary);
+  --ae-info-text: var(--ae-primary-text);
+  --ae-info-soft: var(--ae-primary-soft);
+  --ae-success: #0e884d;
+  --ae-on-success: var(--ae-white);
+  --ae-success-text: var(--ae-green-500);
+  --ae-success-soft: #15251a;
+  --ae-warning: var(--ae-yellow-500);
+  --ae-on-warning: var(--ae-grey-950);
+  --ae-warning-text: var(--ae-yellow-500);
+  --ae-warning-soft: #2b1d11;
+  --ae-danger: #cb4c37;
+  --ae-on-danger: var(--ae-white);
+  --ae-danger-text: var(--ae-red-500);
+  --ae-danger-soft: #2d1b17;
+  --ae-am: var(--ae-aiesec-blue);
+  --ae-on-am: var(--ae-white);
+  --ae-am-soft: #152131;
+  --ae-am-text: var(--ae-blue-400);
+  --ae-gv: var(--ae-bright-red);
+  --ae-on-gv: var(--ae-white);
+  --ae-gv-soft: #2f1a16;
+  --ae-gv-text: var(--ae-red-500);
+  --ae-gta: var(--ae-strong-cyan);
+  --ae-on-gta: var(--ae-grey-950);
+  --ae-gta-soft: #072527;
+  --ae-gta-text: var(--ae-cyan-500);
+  --ae-gte: var(--ae-carrot-orange);
+  --ae-on-gte: var(--ae-grey-950);
+  --ae-gte-soft: #2d1c0f;
+  --ae-gte-text: var(--ae-orange-500);
+  --ae-h4tf: var(--ae-jade-green);
+  --ae-on-h4tf: var(--ae-grey-950);
+  --ae-h4tf-soft: #122519;
+  --ae-h4tf-text: var(--ae-green-500);
+  --ae-ys: var(--ae-astro-purple);
+  --ae-on-ys: var(--ae-white);
+  --ae-ys-soft: #211d30;
+  --ae-ys-text: var(--ae-purple-300);
+  --ae-accent: var(--ae-am);
+  --ae-on-accent: var(--ae-on-am);
+  --ae-accent-text: var(--ae-am-text);
+  --ae-accent-soft: var(--ae-am-soft);
+  --ae-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ae-shadow-card: none;
+  --ae-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ae-shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+  --ae-shadow-lg: 0 32px 64px -16px rgba(0, 0, 0, 0.7);
+}
+[data-theme="warm-light"] {
+  --ae-blue-500: var(--ae-aiesec-blue);
+  --ae-green-500: var(--ae-jade-green);
+  --ae-purple-500: var(--ae-astro-purple);
+  --ae-cyan-500: var(--ae-strong-cyan);
+  --ae-orange-500: var(--ae-carrot-orange);
+  --ae-red-500: var(--ae-bright-red);
+  --ae-bg: #ffffff;
+  --ae-bg-subtle: #fbf8f6;
+  --ae-surface: #ffffff;
+  --ae-surface-raised: #ffffff;
+  --ae-fill: #f5f2ef;
+  --ae-fill-strong: #eee7e2;
+  --ae-scrim: #0d0f1499;
+  --ae-border: #e7e0db;
+  --ae-border-strong: #8b8580;
+  --ae-text: #221d19;
+  --ae-text-muted: #68625e;
+  --ae-text-disabled: #a9a39e;
+  --ae-ink: var(--ae-text);
+  --ae-on-ink: #ffffff;
+  --ae-neutral: #5a5450;
+  --ae-on-neutral: var(--ae-white);
+  --ae-brand: var(--ae-aiesec-blue);
+  --ae-on-brand: var(--ae-white);
+  --ae-primary: var(--ae-blue-600);
+  --ae-primary-hover: var(--ae-blue-700);
+  --ae-primary-active: var(--ae-blue-800);
+  --ae-on-primary: var(--ae-white);
+  --ae-primary-text: var(--ae-blue-600);
+  --ae-primary-soft: var(--ae-blue-50);
+  --ae-focus: var(--ae-aiesec-blue);
+  --ae-info: var(--ae-primary);
+  --ae-on-info: var(--ae-on-primary);
+  --ae-info-text: var(--ae-primary-text);
+  --ae-info-soft: var(--ae-primary-soft);
+  --ae-success: var(--ae-green-700);
+  --ae-on-success: var(--ae-white);
+  --ae-success-text: var(--ae-green-800);
+  --ae-success-soft: #ebfaef;
+  --ae-warning: var(--ae-yellow-500);
+  --ae-on-warning: var(--ae-grey-950);
+  --ae-warning-text: var(--ae-yellow-800);
+  --ae-warning-soft: #fdf5e6;
+  --ae-danger: var(--ae-red-700);
+  --ae-on-danger: var(--ae-white);
+  --ae-danger-text: var(--ae-red-700);
+  --ae-danger-soft: #fff3f0;
+  --ae-am: var(--ae-aiesec-blue);
+  --ae-on-am: var(--ae-white);
+  --ae-am-soft: #f0f6ff;
+  --ae-am-text: var(--ae-blue-600);
+  --ae-gv: var(--ae-bright-red);
+  --ae-on-gv: var(--ae-white);
+  --ae-gv-soft: #fff3f0;
+  --ae-gv-text: var(--ae-red-700);
+  --ae-gta: var(--ae-strong-cyan);
+  --ae-on-gta: var(--ae-grey-950);
+  --ae-gta-soft: #e3fbfd;
+  --ae-gta-text: var(--ae-cyan-800);
+  --ae-gte: var(--ae-carrot-orange);
+  --ae-on-gte: var(--ae-grey-950);
+  --ae-gte-soft: #fff3eb;
+  --ae-gte-text: var(--ae-orange-800);
+  --ae-h4tf: var(--ae-jade-green);
+  --ae-on-h4tf: var(--ae-grey-950);
+  --ae-h4tf-soft: #e9fbee;
+  --ae-h4tf-text: var(--ae-green-800);
+  --ae-ys: var(--ae-astro-purple);
+  --ae-on-ys: var(--ae-white);
+  --ae-ys-soft: #f6f4ff;
+  --ae-ys-text: var(--ae-purple-500);
+  --ae-accent: var(--ae-am);
+  --ae-on-accent: var(--ae-on-am);
+  --ae-accent-text: var(--ae-am-text);
+  --ae-accent-soft: var(--ae-am-soft);
+  --ae-shadow-xs: 0 1px 2px rgba(41, 37, 33, 0.05);
+  --ae-shadow-card: 0 1px 2px rgba(41, 37, 33, 0.04), 0 2px 10px rgba(41, 37, 33, 0.05);
+  --ae-shadow-sm: 0 1px 2px rgba(41, 37, 33, 0.05), 0 4px 12px rgba(41, 37, 33, 0.06);
+  --ae-shadow-md: 0 8px 20px -4px rgba(41, 37, 33, 0.12), 0 2px 6px rgba(41, 37, 33, 0.06);
+  --ae-shadow-lg: 0 28px 56px -16px rgba(41, 37, 33, 0.24), 0 8px 20px -8px rgba(41, 37, 33, 0.1);
+}
+[data-theme="warm-dark"] {
+  --ae-blue-500: var(--ae-aiesec-blue);
+  --ae-green-500: var(--ae-jade-green);
+  --ae-purple-500: var(--ae-astro-purple);
+  --ae-cyan-500: var(--ae-strong-cyan);
+  --ae-orange-500: var(--ae-carrot-orange);
+  --ae-red-500: var(--ae-bright-red);
+  --ae-bg: #1a1512;
+  --ae-bg-subtle: #1d1815;
+  --ae-surface: #1f1b17;
+  --ae-surface-raised: #27221e;
+  --ae-fill: #2d2824;
+  --ae-fill-strong: #342f2b;
+  --ae-scrim: #000000b3;
+  --ae-border: #302b28;
+  --ae-border-strong: #76706c;
+  --ae-text: #f4f1ef;
+  --ae-text-muted: #b0a9a5;
+  --ae-text-disabled: #5f5a55;
+  --ae-ink: var(--ae-text);
+  --ae-on-ink: #1a1512;
+  --ae-neutral: #413c38;
+  --ae-on-neutral: var(--ae-white);
+  --ae-brand: var(--ae-aiesec-blue);
+  --ae-on-brand: var(--ae-white);
+  --ae-primary: #1172d7;
+  --ae-primary-hover: #1775db;
+  --ae-primary-active: var(--ae-blue-600);
+  --ae-on-primary: var(--ae-white);
+  --ae-primary-text: var(--ae-blue-300);
+  --ae-primary-soft: #132e50;
+  --ae-focus: var(--ae-blue-400);
+  --ae-info: var(--ae-primary);
+  --ae-on-info: var(--ae-on-primary);
+  --ae-info-text: var(--ae-primary-text);
+  --ae-info-soft: var(--ae-primary-soft);
+  --ae-success: #0e884d;
+  --ae-on-success: var(--ae-white);
+  --ae-success-text: var(--ae-green-500);
+  --ae-success-soft: #15251a;
+  --ae-warning: var(--ae-yellow-500);
+  --ae-on-warning: var(--ae-grey-950);
+  --ae-warning-text: var(--ae-yellow-500);
+  --ae-warning-soft: #2b1d11;
+  --ae-danger: #cb4c37;
+  --ae-on-danger: var(--ae-white);
+  --ae-danger-text: var(--ae-red-500);
+  --ae-danger-soft: #2d1b17;
+  --ae-am: var(--ae-aiesec-blue);
+  --ae-on-am: var(--ae-white);
+  --ae-am-soft: #152131;
+  --ae-am-text: var(--ae-blue-400);
+  --ae-gv: var(--ae-bright-red);
+  --ae-on-gv: var(--ae-white);
+  --ae-gv-soft: #2f1a16;
+  --ae-gv-text: var(--ae-red-500);
+  --ae-gta: var(--ae-strong-cyan);
+  --ae-on-gta: var(--ae-grey-950);
+  --ae-gta-soft: #072527;
+  --ae-gta-text: var(--ae-cyan-500);
+  --ae-gte: var(--ae-carrot-orange);
+  --ae-on-gte: var(--ae-grey-950);
+  --ae-gte-soft: #2d1c0f;
+  --ae-gte-text: var(--ae-orange-500);
+  --ae-h4tf: var(--ae-jade-green);
+  --ae-on-h4tf: var(--ae-grey-950);
+  --ae-h4tf-soft: #122519;
+  --ae-h4tf-text: var(--ae-green-500);
+  --ae-ys: var(--ae-astro-purple);
+  --ae-on-ys: var(--ae-white);
+  --ae-ys-soft: #211d30;
+  --ae-ys-text: var(--ae-purple-300);
+  --ae-accent: var(--ae-am);
+  --ae-on-accent: var(--ae-on-am);
+  --ae-accent-text: var(--ae-am-text);
+  --ae-accent-soft: var(--ae-am-soft);
+  --ae-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ae-shadow-card: none;
+  --ae-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ae-shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+  --ae-shadow-lg: 0 32px 64px -16px rgba(0, 0, 0, 0.7);
+}
+[data-theme="bold-light"] {
+  --ae-blue-500: var(--ae-aiesec-blue);
+  --ae-green-500: var(--ae-jade-green);
+  --ae-purple-500: var(--ae-astro-purple);
+  --ae-cyan-500: var(--ae-strong-cyan);
+  --ae-orange-500: var(--ae-carrot-orange);
+  --ae-red-500: var(--ae-bright-red);
+  --ae-bg: #ffffff;
+  --ae-bg-subtle: #f5f5f5;
+  --ae-surface: #ffffff;
+  --ae-surface-raised: #ffffff;
+  --ae-fill: #f2f2f2;
+  --ae-fill-strong: #e8e8e8;
+  --ae-scrim: #0d0f1499;
+  --ae-border: #dedede;
+  --ae-border-strong: #868686;
+  --ae-text: #0b0b0b;
+  --ae-text-muted: #636363;
+  --ae-text-disabled: #a4a4a4;
+  --ae-ink: var(--ae-text);
+  --ae-on-ink: #ffffff;
+  --ae-neutral: #555555;
+  --ae-on-neutral: var(--ae-white);
+  --ae-brand: var(--ae-aiesec-blue);
+  --ae-on-brand: var(--ae-white);
+  --ae-primary: var(--ae-blue-600);
+  --ae-primary-hover: var(--ae-blue-700);
+  --ae-primary-active: var(--ae-blue-800);
+  --ae-on-primary: var(--ae-white);
+  --ae-primary-text: var(--ae-blue-600);
+  --ae-primary-soft: var(--ae-blue-50);
+  --ae-focus: var(--ae-aiesec-blue);
+  --ae-info: var(--ae-primary);
+  --ae-on-info: var(--ae-on-primary);
+  --ae-info-text: var(--ae-primary-text);
+  --ae-info-soft: var(--ae-primary-soft);
+  --ae-success: var(--ae-green-700);
+  --ae-on-success: var(--ae-white);
+  --ae-success-text: var(--ae-green-800);
+  --ae-success-soft: #ebfaef;
+  --ae-warning: var(--ae-yellow-500);
+  --ae-on-warning: var(--ae-grey-950);
+  --ae-warning-text: var(--ae-yellow-800);
+  --ae-warning-soft: #fdf5e6;
+  --ae-danger: var(--ae-red-700);
+  --ae-on-danger: var(--ae-white);
+  --ae-danger-text: var(--ae-red-700);
+  --ae-danger-soft: #fff3f0;
+  --ae-am: var(--ae-aiesec-blue);
+  --ae-on-am: var(--ae-white);
+  --ae-am-soft: #f0f6ff;
+  --ae-am-text: var(--ae-blue-600);
+  --ae-gv: var(--ae-bright-red);
+  --ae-on-gv: var(--ae-white);
+  --ae-gv-soft: #fff3f0;
+  --ae-gv-text: var(--ae-red-700);
+  --ae-gta: var(--ae-strong-cyan);
+  --ae-on-gta: var(--ae-grey-950);
+  --ae-gta-soft: #e3fbfd;
+  --ae-gta-text: var(--ae-cyan-800);
+  --ae-gte: var(--ae-carrot-orange);
+  --ae-on-gte: var(--ae-grey-950);
+  --ae-gte-soft: #fff3eb;
+  --ae-gte-text: var(--ae-orange-800);
+  --ae-h4tf: var(--ae-jade-green);
+  --ae-on-h4tf: var(--ae-grey-950);
+  --ae-h4tf-soft: #e9fbee;
+  --ae-h4tf-text: var(--ae-green-800);
+  --ae-ys: var(--ae-astro-purple);
+  --ae-on-ys: var(--ae-white);
+  --ae-ys-soft: #f6f4ff;
+  --ae-ys-text: var(--ae-purple-500);
+  --ae-accent: var(--ae-am);
+  --ae-on-accent: var(--ae-on-am);
+  --ae-accent-text: var(--ae-am-text);
+  --ae-accent-soft: var(--ae-am-soft);
+  --ae-shadow-xs: none;
+  --ae-shadow-card: none;
+  --ae-shadow-sm: none;
+  --ae-shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.18);
+  --ae-shadow-lg: 0 32px 64px -16px rgba(0, 0, 0, 0.28);
+}
+[data-theme="bold-dark"] {
+  --ae-blue-500: var(--ae-aiesec-blue);
+  --ae-green-500: var(--ae-jade-green);
+  --ae-purple-500: var(--ae-astro-purple);
+  --ae-cyan-500: var(--ae-strong-cyan);
+  --ae-orange-500: var(--ae-carrot-orange);
+  --ae-red-500: var(--ae-bright-red);
+  --ae-bg: #000000;
+  --ae-bg-subtle: #090909;
+  --ae-surface: #070707;
+  --ae-surface-raised: #141414;
+  --ae-fill: #181818;
+  --ae-fill-strong: #222222;
+  --ae-scrim: #000000b3;
+  --ae-border: #1f1f1f;
+  --ae-border-strong: #717171;
+  --ae-text: #ffffff;
+  --ae-text-muted: #ababab;
+  --ae-text-disabled: #5b5b5b;
+  --ae-ink: var(--ae-text);
+  --ae-on-ink: #000000;
+  --ae-neutral: #3d3d3d;
+  --ae-on-neutral: var(--ae-white);
+  --ae-brand: var(--ae-aiesec-blue);
+  --ae-on-brand: var(--ae-white);
+  --ae-primary: #1172d7;
+  --ae-primary-hover: #1775db;
+  --ae-primary-active: var(--ae-blue-600);
+  --ae-on-primary: var(--ae-white);
+  --ae-primary-text: var(--ae-blue-300);
+  --ae-primary-soft: #132e50;
+  --ae-focus: var(--ae-blue-400);
+  --ae-info: var(--ae-primary);
+  --ae-on-info: var(--ae-on-primary);
+  --ae-info-text: var(--ae-primary-text);
+  --ae-info-soft: var(--ae-primary-soft);
+  --ae-success: #0e884d;
+  --ae-on-success: var(--ae-white);
+  --ae-success-text: var(--ae-green-500);
+  --ae-success-soft: #15251a;
+  --ae-warning: var(--ae-yellow-500);
+  --ae-on-warning: var(--ae-grey-950);
+  --ae-warning-text: var(--ae-yellow-500);
+  --ae-warning-soft: #2b1d11;
+  --ae-danger: #cb4c37;
+  --ae-on-danger: var(--ae-white);
+  --ae-danger-text: var(--ae-red-500);
+  --ae-danger-soft: #2d1b17;
+  --ae-am: var(--ae-aiesec-blue);
+  --ae-on-am: var(--ae-white);
+  --ae-am-soft: #152131;
+  --ae-am-text: var(--ae-blue-400);
+  --ae-gv: var(--ae-bright-red);
+  --ae-on-gv: var(--ae-white);
+  --ae-gv-soft: #2f1a16;
+  --ae-gv-text: var(--ae-red-500);
+  --ae-gta: var(--ae-strong-cyan);
+  --ae-on-gta: var(--ae-grey-950);
+  --ae-gta-soft: #072527;
+  --ae-gta-text: var(--ae-cyan-500);
+  --ae-gte: var(--ae-carrot-orange);
+  --ae-on-gte: var(--ae-grey-950);
+  --ae-gte-soft: #2d1c0f;
+  --ae-gte-text: var(--ae-orange-500);
+  --ae-h4tf: var(--ae-jade-green);
+  --ae-on-h4tf: var(--ae-grey-950);
+  --ae-h4tf-soft: #122519;
+  --ae-h4tf-text: var(--ae-green-500);
+  --ae-ys: var(--ae-astro-purple);
+  --ae-on-ys: var(--ae-white);
+  --ae-ys-soft: #211d30;
+  --ae-ys-text: var(--ae-purple-300);
+  --ae-accent: var(--ae-am);
+  --ae-on-accent: var(--ae-on-am);
+  --ae-accent-text: var(--ae-am-text);
+  --ae-accent-soft: var(--ae-am-soft);
+  --ae-shadow-xs: none;
+  --ae-shadow-card: none;
+  --ae-shadow-sm: none;
+  --ae-shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+  --ae-shadow-lg: 0 32px 64px -16px rgba(0, 0, 0, 0.7);
+}
+[data-theme="playful-light"] {
+  --ae-blue-500: var(--ae-aiesec-blue);
+  --ae-green-500: var(--ae-jade-green);
+  --ae-purple-500: var(--ae-astro-purple);
+  --ae-cyan-500: var(--ae-strong-cyan);
+  --ae-orange-500: var(--ae-carrot-orange);
+  --ae-red-500: var(--ae-bright-red);
+  --ae-bg: #f8f6f2;
+  --ae-bg-subtle: #f2f0ec;
+  --ae-surface: #ffffff;
+  --ae-surface-raised: #ffffff;
+  --ae-fill: #f0eeea;
+  --ae-fill-strong: #e9e4dc;
+  --ae-scrim: #0d0f1499;
+  --ae-border: #e4dfd7;
+  --ae-border-strong: #8a857e;
+  --ae-text: #1b1812;
+  --ae-text-muted: #67635c;
+  --ae-text-disabled: #a9a49c;
+  --ae-ink: var(--ae-text);
+  --ae-on-ink: #ffffff;
+  --ae-neutral: #59554e;
+  --ae-on-neutral: var(--ae-white);
+  --ae-brand: var(--ae-aiesec-blue);
+  --ae-on-brand: var(--ae-white);
+  --ae-primary: var(--ae-blue-600);
+  --ae-primary-hover: var(--ae-blue-700);
+  --ae-primary-active: var(--ae-blue-800);
+  --ae-on-primary: var(--ae-white);
+  --ae-primary-text: var(--ae-blue-600);
+  --ae-primary-soft: var(--ae-blue-50);
+  --ae-focus: var(--ae-aiesec-blue);
+  --ae-info: var(--ae-primary);
+  --ae-on-info: var(--ae-on-primary);
+  --ae-info-text: var(--ae-primary-text);
+  --ae-info-soft: var(--ae-primary-soft);
+  --ae-success: var(--ae-green-700);
+  --ae-on-success: var(--ae-white);
+  --ae-success-text: var(--ae-green-800);
+  --ae-success-soft: #ebfaef;
+  --ae-warning: var(--ae-yellow-500);
+  --ae-on-warning: var(--ae-grey-950);
+  --ae-warning-text: var(--ae-yellow-800);
+  --ae-warning-soft: #fdf5e6;
+  --ae-danger: var(--ae-red-700);
+  --ae-on-danger: var(--ae-white);
+  --ae-danger-text: var(--ae-red-700);
+  --ae-danger-soft: #fff3f0;
+  --ae-am: var(--ae-aiesec-blue);
+  --ae-on-am: var(--ae-white);
+  --ae-am-soft: #f0f6ff;
+  --ae-am-text: var(--ae-blue-600);
+  --ae-gv: var(--ae-bright-red);
+  --ae-on-gv: var(--ae-white);
+  --ae-gv-soft: #fff3f0;
+  --ae-gv-text: var(--ae-red-700);
+  --ae-gta: var(--ae-strong-cyan);
+  --ae-on-gta: var(--ae-grey-950);
+  --ae-gta-soft: #e3fbfd;
+  --ae-gta-text: var(--ae-cyan-800);
+  --ae-gte: var(--ae-carrot-orange);
+  --ae-on-gte: var(--ae-grey-950);
+  --ae-gte-soft: #fff3eb;
+  --ae-gte-text: var(--ae-orange-800);
+  --ae-h4tf: var(--ae-jade-green);
+  --ae-on-h4tf: var(--ae-grey-950);
+  --ae-h4tf-soft: #e9fbee;
+  --ae-h4tf-text: var(--ae-green-800);
+  --ae-ys: var(--ae-astro-purple);
+  --ae-on-ys: var(--ae-white);
+  --ae-ys-soft: #f6f4ff;
+  --ae-ys-text: var(--ae-purple-500);
+  --ae-accent: var(--ae-am);
+  --ae-on-accent: var(--ae-on-am);
+  --ae-accent-text: var(--ae-am-text);
+  --ae-accent-soft: var(--ae-am-soft);
+  --ae-shadow-xs: 0 1px 2px rgba(40, 36, 28, 0.05);
+  --ae-shadow-card: 0 1px 2px rgba(40, 36, 28, 0.04), 0 10px 30px -10px rgba(40, 36, 28, 0.12);
+  --ae-shadow-sm: 0 2px 8px rgba(40, 36, 28, 0.06);
+  --ae-shadow-md: 0 12px 28px -8px rgba(40, 36, 28, 0.14);
+  --ae-shadow-lg: 0 32px 64px -20px rgba(40, 36, 28, 0.28);
+}
+[data-theme="playful-dark"] {
+  --ae-blue-500: var(--ae-aiesec-blue);
+  --ae-green-500: var(--ae-jade-green);
+  --ae-purple-500: var(--ae-astro-purple);
+  --ae-cyan-500: var(--ae-strong-cyan);
+  --ae-orange-500: var(--ae-carrot-orange);
+  --ae-red-500: var(--ae-bright-red);
+  --ae-bg: #120f0a;
+  --ae-bg-subtle: #17130e;
+  --ae-surface: #1b1812;
+  --ae-surface-raised: #23201a;
+  --ae-fill: #2a2620;
+  --ae-fill-strong: #322e28;
+  --ae-scrim: #000000b3;
+  --ae-border: #2e2b25;
+  --ae-border-strong: #75716a;
+  --ae-text: #f4f1ee;
+  --ae-text-muted: #afaaa3;
+  --ae-text-disabled: #5e5a53;
+  --ae-ink: var(--ae-text);
+  --ae-on-ink: #120f0a;
+  --ae-neutral: #403d36;
+  --ae-on-neutral: var(--ae-white);
+  --ae-brand: var(--ae-aiesec-blue);
+  --ae-on-brand: var(--ae-white);
+  --ae-primary: #1172d7;
+  --ae-primary-hover: #1775db;
+  --ae-primary-active: var(--ae-blue-600);
+  --ae-on-primary: var(--ae-white);
+  --ae-primary-text: var(--ae-blue-300);
+  --ae-primary-soft: #132e50;
+  --ae-focus: var(--ae-blue-400);
+  --ae-info: var(--ae-primary);
+  --ae-on-info: var(--ae-on-primary);
+  --ae-info-text: var(--ae-primary-text);
+  --ae-info-soft: var(--ae-primary-soft);
+  --ae-success: #0e884d;
+  --ae-on-success: var(--ae-white);
+  --ae-success-text: var(--ae-green-500);
+  --ae-success-soft: #15251a;
+  --ae-warning: var(--ae-yellow-500);
+  --ae-on-warning: var(--ae-grey-950);
+  --ae-warning-text: var(--ae-yellow-500);
+  --ae-warning-soft: #2b1d11;
+  --ae-danger: #cb4c37;
+  --ae-on-danger: var(--ae-white);
+  --ae-danger-text: var(--ae-red-500);
+  --ae-danger-soft: #2d1b17;
+  --ae-am: var(--ae-aiesec-blue);
+  --ae-on-am: var(--ae-white);
+  --ae-am-soft: #152131;
+  --ae-am-text: var(--ae-blue-400);
+  --ae-gv: var(--ae-bright-red);
+  --ae-on-gv: var(--ae-white);
+  --ae-gv-soft: #2f1a16;
+  --ae-gv-text: var(--ae-red-500);
+  --ae-gta: var(--ae-strong-cyan);
+  --ae-on-gta: var(--ae-grey-950);
+  --ae-gta-soft: #072527;
+  --ae-gta-text: var(--ae-cyan-500);
+  --ae-gte: var(--ae-carrot-orange);
+  --ae-on-gte: var(--ae-grey-950);
+  --ae-gte-soft: #2d1c0f;
+  --ae-gte-text: var(--ae-orange-500);
+  --ae-h4tf: var(--ae-jade-green);
+  --ae-on-h4tf: var(--ae-grey-950);
+  --ae-h4tf-soft: #122519;
+  --ae-h4tf-text: var(--ae-green-500);
+  --ae-ys: var(--ae-astro-purple);
+  --ae-on-ys: var(--ae-white);
+  --ae-ys-soft: #211d30;
+  --ae-ys-text: var(--ae-purple-300);
+  --ae-accent: var(--ae-am);
+  --ae-on-accent: var(--ae-on-am);
+  --ae-accent-text: var(--ae-am-text);
+  --ae-accent-soft: var(--ae-am-soft);
+  --ae-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ae-shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --ae-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ae-shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+  --ae-shadow-lg: 0 32px 64px -16px rgba(0, 0, 0, 0.7);
+}
+:root {
+  --ae-space-0: 0; /* Reset. */
+  --ae-space-1: 4px; /* Icon to label, badge padding. */
+  --ae-space-2: 8px; /* Inside compact controls, between related inline items. */
+  --ae-space-3: 12px; /* Control padding (md), list row gaps. */
+  --ae-space-4: 16px; /* Card padding (mobile), field to field, grid gutter (mobile). */
+  --ae-space-5: 24px; /* Card padding (desktop), grid gutter (tablet), between groups. */
+  --ae-space-6: 32px; /* Between sections in a page, grid gutter (desktop), page margin (tablet). */
+  --ae-space-7: 40px; /* Large component separation. */
+  --ae-space-8: 48px; /* Section padding (mobile). */
+  --ae-space-9: 64px; /* Section padding (desktop). */
+  --ae-space-10: 80px; /* Hero padding (tablet). */
+  --ae-space-11: 96px; /* Hero padding (desktop). */
+  --ae-radius-sm: 6px; /* Checkboxes, badges, tags, menu options. */
+  --ae-radius-md: 8px; /* Buttons, inputs, selects, alerts, toasts. */
+  --ae-radius-lg: 12px; /* Cards, popovers, modals, tables. */
+  --ae-radius-xl: 16px; /* Photos and media frames. */
+  --ae-radius-full: 9999px; /* Avatars, switches, progress bars, pill buttons in the bold and playful themes, the circular AIESEC Human. */
+  --ae-control-sm: 32px; /* Small buttons and inputs in dense tables and toolbars (desktop only). */
+  --ae-control-md: 40px; /* Default button, input and select height. */
+  --ae-control-lg: 48px; /* Hero calls to action and touch-first forms. */
+  --ae-target-min: 24px; /* Smallest hit area for any pointer target (WCAG 2.2 AA 2.5.8). */
+  --ae-target-touch: 44px; /* Hit area on touch screens (pad small controls up to it). */
+  --ae-icon-sm: 16px; /* Icons in small buttons, badges and inline text. */
+  --ae-icon-md: 20px; /* Default icon size in buttons, inputs, alerts and navigation. */
+  --ae-icon-lg: 24px; /* Standalone icons and icon buttons. */
+  --ae-icon-xl: 32px; /* Empty states and feature highlights. */
+  --ae-header-height: 64px; /* Navbar height; use for sticky offsets and scroll-margin-top. */
+  --ae-sidebar-width: 272px; /* Expanded sidebar width. */
+  --ae-container: 1280px; /* Maximum content width. */
+  --ae-measure: 68ch; /* Maximum line length for running text (60 to 75 characters). */
+  --ae-opacity-disabled: 0.45; /* Disabled controls (with cursor: not-allowed). Never on logos: the Blue Book forbids changing logo opacity. */
+  --ae-z-dropdown: 1000; /* Menus and select lists. */
+  --ae-z-sticky: 1100; /* Sticky navbar and table headers. */
+  --ae-z-drawer: 1200; /* Mobile navigation drawer and its scrim. */
+  --ae-z-toast: 1400; /* Toast region. */
+  --ae-bp-tablet: 640px; /* 8-column grid, 32px margins from here. */
+  --ae-bp-desktop: 1024px; /* 12-column grid, sidebar shown, desktop navigation. */
+  --ae-bp-wide: 1440px; /* Content stops at `ae-container`; margins grow. */
+  --font-sans: Lato, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-display: Lato, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-programs: Raleway, Lato, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --text-ae-display: 300 48px/56px var(--font-display); /* Hero titles, one per page; keyword in <strong>. 40px under 640px. */
+  --text-ae-h1: 400 40px/48px var(--font-display); /* Page titles, one per page; keyword in <strong>. 32px under 640px. */
+  --text-ae-h2: 700 32px/40px var(--font-display); /* Section titles. 24px under 640px. */
+  --text-ae-h3: 700 24px/32px var(--font-display); /* Sub-sections, card groups, modal titles. */
+  --text-ae-h4: 700 20px/28px var(--font-display); /* Card titles, table titles. */
+  --text-ae-body-lg: 400 18px/28px var(--font-sans); /* Lead paragraphs and hero copy. */
+  --text-ae-body: 400 16px/24px var(--font-sans); /* Default text, inputs, buttons (md, lg). */
+  --text-ae-body-sm: 400 14px/20px var(--font-sans); /* Dense UI: tables, hints, secondary text, small buttons. */
+  --text-ae-label: 700 14px/20px var(--font-sans); /* Form labels, table headers, tabs. */
+  --text-ae-label-sm: 700 12px/16px var(--font-sans); /* Compact labels: navigation group names, chart and table meta. Never a kicker above a heading. */
+  --text-ae-caption: 400 12px/16px var(--font-sans); /* Captions, timestamps, badge text, footnotes. The smallest size: never below 12px. */
+  --text-ae-program-title: 300 32px/40px var(--font-programs); /* Programme page titles; the second line or keyword in <strong> (Bold 700), as in the programme logos. */
+  --text-ae-code: 400 14px/20px var(--font-mono); /* Inline code and IDs (e.g. opportunity IDs). */
+}
+.ae-display {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+.ae-h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.ae-h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ae-h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ae-h4 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ae-body-lg {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ae-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ae-body-sm {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ae-label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ae-label-sm {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.ae-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ae-program-title {
+  font-family: var(--font-programs);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+.ae-code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("/fonts/lato-latin-300-normal.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("/fonts/lato-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("/fonts/lato-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("/fonts/lato-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("/fonts/lato-latin-700-italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("/fonts/lato-latin-900-normal.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raleway";
+  src: url("/fonts/raleway-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
