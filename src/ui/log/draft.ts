@@ -25,6 +25,12 @@ export function onlyProgramme(partner: Partner | undefined): Programme | null {
   return first && !second ? first : null;
 }
 
+/** The programme goes with the partner, unless somebody chose another one. */
+export function withPartner(draft: Draft, old: Partner | undefined, partnerId: number, partner: Partner | undefined) {
+  const untouched = draft.programme === onlyProgramme(old);
+  return { partnerId, programme: untouched ? onlyProgramme(partner) : draft.programme };
+}
+
 /** What is still to be answered, from top to bottom. */
 export function missing(draft: Draft): Field[] {
   const answers: Record<Field, boolean> = {
@@ -54,6 +60,7 @@ export function keep(key: string, draft: Draft) {
   if (hasText(draft)) sessionStorage.setItem(key, JSON.stringify(draft));
   else sessionStorage.removeItem(key);
 }
+export const isKept = (key: string) => sessionStorage.getItem(key) !== null;
 export const forget = (key: string) => sessionStorage.removeItem(key);
 
 /** A newer version may ask for more than the draft holds, so the start fills it up. */

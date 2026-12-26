@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../aiesec/Avatar.tsx';
@@ -50,6 +50,7 @@ export function FollowUps({ officeId, followUps, members, mayTick, showWho, poin
 function useTicks(officeId: number, onGone: () => void) {
   const finish = useFinish(officeId);
   const toast = useToast();
+  const navigate = useNavigate();
   const [ticked, setTicked] = useState<FollowUp[]>([]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -66,7 +67,21 @@ function useTicks(officeId: number, onGone: () => void) {
     setTicked((list) => [...list, followUp]);
     timers.current.push(setTimeout(release, STAYS_TICKED, followUp.id));
     const shown = toast.show({
-      title: words.done,
+      title: (
+        <>
+          {words.done}{' '}
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              toast.dismiss(shown);
+              navigate({ to: '.', search: (old) => ({ ...old, log: '1', with: followUp.partnerId }) });
+            }}
+          >
+            {words.logIt}
+          </button>
+        </>
+      ),
       action: {
         label: words.undo,
         onClick: () => {

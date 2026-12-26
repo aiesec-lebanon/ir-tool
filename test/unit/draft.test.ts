@@ -10,6 +10,7 @@ import {
   onlyProgramme,
   pickUp,
   toConversation,
+  withPartner,
 } from '../../src/ui/log/draft.ts';
 
 const start: Draft = {
@@ -59,6 +60,26 @@ describe('what a conversation needs', () => {
     expect(onlyProgramme({ ...partner, gv: 'active', gta: 'paused' })).toBeNull();
     expect(onlyProgramme(partner)).toBeNull();
     expect(onlyProgramme(undefined)).toBeNull();
+  });
+
+  it('changes the programme with the partner, but never one that was chosen', () => {
+    const partner = { id: 1, gv: null, gta: null, gte: null, lastOn: null, approved: 0 };
+    const [volunteer, teacher] = [
+      { ...partner, gv: 'active' as const },
+      { ...partner, id: 2, gte: 'active' as const },
+    ];
+    expect(withPartner({ ...start, programme: 'gv' }, volunteer, 2, teacher)).toEqual({
+      partnerId: 2,
+      programme: 'gte',
+    });
+    expect(withPartner({ ...start, programme: 'gta' }, volunteer, 2, teacher)).toEqual({
+      partnerId: 2,
+      programme: 'gta',
+    });
+    expect(withPartner({ ...start, programme: 'gv' }, volunteer, 3, undefined)).toEqual({
+      partnerId: 3,
+      programme: null,
+    });
   });
 });
 

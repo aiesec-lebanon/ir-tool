@@ -79,6 +79,11 @@ export function OfficeBar({ officeId }: { officeId: number }) {
         </Link>
       </nav>
       <div className="bar__end">
+        {own && (
+          <Link className="ae-btn ae-btn--primary" to="." search={(old) => ({ ...old, log: '1' })}>
+            {nav.log}
+          </Link>
+        )}
         <Account office={name} />
       </div>
     </header>

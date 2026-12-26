@@ -95,6 +95,7 @@ export const followUps = {
   daysLate: (n: number) => `${plural(n, 'day', 'days')} late`,
   isToday: 'today',
   isTomorrow: 'tomorrow',
+  onDay: (day: string) => `on ${day}`,
   failed: 'Not saved. Try again.',
 };
 

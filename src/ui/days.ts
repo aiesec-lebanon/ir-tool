@@ -44,6 +44,12 @@ export function dueName(dueOn: string, now: string): string {
   return ahead === 1 ? followUps.isTomorrow : dayName(dueOn, now);
 }
 
+/** "tomorrow", "on Thursday": to stand inside a sentence. */
+export function dueWhen(dueOn: string, now: string): string {
+  const name = dueName(dueOn, now);
+  return daysBetween(now, dueOn) > 1 ? followUps.onDay(name) : name;
+}
+
 export function since(day: string, now: string): string {
   const days = Math.max(0, daysBetween(day, now));
   if (days === 0) return words.today;

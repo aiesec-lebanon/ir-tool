@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import type { NewCommunication } from '../shared/domain.ts';
 import { api, ask, client, type FollowUp, type Home, home } from './api.ts';
 
 const office = api.offices[':officeId'];
@@ -28,6 +29,11 @@ function useChange<V>(officeId: number, send: (value: V) => Promise<Home>, guess
     },
   });
 }
+
+export const useLog = (officeId: number) =>
+  useChange(officeId, (json: NewCommunication) =>
+    ask(office.communications.$post({ param: { officeId: `${officeId}` }, json })),
+  );
 
 export const useFinish = (officeId: number) =>
   useChange(

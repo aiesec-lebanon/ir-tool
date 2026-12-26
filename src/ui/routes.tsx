@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router';
+import { lazy, Suspense } from 'react';
 import { z } from 'zod';
-import { canView } from '../shared/access.ts';
+import { canEdit, canView } from '../shared/access.ts';
 import { readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
 import { nav } from './copy.ts';
@@ -58,7 +59,10 @@ const choose = createRoute({
   component: Choose,
 });
 
-const id = z.coerce.number().int().positive().catch(0);
+const LogPanel = lazy(() => import('./log/LogPanel.tsx'));
+
+const wholeId = z.coerce.number().int().positive();
+const id = wholeId.catch(0);
 const office = createRoute({
   getParentRoute: () => signedIn,
   path: '/o/$officeId',
@@ -66,15 +70,26 @@ const office = createRoute({
     parse: ({ officeId }) => ({ officeId: id.parse(officeId) }),
     stringify: ({ officeId }) => ({ officeId: `${officeId}` }),
   },
+  validateSearch: z.object({
+    log: z.literal('1').optional().catch(undefined),
+    with: wholeId.optional().catch(undefined),
+  }),
   beforeLoad: ({ context: { held, offices }, params: { officeId } }) => {
     if (!canView(held, officeId, offices.open)) throw redirect({ to: '/no-access' });
     rememberOffice(officeId);
   },
   component: function Office() {
+    const { officeId } = office.useParams();
+    const { held, offices } = office.useRouteContext();
     return (
       <>
-        <OfficeBar officeId={office.useParams().officeId} />
+        <OfficeBar officeId={officeId} />
         <Outlet />
+        {canEdit(held, officeId, offices.open) && (
+          <Suspense>
+            <LogPanel officeId={officeId} />
+          </Suspense>
+        )}
       </>
     );
   },
