@@ -3,8 +3,10 @@ import { newCommunication } from '../../src/shared/domain.ts';
 import {
   type Draft,
   draftKey,
+  draftOf,
   forget,
   hasText,
+  isKept,
   keep,
   missing,
   onlyProgramme,
@@ -96,7 +98,7 @@ describe('a draft', () => {
 
   it('is kept once it holds text, and only for the same person, office and partner', () => {
     const key = draftKey(1, 148, 103);
-    keep(key, full);
+    keep(key, full, start);
     expect(pickUp(key, start)).toEqual(full);
     for (const other of [draftKey(2, 148, 103), draftKey(1, 1481, 103), draftKey(1, 148, null)])
       expect(pickUp(other, start)).toEqual(start);
@@ -105,9 +107,24 @@ describe('a draft', () => {
   });
 
   it('goes when its text is taken out again', () => {
-    keep('a', full);
-    keep('a', { ...full, notes: '', next: 'nothing' });
+    keep('a', full, start);
+    keep('a', { ...full, notes: '', next: 'nothing' }, start);
     expect(kept.size).toBe(0);
     expect(hasText({ ...full, notes: '', next: 'nothing' })).toBe(false);
+  });
+
+  it('of a saved conversation is kept only once something changed', () => {
+    const talk: Parameters<typeof draftOf>[0] = {
+      ...{ id: 7, partnerId: 103, authorId: 2, programme: null, occurredOn: '2027-01-03', notes: 'They signed.' },
+      ...{ type: 'call', topic: 'ep_case', importId: null, createdAt: '', followUps: [] },
+    };
+    const open = { id: 9, what: 'Call back', dueOn: '2027-01-08', assigneeId: 2, partnerId: 103, communicationId: 7 };
+    const saved = draftOf(talk, open, 1);
+    expect(saved).toMatchObject({ next: '2027-01-08', what: 'Call back', assigneeId: 2, notes: 'They signed.' });
+    expect(draftOf(talk, undefined, 1)).toMatchObject({ next: 'nothing', assigneeId: 1 });
+    keep('b', saved, saved);
+    expect(isKept('b')).toBe(false);
+    keep('b', { ...saved, notes: 'They signed twice.' }, saved);
+    expect(isKept('b')).toBe(true);
   });
 });

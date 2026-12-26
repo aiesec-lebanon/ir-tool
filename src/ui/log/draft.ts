@@ -1,6 +1,6 @@
 import type { NewCommunication, Programme } from '../../shared/domain.ts';
 import { PROGRAMMES } from '../../shared/domain.ts';
-import type { Partner } from '../api.ts';
+import type { FollowUp, Partner, Partnership } from '../api.ts';
 
 export type Draft = {
   partnerId: number | null;
@@ -18,6 +18,17 @@ export type Field = 'with' | 'how' | 'about' | 'next' | 'what';
 
 export const NOTHING = 'nothing';
 export const leadsOn = (draft: Draft) => draft.next !== null && draft.next !== NOTHING;
+
+/** A saved conversation, opened again. */
+export function draftOf(talk: Partnership['communications'][number], open: FollowUp | undefined, me: number): Draft {
+  const { partnerId, type, topic, programme, occurredOn, notes } = talk;
+  const next = open?.dueOn ?? NOTHING;
+  return {
+    ...{ partnerId, type, topic, programme, occurredOn, notes, next },
+    what: open?.what ?? '',
+    assigneeId: open?.assigneeId ?? me,
+  };
+}
 
 /** The programme, if the partner has only one. */
 export function onlyProgramme(partner: Partner | undefined): Programme | null {
@@ -53,11 +64,12 @@ export function toConversation(draft: Draft): NewCommunication | null {
 export const hasText = (draft: Draft) => draft.notes.trim() !== '' || (leadsOn(draft) && draft.what.trim() !== '');
 
 // Named after the person too: the next one on this computer must not find it.
-export const draftKey = (personId: number, officeId: number, about: number | null) =>
+export const draftKey = (personId: number, officeId: number, about: number | string | null) =>
   `draft:${personId}:${officeId}:${about ?? 'new'}`;
 
-export function keep(key: string, draft: Draft) {
-  if (hasText(draft)) sessionStorage.setItem(key, JSON.stringify(draft));
+export function keep(key: string, draft: Draft, start: Draft) {
+  if (hasText(draft) && JSON.stringify(draft) !== JSON.stringify(start))
+    sessionStorage.setItem(key, JSON.stringify(draft));
   else sessionStorage.removeItem(key);
 }
 export const isKept = (key: string) => sessionStorage.getItem(key) !== null;
