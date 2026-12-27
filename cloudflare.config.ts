@@ -18,6 +18,9 @@ export default defineConfig(({ mode }) => {
       compatibilityDate: '2026-12-17',
       entrypoint,
       assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*'] },
+      // Cloudflare makes the DNS record and the certificate. The workers.dev address stays on next to it.
+      domains: mode === 'production' ? ['ir.aieseclb.org'] : [],
+      workersDev: true,
       observability: { enabled: true },
       // Checks the health of the tool. The one at 00:15 brings the office list instead.
       triggers: [triggers.scheduled({ schedule: '*/15 * * * *' })],

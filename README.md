@@ -66,7 +66,7 @@ A file `.dev.vars` wins over `.env`: delete it if you have one.
 The tool runs on [Cloudflare](https://workers.cloudflare.com)'s free plan. Every office gets its own database.
 
 1. Add `https://<your address>/api/auth/callback` to the callback addresses of your app at AIESEC.
-2. Name the MCs that may use it in `OPEN_TO` in `cloudflare.config.ts`, and yours in `RUN_BY`.
+2. In `cloudflare.config.ts`, name the MCs that may use it in `OPEN_TO` and yours in `RUN_BY`. Put your own address into `domains`, or leave that list empty to use the one from `workers.dev`.
 3. Write the secrets into `.secrets.production`. Git ignores the file.
 
    ```bash
