@@ -85,6 +85,13 @@ describe('who reaches which database', () => {
       expect((await nobody('GET', path)).status).toBe(403);
   });
 
+  it('leaves nothing of an office in the cache of the browser', async () => {
+    await enter(BEIRUT, 1);
+    const beirut = await as([BEIRUT]);
+    for (const path of ['/me', `/offices/${BEIRUT}/home`, `/offices/${BEIRUT}/partners/${CAIRO}`])
+      expect((await beirut('GET', path)).headers.get('cache-control')).toBe('no-store');
+  });
+
   it('signs people out after their time is up', async () => {
     const late = await as([BEIRUT], 1, Date.now() - 1);
     expect((await late('GET', '/me')).status).toBe(401);

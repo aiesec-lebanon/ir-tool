@@ -46,3 +46,17 @@ test('what somebody wrote survives everything but throwing it away', async ({ pa
   await page.getByRole('link', { name: 'Log a conversation' }).click();
   await expect(notes).toHaveValue('');
 });
+
+test('signing out takes along what was not sent', async ({ page }) => {
+  const office = `/o/${lc('Beirut')}`;
+  await page.goto(`/auth/login?to=${encodeURIComponent(`${office}?log=1`)}`);
+  await page.locator('a[href*="code=rami&"]').click();
+  await page.getByLabel('Notes').fill(NOTE);
+  await page.goto(office);
+  const kept = () => page.evaluate((note) => JSON.stringify(sessionStorage).includes(note), NOTE);
+  expect(await kept()).toBe(true);
+  await page.getByRole('button', { name: /^Account/ }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/signin/);
+  expect(await kept()).toBe(false);
+});

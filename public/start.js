@@ -8,6 +8,9 @@
   apply();
 })();
 
+// Back would show the page as the last person left it, also after signing out.
+addEventListener('pageshow', (event) => event.persisted && location.reload());
+
 // Asks what every page of an office needs while the app itself is still on its way. `src/ui/api.ts` picks it up.
 (() => {
   const last = localStorage.getItem('last-office');

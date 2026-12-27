@@ -41,6 +41,8 @@ const api = new Hono<App>()
     if (!session) throw new HTTPException(401);
     c.set('session', session);
     c.set('directory', await loadDirectory(c.env));
+    // The next person on this computer finds nothing in the browser's cache.
+    c.header('cache-control', 'no-store');
     await next();
   })
   // The only way to an office's database.
@@ -138,7 +140,6 @@ const api = new Hono<App>()
     return c.body(csv, 200, {
       'content-type': 'text/csv; charset=utf-8',
       'content-disposition': 'attachment; filename="conversations.csv"',
-      'cache-control': 'no-store',
     });
   })
   .get('/offices/:officeId/imports', async (c) => c.json(await c.var.store.imports()))

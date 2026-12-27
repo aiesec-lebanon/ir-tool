@@ -135,5 +135,6 @@ export async function download(officeId: number, name: string) {
 
 export async function signOut() {
   await fetch('/auth/logout', { method: 'POST' });
+  sessionStorage.clear();
   location.assign('/signin');
 }
