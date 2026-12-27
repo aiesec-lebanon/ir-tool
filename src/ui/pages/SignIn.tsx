@@ -2,6 +2,7 @@ import { Link, useSearch } from '@tanstack/react-router';
 import { Button } from '../aiesec/Button.tsx';
 import { signIn } from '../copy.ts';
 import { Headline } from '../frame/Headline.tsx';
+import { Brand } from '../frame/Logo.tsx';
 
 const RINGS = [130, 225, 320, 415];
 const PARTNERS = [
@@ -27,7 +28,7 @@ export function SignIn() {
   return (
     <main className="door">
       <section className="door__words">
-        <img src="/brand/aiesec-logo-blue.svg" alt="AIESEC" />
+        <Brand />
         <div className="door__middle">
           <Headline size="ae-display">{signIn.title}</Headline>
           {why && (

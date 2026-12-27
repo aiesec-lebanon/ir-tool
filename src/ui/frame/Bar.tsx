@@ -11,13 +11,8 @@ import { Search } from '../search/Search.tsx';
 import { TourButton } from '../tour/Tours.tsx';
 import { Account } from './Account.tsx';
 import { focusTitle, useTitle } from './focus.ts';
+import { Mark } from './Logo.tsx';
 import { usePhone } from './media.ts';
-
-const Mark = ({ alt = '' }: { alt?: string }) => (
-  <span className="mark">
-    <img src="/brand/aiesec-human-white.svg" alt={alt} />
-  </span>
-);
 
 /** An office you only read leads back to where you chose it. */
 function useHome(officeId: number): { to: LinkProps; choose: boolean } {
@@ -88,7 +83,7 @@ export function OfficeBar({ officeId }: { officeId: number }) {
       <div className="bar__who">
         <Link className="bar__home" {...to}>
           {phone && !choose ? (
-            <Mark alt={name} />
+            <Mark label={name} />
           ) : (
             <>
               <Mark />

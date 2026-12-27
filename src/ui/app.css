@@ -115,17 +115,26 @@ h1.ae-h1 {
   min-width: 0;
   font-weight: 700;
 }
-.mark {
+.logo {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
+  display: block;
   height: 32px;
-  border-radius: 50%;
-  background: var(--ae-brand);
+  fill: currentcolor;
 }
-.mark img {
-  height: 20px;
+.logo__dot {
+  fill: var(--ae-brand);
+}
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ae-space-3) var(--ae-space-5);
+  align-self: flex-start;
+  color: var(--ae-text);
+}
+.brand img {
+  display: block;
+  height: 18px;
 }
 .bar nav {
   flex: none;
@@ -316,12 +325,6 @@ html:has(.tabs) {
   display: flex;
   flex-direction: column;
   padding: var(--ae-space-8) var(--ae-space-9);
-}
-.door__words > img,
-.plain img {
-  display: block;
-  height: 28px;
-  align-self: flex-start;
 }
 .door__middle,
 .plain__middle {
@@ -1258,9 +1261,7 @@ html:has(.tabs) {
   gap: var(--ae-space-4);
   padding: var(--ae-space-8) var(--ae-space-7) var(--ae-space-9);
 }
-.guide__head img {
-  display: block;
-  height: 28px;
+.guide__head .brand {
   margin-bottom: var(--ae-space-7);
 }
 .guide__actions {
@@ -2712,7 +2713,7 @@ abbr[title] {
   .guide__head {
     padding-block: var(--ae-space-6) 0;
   }
-  .guide__head img {
+  .guide__head .brand {
     margin-bottom: var(--ae-space-4);
   }
   .guide__part {

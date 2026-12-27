@@ -1,3 +1,5 @@
+<img src="public/brand/ir-tool-icon.svg" alt="" width="64">
+
 # AIESEC IR Tool
 
 LCs and MCs of AIESEC keep every promise they make to IR partners abroad, and see what those partnerships produce.

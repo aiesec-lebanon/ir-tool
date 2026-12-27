@@ -49,6 +49,8 @@ export const account = {
 /** Who has not been here for two years. */
 export const formerMember = 'Former member';
 
+export const brand = { tool: 'IR Tool', aiesec: 'AIESEC' };
+
 export const signIn = {
   title: 'Every IR partner, every *promise*.',
   action: 'Sign in with AIESEC',

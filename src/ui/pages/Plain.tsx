@@ -6,6 +6,7 @@ import { me, network, signOut } from '../api.ts';
 import { noAccess, privacy, problems } from '../copy.ts';
 import { useTitle } from '../frame/focus.ts';
 import { Headline } from '../frame/Headline.tsx';
+import { Brand } from '../frame/Logo.tsx';
 import { mayOpenAny } from '../offices.ts';
 
 export function Plain({ title, children }: { title: string; children?: ReactNode }) {
@@ -13,7 +14,7 @@ export function Plain({ title, children }: { title: string; children?: ReactNode
   return (
     <main className="plain">
       <Link to="/">
-        <img src="/brand/aiesec-logo-blue.svg" alt="AIESEC" />
+        <Brand />
       </Link>
       <div className="plain__middle">
         <Headline>{title}</Headline>

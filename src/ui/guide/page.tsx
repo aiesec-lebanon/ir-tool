@@ -2,6 +2,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { guide as words } from '../copy.ts';
 import { useTitle } from '../frame/focus.ts';
 import { Headline } from '../frame/Headline.tsx';
+import { Brand } from '../frame/Logo.tsx';
 import { Plain } from '../pages/Plain.tsx';
 import { partsOf, ROLES } from './roles.ts';
 
@@ -40,7 +41,7 @@ export function Guide() {
     <main className="guide">
       <header className="guide__head">
         <Link to="/">
-          <img src="/brand/aiesec-logo-blue.svg" alt="AIESEC" />
+          <Brand />
         </Link>
         <Headline>{words.roles[role].title}</Headline>
         <p className="ae-body-lg muted">{words.roles[role].about}</p>
