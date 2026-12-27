@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { fakeExpa } from './expa.ts';
 
-// `FAKE_EXPA_DOWN=1 pnpm dev` shows the app while EXPA is out.
+// `FAKE_EXPA_DOWN=1 pnpm demo` shows the app while EXPA is out.
 const PORT = 4300;
 
 createServer(async (req, res) => {

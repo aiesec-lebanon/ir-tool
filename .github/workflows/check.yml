@@ -20,5 +20,4 @@ jobs:
       - run: pnpm check
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: cp .dev.vars.example .dev.vars
       - run: pnpm e2e

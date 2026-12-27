@@ -1,15 +1,17 @@
 import { bindings, defineConfig, exports, triggers } from 'cf/config';
 import * as entrypoint from './src/worker/index.ts' with { type: 'cf-worker' };
+import { FAKE } from './test/fake-expa/expa.ts';
 
-// Only a deploy reaches the real EXPA.
+// `pnpm demo` and the tests live in an invented AIESEC. Everything else signs in at the real one.
 const EXPA = {
   real: { auth: 'https://auth.aiesec.org', api: 'https://gis-api.aiesec.org/graphql' },
   fake: { auth: 'http://localhost:4300', api: 'http://localhost:4300/graphql' },
 };
 
 export default defineConfig(({ mode }) => {
-  const deployed = mode === 'staging' || mode === 'production';
-  const expa = deployed ? EXPA.real : EXPA.fake;
+  const invented = mode === 'demo' || mode === 'test';
+  const expa = invented ? EXPA.fake : EXPA.real;
+  const secret = (made: string) => (invented ? bindings.text(made) : bindings.secret());
   return {
     worker: {
       name: mode === 'production' ? 'aiesec-ir' : `aiesec-ir-${mode}`,
@@ -22,15 +24,15 @@ export default defineConfig(({ mode }) => {
         DIRECTORY: bindings.kv(),
         VERSION: bindings.versionMetadata(),
         // MCs that may use the tool, separated by commas. Empty opens all.
-        OPEN_TO: bindings.text(deployed ? 'Lebanon' : ''),
-        // Never change this once an office in Europe has signed in.
-        EU_STORAGE: bindings.text(deployed ? 'on' : 'off'),
+        OPEN_TO: bindings.text(invented ? '' : 'Lebanon'),
+        // Never change this once an office in Europe has signed in. The local runtime has no EU.
+        EU_STORAGE: bindings.text(mode === 'staging' || mode === 'production' ? 'on' : 'off'),
         EXPA_AUTH_URL: bindings.text(expa.auth),
         EXPA_API_URL: bindings.text(expa.api),
-        EXPA_CLIENT_ID: bindings.secret(),
-        EXPA_CLIENT_SECRET: bindings.secret(),
-        EXPA_SERVICE_TOKEN: bindings.secret(),
-        SESSION_SECRET: bindings.secret(),
+        EXPA_CLIENT_ID: secret(FAKE.clientId),
+        EXPA_CLIENT_SECRET: secret(FAKE.clientSecret),
+        EXPA_SERVICE_TOKEN: secret(FAKE.serviceToken),
+        SESSION_SECRET: secret('only-for-the-invented-aiesec-on-localhost'),
       },
       exports: { OfficeStore: exports.durableObject({ storage: 'sqlite' }) },
     },

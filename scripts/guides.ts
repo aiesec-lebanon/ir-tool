@@ -4,7 +4,7 @@ import { partsOf, ROLES } from '../src/ui/guide/roles.ts';
 import { lc, mc } from '../test/fake-expa/world.ts';
 
 // Takes the pictures of the guides at /how-it-works and prints each guide as a PDF.
-// Run it after changing a page or its tour. Needs `pnpm dev` and, once, `pnpm seed`.
+// Run it after changing a page or its tour. Needs `pnpm demo` and, once, `pnpm seed`.
 
 const APP = process.env.APP ?? 'http://localhost:5173';
 const OUT = 'public/guides';

@@ -8,9 +8,10 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "pnpm run --parallel \"/^dev:/\"",
-    "dev:app": "cf dev",
-    "dev:expa": "node test/fake-expa/server.ts",
+    "dev": "cf dev",
+    "demo": "pnpm run --parallel \"/^demo:/\"",
+    "demo:app": "cf dev --mode demo",
+    "demo:expa": "node test/fake-expa/server.ts",
     "seed": "node scripts/seed.ts",
     "build": "cf build",
     "types": "cf workers types -q",
@@ -19,7 +20,7 @@
     "test": "vitest",
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "expa:check": "node --env-file=.secrets.expa scripts/expa-check.ts",
+    "expa:check": "node --env-file=.env scripts/expa-check.ts",
     "deploy:check": "cf deploy --mode staging --dry-run && cf deploy --dry-run",
     "deploy:staging": "cf deploy --mode staging",
     "deploy:production": "cf deploy"

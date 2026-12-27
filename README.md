@@ -28,17 +28,32 @@ Three pages are open to all: `/how-it-works` has a guide for each role, with a P
 You need [Node](https://nodejs.org) 22.18 or newer and [pnpm](https://pnpm.io/installation) 12.
 
 ```bash
-cp .dev.vars.example .dev.vars
 pnpm install
-pnpm dev
+pnpm demo
 ```
 
-Open http://localhost:5173 in Chrome, Edge or Firefox. A fake EXPA with invented people runs next to it, so you can sign in as anyone. For partners with conversations, run `pnpm seed` in a second window.
+Open http://localhost:5173 in Chrome, Edge or Firefox. An invented AIESEC runs next to it, so you need no account and can sign in as anyone. For partners with conversations, run `pnpm seed` in a second window.
+
+### With your AIESEC account
+
+1. Add `http://localhost:5173/auth/callback` to the callback addresses of your app at AIESEC.
+2. Copy `.env.example` to `.env` and fill in all four.
+
+   | Name | What it is |
+   | --- | --- |
+   | `EXPA_CLIENT_ID`, `EXPA_CLIENT_SECRET` | Your app at AIESEC, for signing in |
+   | `EXPA_SERVICE_TOKEN` | Reads offices and numbers from EXPA. Used only on the server |
+   | `SESSION_SECRET` | Signs the session cookie. At least 32 random characters |
+3. Name your MC in `OPEN_TO` in `cloudflare.config.ts`, as EXPA spells it.
+4. Run `pnpm dev`.
+
+A file `.dev.vars` wins over `.env`: delete it if you have one.
 
 | Command | Does |
 | --- | --- |
-| `pnpm dev` | Starts the app and the fake EXPA |
-| `pnpm seed` | Fills the running app with invented conversations |
+| `pnpm demo` | Starts the app with an invented AIESEC |
+| `pnpm seed` | Fills the running demo with invented conversations |
+| `pnpm dev` | Starts the app with the real AIESEC |
 | `pnpm check` | Types, lint and tests |
 | `pnpm e2e` | Walks through the app in a browser. Once before: `pnpm exec playwright install chromium` |
 | `pnpm build` | Builds the app |
@@ -57,7 +72,7 @@ The tool runs on [Cloudflare](https://workers.cloudflare.com)'s free plan. Every
    EXPA_CLIENT_SECRET=...
    EXPA_SERVICE_TOKEN=...
    ```
-4. Check that EXPA answers as expected: put `EXPA_SERVICE_TOKEN` into `.secrets.expa` and run `pnpm expa:check <EXPA office ID of your MC>`.
+4. Check that EXPA answers as expected: with `EXPA_SERVICE_TOKEN` in `.env`, run `pnpm expa:check <EXPA office ID of your MC>`.
 5. Deploy.
 
    ```bash

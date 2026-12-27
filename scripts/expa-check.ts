@@ -4,7 +4,7 @@ import { monthsBack, STAGES, type Stage } from '../src/shared/exchange.ts';
 import { addTo, type Tally } from '../src/worker/exchange.ts';
 import { FILTERS, fetchOffices, fetchPerson, graphql, outgoingPage, type Sender } from '../src/worker/expa.ts';
 
-// Put EXPA_SERVICE_TOKEN in .secrets.expa, then: pnpm expa:check <EXPA office ID of your MC>
+// Put EXPA_SERVICE_TOKEN in .env, then: pnpm expa:check <EXPA office ID of your MC>
 
 const env = {
   EXPA_API_URL: process.env.EXPA_API_URL ?? 'https://gis-api.aiesec.org/graphql',
@@ -14,7 +14,7 @@ const ANALYTICS = process.env.EXPA_ANALYTICS_URL ?? 'https://analytics.api.aiese
 const EXPA_ID = { gv: 7, gta: 8, gte: 9 } as const;
 const mcId = Number(process.argv[2]);
 if (!env.EXPA_SERVICE_TOKEN || !mcId) {
-  console.error('Usage: EXPA_SERVICE_TOKEN in .secrets.expa, then: pnpm expa:check <EXPA office ID of your MC>');
+  console.error('Usage: EXPA_SERVICE_TOKEN in .env, then: pnpm expa:check <EXPA office ID of your MC>');
   process.exit(1);
 }
 
