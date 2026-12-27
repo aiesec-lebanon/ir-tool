@@ -6,6 +6,7 @@ LCs and MCs of AIESEC keep every promise they make to IR partners abroad, and se
 - **Follow-ups:** each has one owner and one day, and shows when it is late.
 - **LCs:** an MC sees all its LCs on one page.
 - **Insights:** late follow-ups, active IR partners, EPs sent and conversations.
+- **Bug reports:** anyone can send one from the account menu, with a picture. Your IM team reads them in the tool.
 - **Import and download:** paste your sheet to start, take everything out as CSV.
 
 ## Who can use it
@@ -44,7 +45,7 @@ Open http://localhost:5173 in Chrome, Edge or Firefox. An invented AIESEC runs n
    | `AIESEC_CLIENT_ID`, `AIESEC_CLIENT_SECRET` | Your app at AIESEC, for signing in |
    | `GIS_SERVICE_TOKEN` | Reads offices and numbers from GIS. Used only on the server |
    | `SESSION_SECRET` | Signs the session cookie. At least 32 random characters |
-3. Name your MC in `OPEN_TO` in `cloudflare.config.ts`, as EXPA spells it.
+3. Name your MC in `OPEN_TO` and `RUN_BY` in `cloudflare.config.ts`, as EXPA spells it. The MCP, MCVP oGX, MCVP IM and MCM IM of `RUN_BY` get the bug reports.
 4. Run `pnpm dev` and open http://localhost:3000.
 
 A file `.dev.vars` wins over `.env`: delete it if you have one.
@@ -63,7 +64,7 @@ A file `.dev.vars` wins over `.env`: delete it if you have one.
 The tool runs on [Cloudflare](https://workers.cloudflare.com)'s free plan. Every office gets its own database.
 
 1. Add `https://<your address>/api/auth/callback` to the callback addresses of your app at AIESEC.
-2. Name the MCs that may use it in `OPEN_TO` in `cloudflare.config.ts`.
+2. Name the MCs that may use it in `OPEN_TO` in `cloudflare.config.ts`, and yours in `RUN_BY`.
 3. Write the secrets into `.secrets.production`. Git ignores the file.
 
    ```bash
@@ -87,4 +88,4 @@ To release later versions from GitHub, run **Release** under Actions. It uses th
 
 ## Privacy
 
-Notes are read by the office that wrote them and the teams above it, and by nobody else. The tool stores no EXPA token, sets one cookie and uses no trackers.
+Notes are read by the office that wrote them and the teams above it, and by nobody else. Bug reports are read by the MC that runs the tool and go after a year. The tool stores no EXPA token, sets one cookie and uses no trackers.
