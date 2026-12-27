@@ -1,3 +1,4 @@
+import './zod.ts';
 import './aiesec/tokens.css';
 import './aiesec/bundle.css';
 import './app.css';

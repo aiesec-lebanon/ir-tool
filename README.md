@@ -37,6 +37,7 @@ Open http://localhost:5173 in Chrome, Edge or Firefox. A fake EXPA with invented
 | --- | --- |
 | `pnpm dev` | Starts the app and the fake EXPA |
 | `pnpm check` | Types, lint and tests |
+| `pnpm e2e` | Walks through the app in a browser. Once before: `pnpm exec playwright install chromium` |
 | `pnpm build` | Builds the app |
 
 ## Put it online

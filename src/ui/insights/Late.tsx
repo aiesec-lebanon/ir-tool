@@ -25,7 +25,7 @@ export function Late({ people }: { people: People }) {
               <b style={at(TODAY_AT)}>{words.today}</b>
             </span>
           </th>
-          <th scope="col">{people.some(({ usually }) => usually !== null) && words.usually}</th>
+          {people.some(({ usually }) => usually !== null) ? <th scope="col">{words.usually}</th> : <td />}
         </tr>
       </thead>
       <tbody>

@@ -17,6 +17,7 @@
     "check": "pnpm types && biome check . && tsc -p . && vitest run",
     "fix": "biome check --write .",
     "test": "vitest",
+    "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "expa:check": "node --env-file=.secrets.expa scripts/expa-check.ts",
     "deploy:check": "cf deploy --mode staging --dry-run && cf deploy --dry-run",

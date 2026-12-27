@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { network, spoken } from '../copy.ts';
 import { useToday } from '../days.ts';
 import { useSize } from '../frame/media.ts';
+import { Spoken } from '../frame/Spoken.tsx';
 import { REGIONS } from '../regions.ts';
 import { Key } from '../ring/Key.tsx';
 import { Ring } from '../ring/Ring.tsx';
@@ -196,17 +197,18 @@ function MateNode({ data: { officeId, partner, above, far, dim, onPoint } }: Nod
       data-far={far || undefined}
       data-late={(late ?? 0) > 0 || undefined}
       data-dim={dim || undefined}
-      aria-label={aboutPartner(partner, today)}
       onPointerEnter={() => onPoint(id)}
       onPointerLeave={() => onPoint(null)}
       onFocus={() => onPoint(id)}
       onBlur={() => onPoint(null)}
     >
-      <Ring statuses={statuses} late={late} />
-      <span className="name ae-body-sm">
-        {name}
-        {country && <small>{country}</small>}
-      </span>
+      <Spoken says={aboutPartner(partner, today)}>
+        <Ring statuses={statuses} late={late} />
+        <span className="name ae-body-sm">
+          {name}
+          {country && <small>{country}</small>}
+        </span>
+      </Spoken>
     </Link>
   );
 }

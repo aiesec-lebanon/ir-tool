@@ -10,6 +10,7 @@ import { dueName, useToday } from '../days.ts';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
 import { usePhone } from '../frame/media.ts';
+import { Spoken } from '../frame/Spoken.tsx';
 import { Programmes } from '../network/Programmes.tsx';
 import { aboutPartner, type PartnerView } from '../network/partners.ts';
 import { placeOf } from '../offices.ts';
@@ -190,17 +191,18 @@ function Cell({ officeId, partners, isDim, onPoint }: CellProps) {
             params={{ officeId, partnerId: partner.id }}
             data-late={(partner.late ?? 0) > 0 || undefined}
             data-dim={isDim(partner.id) || undefined}
-            aria-label={aboutPartner(partner, today)}
             onPointerEnter={() => onPoint(partner.id)}
             onPointerLeave={() => onPoint(null)}
             onFocus={() => onPoint(partner.id)}
             onBlur={() => onPoint(null)}
           >
-            <Ring statuses={partner.statuses} late={partner.late} size={26} />
-            <span>
-              {partner.name}
-              {partner.country && <small className="ae-caption muted">{partner.country}</small>}
-            </span>
+            <Spoken says={aboutPartner(partner, today)}>
+              <Ring statuses={partner.statuses} late={partner.late} size={26} />
+              <span>
+                {partner.name}
+                {partner.country && <small className="ae-caption muted">{partner.country}</small>}
+              </span>
+            </Spoken>
           </Link>
         </li>
       ))}

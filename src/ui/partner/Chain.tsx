@@ -59,7 +59,8 @@ export default function Chain({ officeId, home, mayEdit, talks, total, onMore }:
         <ReactFlow
           // The library says "application", which would switch a screen reader's own keys off.
           ref={(element) => {
-            element?.setAttribute('role', 'list');
+            element?.setAttribute('role', 'group');
+            element?.querySelector('.react-flow__nodes')?.setAttribute('role', 'list');
           }}
           aria-label={spoken.chain}
           nodes={nodes}

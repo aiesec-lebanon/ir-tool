@@ -7,6 +7,7 @@ import { Avatar } from '../aiesec/Avatar.tsx';
 import { useToast } from '../aiesec/Toast.tsx';
 import { download, me, signOut } from '../api.ts';
 import { account, spoken } from '../copy.ts';
+import { Spoken } from './Spoken.tsx';
 import { switchTheme, theme } from './theme.ts';
 
 export function Account({ office, officeId }: { office: string; officeId?: number | undefined }) {
@@ -36,8 +37,10 @@ export function Account({ office, officeId }: { office: string; officeId?: numbe
         setOpen(next);
       }}
     >
-      <Button className="account" aria-label={spoken.account(name)}>
-        <Avatar name={name} decorative />
+      <Button className="account">
+        <Spoken says={spoken.account(name)}>
+          <Avatar name={name} decorative />
+        </Spoken>
       </Button>
       <Popover className="ae-popover account__card" placement="bottom end" offset={8}>
         <Dialog className="ae-profile-menu__dialog" aria-label={spoken.account(name)}>

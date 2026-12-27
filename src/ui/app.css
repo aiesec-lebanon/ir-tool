@@ -239,6 +239,9 @@ h1.ae-h1 {
     visibility: hidden;
   }
 }
+.drawn {
+  display: contents;
+}
 .account {
   padding: 0;
   border: 0;
@@ -685,11 +688,11 @@ h1.ae-h1 {
   line-height: 14px;
   text-overflow: ellipsis;
 }
-[data-late] > .name,
+[data-late] .name,
 .mate[data-late] {
   font-weight: 700;
 }
-[data-far] > .name {
+[data-far] .name {
   color: var(--ae-text-muted);
 }
 .key {
@@ -760,7 +763,7 @@ h1.ae-h1 {
   gap: var(--ae-space-2);
   min-height: 32px;
 }
-.mate > span {
+.mate .drawn > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
