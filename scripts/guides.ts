@@ -30,6 +30,7 @@ const SHOTS: Record<string, [person: string, path: string]> = {
   'read-lcs': ['aiko', `${MC}/lcs`],
   'read-partner': ['aiko', `${MC}/partners/${mc('Egypt')}`],
   'read-insights': ['aiko', `${MC}/insights`],
+  bugs: ['rami', '/bugs'],
 };
 const SHEET = `Date,Partner,Channel,Topic,Programme,Notes,Next step
 30/11/2026,Brasil,Call,Deal,GV,They want to renew for spring,Send the draft

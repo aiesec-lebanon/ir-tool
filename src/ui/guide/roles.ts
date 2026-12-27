@@ -13,12 +13,14 @@ const BELOW = [
   reads('partner', 'read-partner'),
   reads('insights', 'read-insights'),
 ];
+const BUGS = reads('bugs', 'bugs');
 const PARTS: Record<Role, Part[]> = {
   lc: [
     edits('network', 'lc-network'),
     edits('partner', 'lc-partner'),
     edits('insights', 'lc-insights'),
     edits('import', 'lc-import'),
+    BUGS,
   ],
   mc: [
     edits('network', 'mc-network'),
@@ -27,9 +29,10 @@ const PARTS: Record<Role, Part[]> = {
     reads('network', 'mc-reads-lc'),
     edits('insights', 'mc-insights'),
     edits('import', 'mc-import'),
+    BUGS,
   ],
-  region: [reads('choose', 'region-choose'), ...BELOW],
-  ai: [reads('choose', 'ai-choose'), ...BELOW],
+  region: [reads('choose', 'region-choose'), ...BELOW, BUGS],
+  ai: [reads('choose', 'ai-choose'), ...BELOW, BUGS],
 };
 
 // A Region and AI have no network of their own, and the picture shows more than one MC.
