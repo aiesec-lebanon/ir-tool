@@ -37,6 +37,8 @@ const PAGES_PER_RUN = 40;
 const HERE_FOR = 60 * DAY;
 const NAME_FADES_AFTER = 2 * 365 * DAY;
 const WRITES_PER_MINUTE = 60;
+// Conversations and follow-ups of one office. All offices share 100,000 rows a day.
+const CHANGES_PER_DAY = 10_000;
 export const SLOW_DOWN = 'slow_down';
 
 // Spread over two hours, so EXPA never sees every office at once.
@@ -53,7 +55,7 @@ const IDLE: SyncState = { lastOkAt: null, error: null, jobs: [], page: 1, tally:
 
 export type Db = DrizzleSqliteDODatabase<typeof t>;
 export type Home = ReturnType<typeof readHome>;
-type Kept = { version: string; home: Home };
+type Kept = { version: string; home: Home; today: { day: number; changes: number } };
 
 export class OfficeStore extends DurableObject<Env> {
   private readonly db: Db;
@@ -67,13 +69,13 @@ export class OfficeStore extends DurableObject<Env> {
   }
 
   async enter(self: Sender, person: { id: number; name: string }) {
-    const first = this.ctx.storage.kv.get('self') === undefined;
     this.change(null, () => {
       this.ctx.storage.kv.put('self', self);
       const member = { ...person, lastSeenAt: new Date() };
       this.db.insert(t.members).values(member).onConflictDoUpdate({ target: t.members.id, set: member }).run();
     });
-    if (first) await this.ctx.storage.setAlarm(Date.now());
+    // Missing at the first sign-in, and when Cloudflare gave up on a night that kept failing.
+    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now());
   }
 
   ping() {
@@ -197,12 +199,14 @@ export class OfficeStore extends DurableObject<Env> {
       return { error: 'assignee_not_member' as const };
     const id = Math.max(Date.now(), (this.imports()[0]?.id ?? 0) + 1);
     const fresh = withoutKnown(this.db, talks);
-    const home = this.change(authorId, () => {
+    const size = fresh.reduce((sum, { followUps }) => sum + 1 + followUps.length, 0);
+    const add = () => {
       const partners = new Set(fresh.map(({ partnerId }) => partnerId));
       for (const partnerId of partners) this.addPartner(partnerId, new Date(id));
       addTalks(this.db, id, authorId, fresh);
       for (const partnerId of partners) this.refreshLastOn(partnerId);
-    });
+    };
+    const home = this.change(authorId, add, size);
     return { ...home, imported: { id, added: fresh.length, already: talks.length - fresh.length } };
   }
 
@@ -245,12 +249,13 @@ export class OfficeStore extends DurableObject<Env> {
   }
 
   // The only way to write: all or nothing, and the home row follows. `by` is null for what nobody asked for.
-  private change(by: number | null, write: () => void): Home {
+  private change(by: number | null, write: () => void, size = by === null ? 0 : 1): Home {
     if (by !== null) this.countWrite(by);
     return this.ctx.storage.transactionSync(() => {
+      const today = this.countToday(size);
       write();
       const home = readHome(this.db, this.ctx.storage.kv.get<SyncState>('sync') ?? IDLE);
-      this.ctx.storage.kv.put<Kept>('home', { version: this.env.VERSION.id, home });
+      this.ctx.storage.kv.put<Kept>('home', { version: this.env.VERSION.id, home, today });
       return home;
     });
   }
@@ -261,6 +266,15 @@ export class OfficeStore extends DurableObject<Env> {
     const writes = (this.recent.writes.get(by) ?? 0) + 1;
     if (writes > WRITES_PER_MINUTE) throw new Error(SLOW_DOWN);
     this.recent.writes.set(by, writes);
+  }
+
+  // Kept in the home row, so counting costs no row of its own.
+  private countToday(size: number): Kept['today'] {
+    const day = Math.floor(Date.now() / DAY);
+    const before = this.ctx.storage.kv.get<Kept>('home')?.today;
+    const changes = (before?.day === day ? before.changes : 0) + size;
+    if (size > 0 && changes > CHANGES_PER_DAY) throw new Error(SLOW_DOWN);
+    return { day, changes };
   }
 
   private fadeNames() {

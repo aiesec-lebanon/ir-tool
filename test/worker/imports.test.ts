@@ -135,6 +135,19 @@ describe('an import', () => {
     expect(partners.some(({ id }) => id === unused)).toBe(false);
   });
 
+  it('stops an office that writes more than a day holds for all', async () => {
+    const TRIPOLI = lc('Tripoli');
+    const { send } = await office(TRIPOLI);
+    await runInDurableObject(await store(TRIPOLI), (_, { storage: { kv } }) => {
+      const kept = kv.get<{ today: { day: number; changes: number } }>('home');
+      if (kept) kv.put('home', { ...kept, today: { ...kept.today, changes: 9_998 } });
+    });
+    const full = await send([talk({ followUps: [next] }), talk({ notes: 'another' })]);
+    expect([full.status, await full.json()]).toEqual([429, { error: 'slow_down' }]);
+    expect((await send([talk({ followUps: [next] })])).status).toBe(201);
+    expect((await send([talk({ notes: 'another' })])).status).toBe(429);
+  });
+
   it('is only for the office itself', async () => {
     const lina = await as([mc('Lebanon')]);
     expect((await lina('POST', `/offices/${BEIRUT}/imports`, { talks: [talk()] })).status).toBe(403);
