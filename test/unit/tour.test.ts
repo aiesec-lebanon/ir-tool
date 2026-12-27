@@ -57,7 +57,31 @@ describe('the card', () => {
       left: 12,
       right: 12,
     });
-    expect(lit({ left: 0, top: 100, width: 390, height: 2000 }, card, phone).height).toBe(512);
-    expect(lit({ left: 0, top: 100, width: 390, height: 80 }, card, phone).height).toBe(80);
+  });
+});
+
+describe('the light', () => {
+  const phone = { width: 390, height: 844 };
+
+  it('frames the whole part', () => {
+    expect(lit({ left: 600, top: 100, width: 200, height: 40 }, card, screen)).toEqual({
+      left: 594,
+      top: 94,
+      width: 212,
+      height: 52,
+    });
+  });
+  it('ends where the screen ends', () => {
+    expect(lit({ left: 408, top: 64, width: 1200, height: 2000 }, card, screen)).toEqual({
+      left: 402,
+      top: 58,
+      width: 1036,
+      height: 840,
+    });
+  });
+  it('leaves the card of a phone alone, below and above', () => {
+    expect(lit({ left: 0, top: 100, width: 390, height: 2000 }, card, phone)).toMatchObject({ top: 94, height: 524 });
+    expect(lit({ left: 16, top: 580, width: 358, height: 100 }, card, phone)).toMatchObject({ top: 574, height: 112 });
+    expect(lit({ left: 0, top: 150, width: 390, height: 60 }, card, { width: 390, height: 400 }).top).toBe(226);
   });
 });

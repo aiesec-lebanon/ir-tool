@@ -5,9 +5,9 @@ export type Page = (typeof PAGES)[number];
 
 type Text = { title: string; body: string };
 /** `for`: only who may change the office, or only who may read it. Without it: both. */
-type Step = Text & { target: string; for?: 'edit' | 'read' };
+export type Step = Text & { target: string; for?: 'edit' | 'read' };
 
-const LOG = '.bar .ae-btn--primary, .tabs .ae-btn--primary';
+const LOG = '.bar__end .ae-btn--primary, .tabs .ae-btn--primary';
 
 /** A step whose target is not on the page is left out. */
 const TOURS: Record<Page, Step[]> = {

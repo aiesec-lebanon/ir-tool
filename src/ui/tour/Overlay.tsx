@@ -3,26 +3,31 @@ import { Dialog, Modal, ModalOverlay } from 'react-aria-components';
 import { Button } from '../aiesec/Button.tsx';
 import { tour as words } from '../copy.ts';
 import { type Box, lit, place, type Size } from './place.ts';
-import { AGAIN, type Page, stepsOf } from './steps.ts';
-
-const FRAME = 6;
+import { AGAIN, type Page, type Step, stepsOf } from './steps.ts';
 
 const find = (target: string) =>
   [...document.querySelectorAll(target)].find((element) => element.getClientRects().length > 0);
 
 function bringIntoView(element: Element) {
-  const { top, bottom, height } = element.getBoundingClientRect();
-  if (top >= 0 && bottom <= innerHeight) return;
-  element.scrollIntoView({ block: height > innerHeight / 2 ? 'start' : 'center', behavior: 'instant' });
+  const tall = element.getBoundingClientRect().height > innerHeight / 2;
+  element.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'instant' });
 }
 
 type Props = { page: Page; mayEdit: boolean; again: boolean; onClose: () => void };
 type View = { box: Box; card: Size; screen: Size };
 
+function viewOf(element: Element | undefined, card: HTMLElement | null): View | null {
+  if (!element || !card) return null;
+  const { top, left, width, height } = element.getBoundingClientRect();
+  return {
+    box: { top, left, width, height },
+    card: { width: card.offsetWidth, height: card.offsetHeight },
+    screen: { width: innerWidth, height: innerHeight },
+  };
+}
+
 export default function Overlay({ page, mayEdit, again, onClose }: Props) {
-  const [steps] = useState(() =>
-    [...stepsOf(page, mayEdit), ...(again ? [AGAIN] : [])].filter(({ target }) => find(target)),
-  );
+  const [steps, setSteps] = useState<Step[]>([]);
   const [at, setAt] = useState(0);
   const [view, setView] = useState<View | null>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -30,27 +35,28 @@ export default function Overlay({ page, mayEdit, again, onClose }: Props) {
   const step = steps[at];
   const last = at === steps.length - 1;
 
+  // The examples of a tour are on the page only now.
+  useLayoutEffect(() => {
+    setSteps([...stepsOf(page, mayEdit), ...(again ? [AGAIN] : [])].filter(({ target }) => find(target)));
+  }, [page, mayEdit, again]);
+
   useLayoutEffect(() => {
     const element = step && find(step.target);
     if (!element) return;
     bringIntoView(element);
-    const measure = () => {
-      const { top, left, width, height } = element.getBoundingClientRect();
-      const { offsetWidth, offsetHeight } = card.current ?? { offsetWidth: 0, offsetHeight: 0 };
-      setView({
-        box: { top, left, width, height },
-        card: { width: offsetWidth, height: offsetHeight },
-        screen: { width: innerWidth, height: innerHeight },
-      });
-    };
-    measure();
     forward.current?.focus();
-    addEventListener('resize', measure);
-    addEventListener('scroll', measure, true);
-    return () => {
-      removeEventListener('resize', measure);
-      removeEventListener('scroll', measure, true);
+    // The page may still move under the light: a font, an answer, the window.
+    let frame = 0;
+    let before = '';
+    const follow = () => {
+      const view = viewOf(find(step.target), card.current);
+      const now = JSON.stringify(view);
+      if (view && now !== before) setView(view);
+      before = now;
+      frame = requestAnimationFrame(follow);
     };
+    follow();
+    return () => cancelAnimationFrame(frame);
   }, [step]);
 
   useEffect(() => {
@@ -63,20 +69,9 @@ export default function Overlay({ page, mayEdit, again, onClose }: Props) {
   }, [steps.length]);
 
   if (!step) return null;
-  const box = view && lit(view.box, view.card, view.screen);
   return (
     <ModalOverlay className="over tour" isOpen onOpenChange={onClose}>
-      {box && (
-        <div
-          className="tour__light"
-          style={{
-            top: box.top - FRAME,
-            left: box.left - FRAME,
-            width: box.width + 2 * FRAME,
-            height: box.height + 2 * FRAME,
-          }}
-        />
-      )}
+      {view && <div className="tour__light" style={lit(view.box, view.card, view.screen)} />}
       <Modal ref={card} className="tour__card" style={view ? place(view.box, view.card, view.screen) : {}}>
         <Dialog aria-label={words.open}>
           <div aria-live="polite">
