@@ -7,6 +7,8 @@ import { type FollowUp, type Home, network } from '../api.ts';
 import { followUps as words } from '../copy.ts';
 import { dueName, useToday } from '../days.ts';
 import { useDone } from '../done.tsx';
+import { useExample } from '../example.ts';
+import { Example } from '../frame/Example.tsx';
 import { placeOf } from '../offices.ts';
 
 const STAYS_TICKED = 600;
@@ -15,27 +17,34 @@ type Props = {
   officeId: number;
   followUps: FollowUp[];
   members: Home['members'];
+  /** There was a conversation before, so an empty list is good news. */
+  started: boolean;
   mayTick: boolean;
   showWho: boolean;
   pointed: number | null;
   onPoint: (partnerId: number | null) => void;
 };
 
-export function FollowUps({ officeId, followUps, members, mayTick, showWho, pointed, onPoint }: Props) {
+export function FollowUps({ officeId, followUps, members, started, mayTick, showWho, pointed, onPoint }: Props) {
+  const offices = useSuspenseQuery(network).data;
+  const example = useExample();
   // A row that goes never says that the pointer left it.
   const { ticked, tick } = useTicks(officeId, () => onPoint(null));
   const rows = [...followUps.filter(({ id }) => !ticked.some((t) => t.id === id)), ...ticked].sort(
     (a, b) => a.dueOn.localeCompare(b.dueOn) || a.id - b.id,
   );
-  return (
+  const isEmpty = rows.length === 0;
+  const from = isEmpty ? example : { offices, home: { members } };
+  const list = (
     <ul className="dues">
-      {rows.map((followUp, index) => (
+      {(isEmpty ? example.home.openFollowUps : rows).map((followUp, index) => (
         <Due
           key={followUp.id}
           tickId={`tick-${index}`}
           officeId={officeId}
           followUp={followUp}
-          who={showWho ? members.find(({ id }) => id === followUp.assigneeId)?.name : undefined}
+          where={placeOf(followUp.partnerId, from.offices).name}
+          who={showWho ? from.home.members.find(({ id }) => id === followUp.assigneeId)?.name : undefined}
           ticked={ticked.includes(followUp)}
           dim={pointed !== null && pointed !== followUp.partnerId}
           onPoint={onPoint}
@@ -44,6 +53,7 @@ export function FollowUps({ officeId, followUps, members, mayTick, showWho, poin
       ))}
     </ul>
   );
+  return isEmpty ? <Example quiet={started}>{list}</Example> : list;
 }
 
 /** A ticked row stays a moment, so the tick is seen. */
@@ -70,6 +80,7 @@ type DueProps = {
   tickId: string;
   officeId: number;
   followUp: FollowUp;
+  where: string;
   who: string | undefined;
   ticked: boolean;
   dim: boolean;
@@ -77,8 +88,7 @@ type DueProps = {
   onTick: (() => void) | undefined;
 };
 
-function Due({ tickId, officeId, followUp, who, ticked, dim, onPoint, onTick }: DueProps) {
-  const offices = useSuspenseQuery(network).data;
+function Due({ tickId, officeId, followUp, where, who, ticked, dim, onPoint, onTick }: DueProps) {
   const today = useToday();
   const { what, dueOn, partnerId } = followUp;
   return (
@@ -107,7 +117,7 @@ function Due({ tickId, officeId, followUp, who, ticked, dim, onPoint, onTick }: 
       <Link className="due__text" to="/o/$officeId/partners/$partnerId" params={{ officeId, partnerId }}>
         <span className="ae-body">{what}</span>
         <span className="ae-body-sm muted">
-          {placeOf(partnerId, offices).name}, <b>{dueName(dueOn, today)}</b>
+          {where}, <b>{dueName(dueOn, today)}</b>
         </span>
       </Link>
       {who && <Avatar name={who} size="sm" />}

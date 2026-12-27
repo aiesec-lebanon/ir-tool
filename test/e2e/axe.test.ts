@@ -28,6 +28,8 @@ const PAGES: Record<
   'network as a list': ['lina', MC, press('List')],
   'network to read': ['lina', LC],
   LCs: ['lina', `${MC}/lcs`],
+  'network with nobody in it': ['nour', `/o/${mc('Egypt')}`],
+  'insights with nothing in them': ['nour', `/o/${mc('Egypt')}/insights`],
   partner: ['lina', `${MC}/partners/${mc('Egypt')}`],
   'partner to read': ['lina', `${LC}/partners/${lc('Cairo')}`],
   insights: ['lina', `${MC}/insights`],

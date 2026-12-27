@@ -10,7 +10,6 @@ const at = (left: number, aside = 0): CSSProperties => ({ left: `${left}%`, marg
 /** A line per person. Left of Today is late, right is coming. */
 export function Late({ people }: { people: People }) {
   const today = useToday();
-  if (people.length === 0) return null;
   return (
     <table className="lanes ae-body">
       <caption className="ae-sr-only">{words.lanes}</caption>

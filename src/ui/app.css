@@ -245,6 +245,28 @@ html:has(.tabs) {
   pointer-events: auto;
 }
 
+/* An example has the place and the look of the real thing, only paler. */
+.example > :not(.example__says) {
+  opacity: 0.5;
+}
+.example__says {
+  margin-top: var(--ae-space-5);
+  color: var(--ae-text-muted);
+}
+.map > .example {
+  height: 100%;
+}
+:is(.map, .listed) > .example > .example__says {
+  position: absolute;
+  z-index: 2;
+  top: var(--ae-space-5);
+  left: var(--ae-space-5);
+  margin: 0;
+}
+:is(.insight, .frame) > .picture > .example > .example__says {
+  margin: 0 0 var(--ae-space-4);
+}
+
 .waiting {
   max-width: 336px;
   margin-top: var(--ae-space-6);
@@ -970,6 +992,26 @@ html:has(.tabs) {
   overflow: hidden;
   --xy-background-color: transparent;
   --xy-attribution-background-color: transparent;
+}
+/* The same places as in a chain that has begun. */
+.chain--unbegun,
+.chain--unbegun ol {
+  display: flex;
+  gap: var(--ae-space-4);
+}
+.chain--unbegun {
+  padding: 174px var(--ae-space-7) 0;
+}
+.chain--unbegun .example__says {
+  position: absolute;
+  top: var(--ae-space-7);
+  margin: 0;
+}
+.chain--unbegun .step {
+  flex: none;
+}
+.chain--unbegun .step--add {
+  width: 150px;
 }
 .chain .react-flow__pane {
   touch-action: pan-y;

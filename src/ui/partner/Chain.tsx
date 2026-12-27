@@ -5,6 +5,8 @@ import { ArrowLeft, Plus } from 'lucide-react';
 import { type RefObject, useEffect, useLayoutEffect, useMemo } from 'react';
 import type { Home, Partnership } from '../api.ts';
 import { spoken, partner as words } from '../copy.ts';
+import { useExample } from '../example.ts';
+import { Example } from '../frame/Example.tsx';
 import { useSize } from '../frame/media.ts';
 import { Talk, type TalkProps } from './Talk.tsx';
 
@@ -17,7 +19,7 @@ const AFTER = { edit: 374, view: WIDE + LEFT };
 
 type Talks = Partnership['communications'];
 type TalkNode = Node<TalkProps & { first: boolean }, 'talk'>;
-type NextNode = Node<{ words: string; alone: boolean }, 'next'>;
+type NextNode = Node<Record<string, never>, 'next'>;
 
 export type ChainProps = {
   officeId: number;
@@ -29,7 +31,29 @@ export type ChainProps = {
   onMore: () => void;
 };
 
-export default function Chain({ officeId, home, mayEdit, talks, total, onMore }: ChainProps) {
+export default function Chain(props: ChainProps) {
+  return props.total === 0 ? <Unbegun {...props} /> : <Moving {...props} />;
+}
+
+function Unbegun({ officeId, mayEdit }: ChainProps) {
+  const { home, talks } = useExample();
+  return (
+    <div className="chain chain--unbegun">
+      {mayEdit && <Next words={words.first} first />}
+      <Example>
+        <ol>
+          {talks.toReversed().map((talk, i) => (
+            <li key={talk.id} className="step" data-first={i === 0 || undefined}>
+              <Talk {...{ officeId, home, talk }} mayEdit={false} />
+            </li>
+          ))}
+        </ol>
+      </Example>
+    </div>
+  );
+}
+
+function Moving({ officeId, home, mayEdit, talks, total, onMore }: ChainProps) {
   const [ref, size] = useSize<HTMLDivElement>();
   const nodes = useMemo(() => {
     const steps = talks.map(
@@ -40,22 +64,16 @@ export default function Chain({ officeId, home, mayEdit, talks, total, onMore }:
         data: { officeId, home, mayEdit, talk, first: i === total - 1 },
       }),
     );
-    const label = total === 0 ? words.first : words.next;
-    const next: NextNode = {
-      ...still('next', total === 0 ? 0 : STEP),
-      type: 'next',
-      ariaRole: 'listitem',
-      data: { words: label, alone: total === 0 },
-    };
+    const next: NextNode = { ...still('next', STEP), type: 'next', ariaRole: 'listitem', data: {} };
     return [...steps.reverse(), ...(mayEdit ? [next] : [])];
   }, [officeId, home, mayEdit, talks, total]);
 
-  const oldest = LEFT + Math.max(0, total - 1) * STEP;
+  const oldest = LEFT + (total - 1) * STEP;
   const room = (size?.width ?? 0) - LEFT - (mayEdit ? AFTER.edit : AFTER.view);
   const newest = Math.min(oldest, LEFT + Math.max(0, Math.floor(room / STEP)) * STEP);
   return (
     <div ref={ref} className="chain">
-      {size && nodes.length > 0 && (
+      {size && (
         <ReactFlow
           // The library says "application", which would switch a screen reader's own keys off.
           ref={(element) => {
@@ -173,21 +191,25 @@ function TalkStep({ data: { first, ...data } }: NodeProps<TalkNode>) {
   );
 }
 
-function NextStep({ data }: NodeProps<NextNode>) {
+function NextStep() {
+  return <Next words={words.next} />;
+}
+
+function Next({ words, first = false }: { words: string; first?: boolean }) {
   const navigate = useNavigate();
   return (
-    <div className="step step--add" data-first={data.alone || undefined}>
+    <div className="step step--add" data-first={first || undefined}>
       <div className="step__when" />
       <button
         type="button"
         className="step__bead"
-        aria-label={data.words}
+        aria-label={words}
         onClick={() => navigate({ to: '.', search: (old) => ({ ...old, log: '1' }) })}
       >
         <Plus size={18} aria-hidden />
       </button>
       <p className="step__ask ae-body muted" aria-hidden="true">
-        {data.words}
+        {words}
       </p>
     </div>
   );

@@ -2,14 +2,17 @@ import { keepPreviousData, useQuery, useSuspenseQuery } from '@tanstack/react-qu
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { type ReactNode, useMemo } from 'react';
 import { canEdit } from '../../shared/access.ts';
-import type { Programme } from '../../shared/domain.ts';
+import { PROGRAMMES, type Programme } from '../../shared/domain.ts';
 import { type Home, home as homeOf, type Insights, insights as insightsOf, me, network } from '../api.ts';
 import { network as map, problems, insights as words } from '../copy.ts';
 import { useToday } from '../days.ts';
+import { useExample } from '../example.ts';
+import { Example } from '../frame/Example.tsx';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { bold, Headline } from '../frame/Headline.tsx';
 import { MonthsLoaded } from '../frame/MonthsLoaded.tsx';
 import { Stale } from '../frame/Stale.tsx';
+import { hasTalked } from '../network/headline.ts';
 import { Programmes } from '../network/Programmes.tsx';
 import { placeOf } from '../offices.ts';
 import { staleSince, syncedAt } from '../sync.ts';
@@ -45,8 +48,10 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
     ...insightsOf(officeId, months, home.sync.lastOkAt),
     placeholderData: keepPreviousData,
   });
+  const example = useExample();
   const { late, open, people } = lanes(home, counted.data?.finished ?? [], off, today);
   const { active, by } = standing(home.partners, off);
+  const stands = home.partners.some((partner) => PROGRAMMES.some((programme) => partner[programme]));
   return (
     <main className="insights" id="main">
       <Insight
@@ -54,10 +59,22 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
         says={words.late(late, open)}
       >
         <Programmes off={off} onChange={(next) => change({ off: next.length > 0 ? next : undefined })} />
-        <Late people={people} />
+        {people.length > 0 ? (
+          <Late people={people} />
+        ) : (
+          <Example quiet={hasTalked(home)}>
+            <Late people={lanes(example.home, example.insights([]).finished, NONE, today).people} />
+          </Example>
+        )}
       </Insight>
       <Insight says={words.active(active)}>
-        <Standing by={by} off={off} />
+        {stands ? (
+          <Standing by={by} off={off} />
+        ) : (
+          <Example>
+            <Standing by={standing(example.home.partners, NONE).by} off={NONE} />
+          </Example>
+        )}
       </Insight>
       {counted.data ? (
         <Counted {...{ officeId, home, off }} data={counted.data} />
@@ -74,6 +91,8 @@ function Counted({ officeId, home, data, off }: CountedProps) {
   const offices = useSuspenseQuery(network).data;
   const { held } = useSuspenseQuery(me).data;
   const today = useToday();
+  const example = useExample();
+  const invented = example.insights(data.months);
   const type = offices.all.get(officeId)?.type === 'mc' ? 'mc' : 'lc';
   const eps = useMemo(
     () => outcomes(data, home.partners, type, off, offices),
@@ -81,14 +100,18 @@ function Counted({ officeId, home, data, off }: CountedProps) {
   );
   const said = useMemo(() => talks(data, off, offices), [data, off, offices]);
   const any = eps.applied + eps.approved + eps.realized > 0;
+  const exampleEps = (
+    <Example quiet={data.hosts.length > 0 || home.partners.some(({ approved }) => approved > 0)}>
+      <Outcomes rows={outcomes(invented, [], 'mc', NONE, example.offices).rows} few={FEW} />
+    </Example>
+  );
   const { lastOkAt, left } = home.sync;
   return (
     <>
       {lastOkAt === null ? (
-        <Insight
-          says={words.drawing}
-          below={<MonthsLoaded left={left} own={canEdit(held, officeId, offices.open)} />}
-        />
+        <Insight says={words.drawing} below={<MonthsLoaded left={left} own={canEdit(held, officeId, offices.open)} />}>
+          {exampleEps}
+        </Insight>
       ) : (
         <Insight
           says={any ? words.outcomes(number(eps.approved), number(eps.realized), number(eps.applied)) : words.noEps}
@@ -100,11 +123,20 @@ function Counted({ officeId, home, data, off }: CountedProps) {
             )
           }
         >
-          {any && <Outcomes rows={eps.rows} few={FEW} />}
+          {any ? <Outcomes rows={eps.rows} few={FEW} /> : exampleEps}
         </Insight>
       )}
       <Insight says={saysTalks(said)}>
-        {said.total > 0 && <Conversations officeId={officeId} months={data.months} rows={said.rows} few={FEW} />}
+        {said.total > 0 ? (
+          <Conversations officeId={officeId} months={data.months} rows={said.rows} few={FEW} />
+        ) : (
+          <Example quiet={hasTalked(home)}>
+            <Conversations
+              {...{ officeId, months: data.months, few: FEW }}
+              rows={talks(invented, NONE, example.offices).rows}
+            />
+          </Example>
+        )}
       </Insight>
     </>
   );

@@ -7,13 +7,16 @@ import type { Programme } from '../../shared/domain.ts';
 import { network, overview } from '../api.ts';
 import { network as map, problems, spoken, followUps as told, lcs as words } from '../copy.ts';
 import { dueName, useToday } from '../days.ts';
+import { useExample } from '../example.ts';
+import { Example } from '../frame/Example.tsx';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
 import { usePhone } from '../frame/media.ts';
 import { Spoken } from '../frame/Spoken.tsx';
+import { hasTalked } from '../network/headline.ts';
 import { Programmes } from '../network/Programmes.tsx';
 import { aboutPartner, type PartnerView } from '../network/partners.ts';
-import { placeOf } from '../offices.ts';
+import { type Network, placeOf } from '../offices.ts';
 import { Key } from '../ring/Key.tsx';
 import { Ring } from '../ring/Ring.tsx';
 import { type LateOne, lateIn, type Row, rowsOf } from './rows.ts';
@@ -28,6 +31,7 @@ export function LcsPage() {
   const navigate = useNavigate({ from: '/o/$officeId/lcs' });
   const offices = useSuspenseQuery(network).data;
   const today = useToday();
+  const example = useExample();
   const phone = usePhone();
   const { data, isError, hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = useInfiniteQuery(
     overview(officeId),
@@ -55,7 +59,13 @@ export function LcsPage() {
       words={
         <>
           <Headline>{says}</Headline>
-          <Late late={late} few={phone} />
+          {late.length > 0 ? (
+            <Late late={late} offices={offices} few={phone} />
+          ) : (
+            <Example quiet={answers.some(({ home }) => home && hasTalked(home))}>
+              <Late late={lateIn(example.overview, example.offices, today)} offices={example.offices} />
+            </Example>
+          )}
         </>
       }
       picture={
@@ -92,8 +102,7 @@ export function LcsPage() {
   );
 }
 
-function Late({ late, few }: { late: LateOne[]; few: boolean }) {
-  const offices = useSuspenseQuery(network).data;
+function Late({ late, offices, few = false }: { late: LateOne[]; offices: Network; few?: boolean }) {
   const today = useToday();
   const [all, setAll] = useState(false);
   const shown = few && !all ? late.slice(0, LATE_ON_A_PHONE) : late;

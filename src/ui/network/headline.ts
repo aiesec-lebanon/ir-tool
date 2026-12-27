@@ -6,12 +6,14 @@ export type Says =
   | { kind: 'late' | 'today'; count: number }
   | { kind: 'none'; quietest: Partner | null };
 
+/** Whether anybody has written down a conversation yet. */
+export const hasTalked = ({ partners }: Pick<Home, 'partners'>) => partners.some(({ lastOn }) => lastOn !== null);
+
 /** The first of these that is true. */
 export function headline(home: Home, followUps: FollowUp[], today: string): Says {
   if (home.members.length === 0) return { kind: 'unused' };
   if (isDrawing(home)) return { kind: 'drawing' };
-  if (home.partners.every((partner) => partner.lastOn === null))
-    return { kind: home.partners.length > 0 ? 'ready' : 'empty' };
+  if (!hasTalked(home)) return { kind: home.partners.length > 0 ? 'ready' : 'empty' };
   const late = lateOnes(followUps, today).length;
   if (late > 0) return { kind: 'late', count: late };
   const due = followUps.filter((followUp) => followUp.dueOn === today).length;

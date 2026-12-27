@@ -178,6 +178,33 @@ export const firstDay = {
   import: 'Import your sheet',
 };
 
+/** Stands where there is nothing real yet. */
+export const example = {
+  says: 'An example, until there is a real one',
+  places: {
+    ...{
+      lc: 'An LC',
+      egypt: 'Egypt',
+      india: 'India',
+      brazil: 'Brazil',
+      poland: 'Poland',
+      kenya: 'Kenya',
+      italy: 'Italy',
+    },
+  },
+  people: { lina: 'Lina Haddad', omar: 'Omar Khoury' },
+  whats: {
+    draft: 'Send the draft agreement',
+    dates: 'Ask for the exam dates',
+    goal: 'Agree on a goal for summer',
+    call: 'Set a first call',
+  },
+  notes: {
+    first: 'New team there. They would like to work with us again.',
+    goal: 'They can take ten EPs in summer. We look for a date to sign.',
+  },
+};
+
 export const partner = {
   back: 'Network',
   lastTalked: (ago: string) => `Last talked ${ago}`,

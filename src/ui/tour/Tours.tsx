@@ -27,6 +27,8 @@ const BUSY = '.over, dialog[open], main [aria-busy="true"], main [role="progress
 const isReady = () => document.querySelector('main h1') !== null && document.querySelector(BUSY) === null;
 
 const Start = createContext<(() => void) | null>(null);
+const Touring = createContext(false);
+export const useTouring = () => use(Touring);
 
 /** Every page explains itself the first time it is opened, and again from the bar. */
 export function Tours() {
@@ -55,7 +57,9 @@ export function Tours() {
 
   return (
     <Start value={page ? () => start(page, true) : null}>
-      <Outlet />
+      <Touring value={shown !== null}>
+        <Outlet />
+      </Touring>
       {shown && shown.page === page && (
         <Suspense>
           <Overlay

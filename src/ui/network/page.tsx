@@ -1,11 +1,13 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { FileUp, List, Orbit } from 'lucide-react';
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useCallback, useMemo, useState } from 'react';
 import { canEdit } from '../../shared/access.ts';
 import { type FollowUp, type Home, home, me, network } from '../api.ts';
 import { firstDay, network as map, problems, spoken, followUps as words } from '../copy.ts';
 import { since, useToday } from '../days.ts';
+import { useExample } from '../example.ts';
+import { Example } from '../frame/Example.tsx';
 import { Frame, Waiting } from '../frame/Frame.tsx';
 import { Headline } from '../frame/Headline.tsx';
 import { MonthsLoaded } from '../frame/MonthsLoaded.tsx';
@@ -14,7 +16,7 @@ import { Segment } from '../frame/Segment.tsx';
 import { Stale } from '../frame/Stale.tsx';
 import { fullName, placeOf } from '../offices.ts';
 import { FollowUps } from './FollowUps.tsx';
-import { headline } from './headline.ts';
+import { hasTalked, headline } from './headline.ts';
 import { PartnerList, PartnerRows } from './PartnerList.tsx';
 import { Programmes } from './Programmes.tsx';
 import { viewsOf } from './partners.ts';
@@ -48,9 +50,18 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
     () => home.openFollowUps.filter(({ assigneeId }) => team || assigneeId === id),
     [home.openFollowUps, team, id],
   );
-  const everyone = useMemo(() => viewsOf(home.partners, shown, offices, today), [home.partners, shown, offices, today]);
-  const partners = viewsOf(home.partners, shown, offices, today, off);
+  const example = useExample();
+  const none = home.partners.length === 0;
+  const everyone = useMemo(
+    () =>
+      none
+        ? viewsOf(example.home.partners, example.home.openFollowUps, example.offices, today)
+        : viewsOf(home.partners, shown, offices, today),
+    [none, example, home.partners, shown, offices, today],
+  );
+  const partners = none ? everyone : viewsOf(home.partners, shown, offices, today, off);
   const regionName = useCallback((id: number) => offices.all.get(id)?.name ?? '', [offices]);
+  const orExample = (partners: ReactNode) => (none ? <Example>{partners}</Example> : partners);
   const toolbar = (
     <div className="toolbar">
       <Programmes off={off} onChange={(next) => change({ off: next.length > 0 ? next : undefined })} />
@@ -94,6 +105,7 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
             officeId={officeId}
             followUps={shown}
             members={home.members}
+            started={hasTalked(home)}
             mayTick={own}
             showWho={team}
             pointed={view === 'map' ? pointed : null}
@@ -103,22 +115,24 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
         </>
       }
       picture={
-        home.partners.length === 0 && (view === 'list' || home.members.length === 0) ? null : phone ? (
-          <PartnerRows officeId={officeId} partners={partners} />
+        phone ? (
+          orExample(<PartnerRows officeId={officeId} partners={partners} />)
         ) : (
           <div className={view === 'map' ? 'map' : 'listed'}>
-            {home.partners.length > 0 && toolbar}
-            {view === 'map' ? (
-              <Suspense fallback={<div aria-busy="true" />}>
-                <NetworkMap {...{ officeId, everyone, partners, regionName, pointed }} onPoint={setPointed} />
-              </Suspense>
-            ) : (
-              <PartnerList
-                officeId={officeId}
-                partners={partners}
-                sort={sort}
-                onSort={(next) => change({ sort: next === 'lastTalked' ? undefined : next })}
-              />
+            {!none && toolbar}
+            {orExample(
+              view === 'map' ? (
+                <Suspense fallback={<div aria-busy="true" />}>
+                  <NetworkMap {...{ officeId, everyone, partners, regionName, pointed }} onPoint={setPointed} />
+                </Suspense>
+              ) : (
+                <PartnerList
+                  officeId={officeId}
+                  partners={partners}
+                  sort={sort}
+                  onSort={(next) => change({ sort: next === 'lastTalked' ? undefined : next })}
+                />
+              ),
             )}
           </div>
         )
