@@ -12,6 +12,7 @@ import { fullName, placeOf } from '../offices.ts';
 import { REGIONS } from '../regions.ts';
 import { Finder } from '../search/Finder.tsx';
 import { entries } from '../search/find.ts';
+import { Below } from './Below.tsx';
 
 export function Choose() {
   const { held } = useSuspenseQuery(me).data;
@@ -24,6 +25,7 @@ export function Choose() {
     .filter((office) => office.type === 'mc' && canView(held, office.id, open))
     .sort((a, b) => a.name.localeCompare(b.name));
   const among = useMemo(() => entries(offices, offices.open, (id) => canView(held, id, offices.open)), [offices, held]);
+  const [mc] = mcs;
   const regions = REGIONS.map((id) => ({ id, mcs: mcs.filter((mc) => regionOf(mc.id, all)?.id === id) }));
   return (
     <>
@@ -41,37 +43,44 @@ export function Choose() {
               />
             </div>
             {own.length > 0 && (
-              <ul className="own ae-body">
-                {own.map((id) => (
-                  <li key={id}>
-                    <Link to="/o/$officeId" params={{ officeId: id }}>
-                      {fullName(placeOf(id, offices))}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="own">
+                <h2 className="ae-body-sm muted">{choose.own}</h2>
+                <ul className="ae-body">
+                  {own.map((id) => (
+                    <li key={id}>
+                      <Link to="/o/$officeId" params={{ officeId: id }}>
+                        {fullName(placeOf(id, offices))}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </>
         }
         picture={
-          <div className="nations ae-body">
-            {regions
-              .filter((region) => region.mcs.length > 0)
-              .map((region) => (
-                <div key={region.id}>
-                  <h2 className="ae-h4">{all.get(region.id)?.name}</h2>
-                  <ul>
-                    {region.mcs.map((mc) => (
-                      <li key={mc.id}>
-                        <Link to="/o/$officeId" params={{ officeId: mc.id }}>
-                          {mc.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-          </div>
+          mc && mcs.length === 1 ? (
+            <Below mc={mc} />
+          ) : (
+            <div className="nations ae-body">
+              {regions
+                .filter((region) => region.mcs.length > 0)
+                .map((region) => (
+                  <div key={region.id}>
+                    <h2 className="ae-h4">{all.get(region.id)?.name}</h2>
+                    <ul>
+                      {region.mcs.map((mc) => (
+                        <li key={mc.id}>
+                          <Link to="/o/$officeId" params={{ officeId: mc.id }}>
+                            {mc.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </div>
+          )
         }
       />
     </>

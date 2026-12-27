@@ -1810,6 +1810,40 @@ abbr[title] {
 .nations a:hover {
   text-decoration: underline;
 }
+.below {
+  padding: var(--ae-space-7);
+}
+.below table {
+  width: 100%;
+  max-width: 880px;
+  margin-top: var(--ae-space-3);
+  border-collapse: collapse;
+}
+.below :is(th, td) {
+  padding: var(--ae-space-3) var(--ae-space-5) var(--ae-space-3) 0;
+  border-bottom: 1px solid var(--ae-border);
+  text-align: start;
+}
+.below .end {
+  text-align: end;
+}
+.below :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+.below thead th {
+  color: var(--ae-text-muted);
+  font-weight: 400;
+  vertical-align: bottom;
+}
+.below th a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+}
+.below th a:hover {
+  text-decoration: underline;
+}
 .sheet {
   width: 100%;
   border-collapse: separate;
@@ -2584,8 +2618,16 @@ abbr[title] {
     grid-template-columns: 1fr 1fr;
     padding: var(--ae-space-3) 0 0;
   }
-  .nations a {
+  .nations a,
+  .below th a {
     min-height: 44px;
+  }
+  .below {
+    padding: var(--ae-space-5) 0 0;
+  }
+  .below :is(th, td) {
+    padding-block: var(--ae-space-1);
+    padding-inline-end: var(--ae-space-3);
   }
   .ae-toast-region {
     inset-inline: var(--ae-space-4);

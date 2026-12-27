@@ -1,10 +1,10 @@
-import { useInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { mcOf } from '../../shared/access.ts';
 import type { Programme } from '../../shared/domain.ts';
-import { network, overview } from '../api.ts';
+import { network } from '../api.ts';
 import { network as map, problems, spoken, followUps as told, lcs as words } from '../copy.ts';
 import { dueName, useToday } from '../days.ts';
 import { useExample } from '../example.ts';
@@ -19,6 +19,7 @@ import { aboutPartner, type PartnerView } from '../network/partners.ts';
 import { type Network, placeOf } from '../offices.ts';
 import { Key } from '../ring/Key.tsx';
 import { Ring } from '../ring/Ring.tsx';
+import { useOverview } from './overview.tsx';
 import { type LateOne, lateIn, type Row, rowsOf } from './rows.ts';
 
 const IN_A_CELL = 5;
@@ -33,27 +34,16 @@ export function LcsPage() {
   const today = useToday();
   const example = useExample();
   const phone = usePhone();
-  const { data, isError, hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = useInfiniteQuery(
-    overview(officeId),
-  );
-  useEffect(() => {
-    if (hasNextPage && !isFetching && !isFetchNextPageError) void fetchNextPage();
-  }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage]);
+  const { answers, isError, rest } = useOverview(officeId);
 
   const off = phone ? NONE : hidden;
-  const answers = useMemo(() => data?.pages.flatMap((page) => page.offices) ?? [], [data]);
-  const rows = useMemo(() => rowsOf(answers, offices, today, off), [answers, offices, today, off]);
-  if (!data) return <Frame words={isError ? <Headline>{problems.broken.title}</Headline> : <Waiting lines={6} />} />;
+  const rows = useMemo(() => rowsOf(answers ?? [], offices, today, off), [answers, offices, today, off]);
+  if (!answers) return <Frame words={isError ? <Headline>{problems.broken.title}</Headline> : <Waiting lines={6} />} />;
 
   const late = lateIn(answers, offices, today);
   const dueToday = answers.flatMap(({ home }) => home?.openFollowUps.filter(({ dueOn }) => dueOn === today) ?? []);
   const says =
     late.length > 0 ? told.late(late.length) : dueToday.length > 0 ? told.today(dueToday.length) : told.later;
-  const rest = isFetchNextPageError ? (
-    <p className="ae-body-sm muted">{problems.notLoaded}</p>
-  ) : (
-    hasNextPage && <Waiting />
-  );
   return (
     <Frame
       words={

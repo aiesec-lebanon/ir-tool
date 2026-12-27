@@ -122,7 +122,14 @@ export const noAccess = {
   notYours: { title: 'This network is *not yours* to open', why: 'You read your own office and what is below it.' },
 };
 
-export const choose = { title: 'Whose *network*?', find: 'Find an MC or LC', none: 'No office with that name' };
+export const choose = {
+  title: 'Whose *network*?',
+  find: 'Find an MC or LC',
+  none: 'No office with that name',
+  own: 'Yours',
+  below: (mc: string) => `AIESEC in ${mc} and its LCs`,
+  columns: { office: 'Office', partners: 'IR partners', late: 'Late', lastTalked: 'Last talked' },
+};
 
 export const lcs = {
   with: (office: string, partner: string) => `${office} with ${partner}`,
@@ -165,6 +172,7 @@ export const network = {
   partners: 'IR partners',
   rings: ['This week', 'This month', '3 months', 'Longer'],
   neverTalked: 'No conversation yet',
+  notYet: 'Not yet',
   columns: { partner: 'IR partner', lastTalked: 'Last talked', approved: 'Approved, 12 months' },
   open: {
     none: 'Nothing open',
@@ -172,7 +180,6 @@ export const network = {
     late: (n: number) => `Follow-up ${plural(n, 'day', 'days')} late`,
   },
   noProgramme: 'No programme yet',
-  notYet: 'Not yet',
   unused: (office: string) => `Nobody from ${office} has *signed in* yet`,
 };
 
@@ -397,6 +404,10 @@ export const tour = {
     find: { title: 'Find it by name', body: 'Two letters are enough. An LC is also found by its country.' },
     own: { title: 'Your own offices', body: 'Those you hold a position in stand on top.' },
     all: { title: 'Every MC you may read', body: 'By Region. The LCs of an MC are one press further.' },
+    below: {
+      title: 'The MC and its LCs',
+      body: 'How many IR partners each has, what is late, and when somebody last talked. Press one to open it.',
+    },
   },
   network: {
     intro: {

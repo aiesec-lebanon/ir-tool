@@ -16,6 +16,7 @@ const TOURS: Record<Page, Step[]> = {
     { target: '.finder--page', ...words.choose.find },
     { target: '.own', ...words.choose.own },
     { target: '.nations', ...words.choose.all },
+    { target: '.below', ...words.choose.below },
   ],
   network: [
     { target: 'main h1', for: 'edit', ...words.network.intro },
