@@ -24,7 +24,8 @@ function underTheLight() {
 /** The titles of all steps. Fails when one has nothing to show. */
 async function walk(page: Page) {
   await expect(page.locator('main h1')).toBeVisible();
-  await expect(page.locator('main [aria-busy="true"], main [role="progressbar"]')).toHaveCount(0);
+  // An office opened for the first time loads 24 months before its tour can start.
+  await expect(page.locator('main [aria-busy="true"], main [role="progressbar"]')).toHaveCount(0, { timeout: 20_000 });
   await page.getByRole('button', { name: 'Tour this page' }).click();
   const card = page.getByRole('dialog');
   const next = card.getByRole('button', { name: 'Next' });
