@@ -3,7 +3,7 @@ import { PROGRAMMES, type Programme, type Status } from '../src/shared/domain.ts
 import type { NewCommunication } from '../src/shared/input.ts';
 import { lc, mc, OFFICES, PEOPLE } from '../test/fake-expa/world.ts';
 
-// Fills the local app with invented conversations through its own API. Needs `pnpm dev`.
+// Fills the local app with invented conversations through its own API. Needs `pnpm demo`.
 
 type Sample = {
   statuses: ({ partner: string } & Record<Programme, Status | null>)[];
@@ -38,7 +38,9 @@ const cookies = (response: Response) =>
 
 async function signIn(person: string) {
   const login = await fetch(`${APP}/auth/login`, { redirect: 'manual' });
-  const state = new URL(login.headers.get('location') ?? '').searchParams.get('state');
+  const to = new URL(login.headers.get('location') ?? '');
+  if (to.hostname !== 'localhost') throw new Error('This app signs in at the real AIESEC. Start it with `pnpm demo`.');
+  const state = to.searchParams.get('state');
   const back = await fetch(`${APP}/auth/callback?code=${person}&state=${state}`, {
     headers: { cookie: cookies(login) },
     redirect: 'manual',
