@@ -8,12 +8,13 @@ const DASH: Partial<Record<Status, string>> = { prospect: '0 6.28', paused: '5 7
 
 /** One small ring per partner, drawn as its arc in the map. */
 export function Standing({ by, off }: { by: ReturnType<typeof standing>['by']; off: readonly Programme[] }) {
-  const names = usePhone() ? PROGRAMME_SHORT : PROGRAMME;
+  const phone = usePhone();
+  const names = phone ? PROGRAMME_SHORT : PROGRAMME;
   const shown = PROGRAMMES.filter((programme) => !off.includes(programme));
   return (
     <table className="chart standing ae-body">
       <caption className="ae-sr-only">{words.standing}</caption>
-      <thead className="ae-label">
+      <thead className={phone ? 'ae-caption' : 'ae-label'}>
         <tr>
           <th scope="col">
             <span className="ae-sr-only">{words.status}</span>

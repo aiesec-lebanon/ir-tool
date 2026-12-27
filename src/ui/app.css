@@ -1,7 +1,7 @@
 :root {
   --ring-line: var(--ae-border);
   --ring-track: var(--ae-border);
-  --words: 408px;
+  --words: clamp(344px, 32vw, 408px);
   --time-glide: 420ms;
   --time-slide: 220ms;
 }
@@ -53,6 +53,9 @@ button {
 }
 h1[tabindex="-1"] {
   outline: none;
+}
+svg {
+  flex: none;
 }
 .muted {
   color: var(--ae-text-muted);
@@ -758,11 +761,18 @@ html:has(.tabs) {
 }
 
 /* LCs */
+.picture > .toolbar {
+  position: static;
+  flex-wrap: wrap;
+  gap: var(--ae-space-2) var(--ae-space-5);
+  padding: var(--ae-space-5) var(--ae-space-5) var(--ae-space-3) var(--ae-space-6);
+}
 .unrolled {
-  padding: 80px var(--ae-space-5) var(--ae-space-6) var(--ae-space-6);
+  container-type: inline-size;
+  padding: 0 var(--ae-space-5) var(--ae-space-6) var(--ae-space-6);
 }
 .offices thead th:first-child {
-  width: 112px;
+  width: clamp(112px, 14%, 168px);
 }
 .late__all {
   min-height: 44px;
@@ -822,6 +832,17 @@ html:has(.tabs) {
 .mate[data-dim] {
   opacity: 0.25;
 }
+@container (max-width: 800px) {
+  .offices :is(th, td) {
+    padding-inline: var(--ae-space-2);
+  }
+  .mate {
+    gap: 6px;
+  }
+  .mate small {
+    display: none;
+  }
+}
 
 /* Tables */
 .plain-table {
@@ -855,7 +876,12 @@ html:has(.tabs) {
 
 /* Partners, listed */
 .listed {
+  container-type: inline-size;
   padding: 88px var(--ae-space-5) var(--ae-space-6);
+}
+.partners thead th {
+  vertical-align: bottom;
+  white-space: normal;
 }
 .partners thead th:is(:first-child, :nth-child(5)) {
   width: 18%;
@@ -867,16 +893,21 @@ html:has(.tabs) {
   width: 14%;
 }
 .sort {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ae-space-1);
+  position: relative;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
+  text-align: inherit;
 }
+/* Beside the words, so it takes no room from them. */
 .sort svg {
+  position: absolute;
+  inset: auto auto 3px calc(100% + 4px);
   opacity: 0;
+}
+.end > .sort svg {
+  inset: auto calc(100% + 4px) 3px auto;
 }
 :is(.sort:hover, .sort:focus-visible, [aria-sort] > .sort) svg {
   opacity: 1;
@@ -901,8 +932,42 @@ html:has(.tabs) {
   align-items: center;
   gap: var(--ae-space-2);
 }
-.stroke {
-  flex: none;
+@container (max-width: 960px) {
+  .partners.ae-body {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .partners :is(thead, tbody) :is(th, td) {
+    padding-inline: var(--ae-space-2);
+  }
+  .partners .sort svg {
+    width: 12px;
+    margin-inline: -2px;
+  }
+}
+@container (max-width: 800px) {
+  .partners .stands {
+    display: grid;
+    gap: 6px;
+  }
+  .partners:not([data-lcs]) thead th:first-child {
+    width: 26%;
+  }
+  .partners:not([data-lcs]) thead th:nth-child(n + 5) {
+    width: 15%;
+  }
+  .partners thead.ae-label {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .partners small {
+    display: block;
+    overflow: hidden;
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    text-overflow: ellipsis;
+  }
 }
 
 /* Partner */
@@ -1015,6 +1080,9 @@ html:has(.tabs) {
 }
 .chain--unbegun .step--add {
   width: 150px;
+}
+.picture:has(> .chain) {
+  min-height: 720px;
 }
 .chain .react-flow__pane {
   touch-action: pan-y;
@@ -1428,6 +1496,7 @@ textarea.field {
   padding-block: var(--ae-space-8);
 }
 .insight > .picture {
+  container-type: inline-size;
   padding: var(--ae-space-8) var(--ae-space-7);
 }
 .insight + .insight > .words {
@@ -1564,6 +1633,9 @@ textarea.field {
   vertical-align: middle;
   font-weight: inherit;
 }
+.chart thead th {
+  vertical-align: bottom;
+}
 .chart thead.ae-label th {
   font-weight: 700;
 }
@@ -1597,7 +1669,8 @@ textarea.field {
 }
 .legend {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 2px 20px;
 }
 .legend > span {
   display: flex;
@@ -1690,6 +1763,24 @@ abbr[title] {
 }
 .talks[data-lcs] th:first-child {
   width: 20%;
+}
+@container (max-width: 800px) {
+  .outcomes > * > tr > :first-child {
+    width: 112px;
+  }
+  .outcomes[data-lcs] > * > tr > :first-child {
+    width: 144px;
+  }
+  .outcomes > * > tr > :nth-child(2) {
+    width: 100px;
+  }
+  .outcomes > * > tr > :is(:nth-child(4), :nth-child(5)) {
+    width: 84px;
+  }
+  /* Every second month shows no name, so the others have room. */
+  :is(.talks[data-many], .months:has(td:nth-child(13))) th:nth-child(odd) > abbr {
+    clip-path: inset(50%);
+  }
 }
 .source {
   margin-top: var(--ae-space-3);
@@ -2141,12 +2232,6 @@ abbr[title] {
   .insight:last-child {
     grid-template-rows: auto 1fr;
   }
-  .outcomes > * > tr > :first-child {
-    width: 16%;
-  }
-  .outcomes > * > tr > :is(:nth-child(2), :nth-child(4), :nth-child(5)) {
-    width: 13%;
-  }
   .insight > .words {
     padding-block: var(--ae-space-7) var(--ae-space-5);
   }
@@ -2163,26 +2248,6 @@ abbr[title] {
   }
   .bar nav {
     gap: var(--ae-space-4);
-  }
-  .partners.ae-body {
-    font-size: 14px;
-    line-height: 20px;
-  }
-  .partners :is(thead, tbody) :is(th, td) {
-    padding-inline: var(--ae-space-2);
-  }
-  .partners thead th {
-    vertical-align: bottom;
-    white-space: normal;
-  }
-  .partners thead th:is(:first-child, :nth-child(5)) {
-    width: 20%;
-  }
-  .partners[data-lcs] thead th:nth-child(5) {
-    width: 18%;
-  }
-  .sort {
-    text-align: start;
   }
 }
 @media (max-width: 767.98px) {

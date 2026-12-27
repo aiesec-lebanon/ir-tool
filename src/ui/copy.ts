@@ -172,6 +172,7 @@ export const network = {
     late: (n: number) => `Follow-up ${plural(n, 'day', 'days')} late`,
   },
   noProgramme: 'No programme yet',
+  notYet: 'Not yet',
   unused: (office: string) => `Nobody from ${office} has *signed in* yet`,
 };
 

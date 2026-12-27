@@ -107,7 +107,7 @@ function Row({ officeId, partner }: { officeId: number; partner: PartnerView }) 
           </td>
         );
       })}
-      <td>{lastOn ? ago(lastOn, today) : network.neverTalked}</td>
+      <td>{lastOn ? ago(lastOn, today) : network.notYet}</td>
       <td className="end num">{approved}</td>
     </tr>
   );
