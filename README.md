@@ -65,6 +65,8 @@ The tool runs on [Cloudflare](https://workers.cloudflare.com)'s free plan. Every
 
 `pnpm deploy:staging` puts a second copy online, with its own data and secrets, to try things first.
 
+To release later versions from GitHub, run **Release** under Actions. It needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and the variable `APP_URL`.
+
 ## Privacy
 
 Notes are read by the office that wrote them and the teams above it, and by nobody else. The tool stores no EXPA token, sets one cookie and uses no trackers.
