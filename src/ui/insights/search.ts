@@ -1,7 +1,9 @@
-import { z } from 'zod';
 import { PERIODS } from '../../shared/exchange.ts';
-import { networkSearch } from '../network/search.ts';
+import { oneOf } from '../address.ts';
+import { type Off, offSearch } from '../network/search.ts';
+import type { Months } from './Period.tsx';
 
-export const insightsSearch = networkSearch
-  .pick({ off: true })
-  .extend({ months: z.coerce.number().pipe(z.literal(PERIODS)).optional().catch(undefined) });
+export const insightsSearch = (raw: Record<string, unknown>): Off & { months?: Months | undefined } => ({
+  ...offSearch(raw),
+  months: oneOf(PERIODS, raw.months),
+});

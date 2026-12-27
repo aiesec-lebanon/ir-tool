@@ -1,8 +1,8 @@
 import { runInDurableObject } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
 import { describe, expect, it, vi } from 'vitest';
-import { newCommunication } from '../../src/shared/domain.ts';
 import { monthsBack } from '../../src/shared/exchange.ts';
+import { newCommunication } from '../../src/shared/input.ts';
 import { loadDirectory } from '../../src/worker/directory.ts';
 import type { OfficeStore } from '../../src/worker/office-store.ts';
 import { placeOf } from '../../src/worker/stores.ts';

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { type NewCommunication, PROGRAMMES, type Programme, type Status } from '../src/shared/domain.ts';
+import { PROGRAMMES, type Programme, type Status } from '../src/shared/domain.ts';
+import type { NewCommunication } from '../src/shared/input.ts';
 import { lc, mc, OFFICES, PEOPLE } from '../test/fake-expa/world.ts';
 
 // Fills the local app with invented conversations through its own API. Needs `pnpm dev`.

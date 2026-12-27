@@ -1,6 +1,7 @@
 import { runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it, vi } from 'vitest';
-import { allOf, gist, type ImportedTalk, withNext } from '../../src/shared/import.ts';
+import { allOf, gist, withNext } from '../../src/shared/import.ts';
+import type { ImportedTalk } from '../../src/shared/input.ts';
 import type { Home } from '../../src/worker/office-store.ts';
 import { lc, mc } from '../fake-expa/world.ts';
 import { as, enter, store } from './people.ts';

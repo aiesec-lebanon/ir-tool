@@ -1,6 +1,6 @@
 import { runInDurableObject } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { followUpPatch, newCommunication } from '../../src/shared/domain.ts';
+import { followUpPatch, newCommunication } from '../../src/shared/input.ts';
 import routes from '../../src/worker/index.ts?raw';
 import type { OfficeStore } from '../../src/worker/office-store.ts';
 import { lc } from '../fake-expa/world.ts';

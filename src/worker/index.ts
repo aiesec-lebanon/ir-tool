@@ -7,16 +7,9 @@ import { routePath } from 'hono/route';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 import { canEdit, canPartner, canView } from '../shared/access.ts';
-import {
-  communicationPatch,
-  followUpPatch,
-  newCommunication,
-  PROGRAMMES,
-  STATUSES,
-  wholeId,
-} from '../shared/domain.ts';
+import { PROGRAMMES, STATUSES } from '../shared/domain.ts';
 import { PERIODS } from '../shared/exchange.ts';
-import { newImport } from '../shared/import.ts';
+import { communicationPatch, followUpPatch, newCommunication, newImport, wholeId } from '../shared/input.ts';
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
 import { csvOf } from './export.ts';

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { newCommunication } from '../../src/shared/domain.ts';
+import { newCommunication } from '../../src/shared/input.ts';
 import {
   type Draft,
   draftKey,

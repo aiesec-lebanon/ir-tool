@@ -7,7 +7,19 @@ import { isDrawing } from './sync.ts';
 const DRAWING_CHECK = 3_000;
 const MINUTE = 60_000;
 
-export const api = hc<Api>('/').api;
+declare global {
+  interface Window {
+    asked?: Map<string, Promise<Response>>;
+  }
+}
+/** `public/start.js` has asked some of it already. */
+const fetchOnce: typeof fetch = (input, init) => {
+  const asked = window.asked?.get(`${input}`);
+  window.asked?.delete(`${input}`);
+  return asked ?? fetch(input, init);
+};
+
+export const api = hc<Api>('/', { fetch: fetchOnce }).api;
 const office = api.offices[':officeId'];
 const param = (officeId: number) => ({ officeId: String(officeId) });
 

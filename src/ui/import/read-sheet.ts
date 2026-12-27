@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
-import { MOST_NOTES, MOST_WHAT, type NewCommunication, type Programme } from '../../shared/domain.ts';
-import { type ImportedTalk, oneOpen, withNext } from '../../shared/import.ts';
+import { MOST_NOTES, MOST_WHAT, type Programme } from '../../shared/domain.ts';
+import { oneOpen, withNext } from '../../shared/import.ts';
+import type { ImportedTalk, NewCommunication } from '../../shared/input.ts';
 import { addDays, daysBetween } from '../days.ts';
 import { firstName } from '../offices.ts';
 import { type Entry, plain } from '../search/find.ts';

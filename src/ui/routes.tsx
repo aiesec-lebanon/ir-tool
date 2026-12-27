@@ -8,30 +8,33 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
-import { z } from 'zod';
 import { canEdit, canPartner, canView } from '../shared/access.ts';
-import { readAddress, writeAddress } from './address.ts';
+import { idOf, oneOf, readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
 import { BottomBar, OfficeBar } from './frame/Bar.tsx';
 import { ROLES } from './guide/roles.ts';
 import { insightsSearch } from './insights/search.ts';
 import { NetworkPage } from './network/page.tsx';
-import { networkSearch } from './network/search.ts';
+import { networkSearch, offSearch } from './network/search.ts';
 import { rememberOffice, startAt } from './offices.ts';
 import { Choose } from './pages/Choose.tsx';
 import { Broken, NoAccess, NotFound, Privacy } from './pages/Plain.tsx';
 import { SignIn } from './pages/SignIn.tsx';
 import { Tours } from './tour/Tours.tsx';
 
+type Raw = Record<string, unknown>;
+type On = '1' | undefined;
+const on = (value: unknown): On => oneOf(['1'], value);
+
 const root = createRootRoute({ component: Outlet, notFoundComponent: NotFound, errorComponent: Broken });
 
 const signIn = createRoute({
   getParentRoute: () => root,
   path: '/signin',
-  validateSearch: z.object({
-    to: z.string().optional().catch(undefined),
-    failed: z.literal('1').optional().catch(undefined),
-    expired: z.literal('1').optional().catch(undefined),
+  validateSearch: ({ to, failed, expired }: Raw): { to?: string | undefined; failed?: On; expired?: On } => ({
+    to: typeof to === 'string' ? to : undefined,
+    failed: on(failed),
+    expired: on(expired),
   }),
   component: SignIn,
 });
@@ -92,19 +95,17 @@ const choose = createRoute({
 
 const LogPanel = lazy(() => import('./log/LogPanel.tsx'));
 
-const wholeId = z.coerce.number().int().positive();
-const id = wholeId.catch(0);
 const office = createRoute({
   getParentRoute: () => signedIn,
   path: '/o/$officeId',
   params: {
-    parse: ({ officeId }) => ({ officeId: id.parse(officeId) }),
+    parse: ({ officeId }) => ({ officeId: idOf(officeId) ?? 0 }),
     stringify: ({ officeId }) => ({ officeId: `${officeId}` }),
   },
-  validateSearch: z.object({
-    log: z.literal('1').optional().catch(undefined),
-    with: wholeId.optional().catch(undefined),
-    edit: wholeId.optional().catch(undefined),
+  validateSearch: (raw: Raw): { log?: On; with?: number | undefined; edit?: number | undefined } => ({
+    log: on(raw.log),
+    with: idOf(raw.with),
+    edit: idOf(raw.edit),
   }),
   beforeLoad: ({ context: { held, offices }, params: { officeId } }) => {
     if (!canView(held, officeId, offices.open)) throw redirect({ to: '/no-access' });
@@ -136,14 +137,14 @@ const lcs = createRoute({
   beforeLoad: ({ context: { offices }, params: { officeId } }) => {
     if (offices.all.get(officeId)?.type !== 'mc') throw redirect({ to: '/no-access' });
   },
-  validateSearch: networkSearch.pick({ off: true }),
+  validateSearch: offSearch,
   component: lazyRouteComponent(() => import('./lcs/page.tsx'), 'LcsPage'),
 });
 const partner = createRoute({
   getParentRoute: () => office,
   path: '/partners/$partnerId',
   params: {
-    parse: ({ partnerId }) => ({ partnerId: id.parse(partnerId) }),
+    parse: ({ partnerId }) => ({ partnerId: idOf(partnerId) ?? 0 }),
     stringify: ({ partnerId }) => ({ partnerId: `${partnerId}` }),
   },
   beforeLoad: ({ context: { offices }, params: { officeId, partnerId } }) => {

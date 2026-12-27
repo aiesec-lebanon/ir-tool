@@ -2,16 +2,15 @@ import { DurableObject } from 'cloudflare:workers';
 import { and, asc, count, desc, eq, getTableColumns, inArray, isNull, lt, ne, sql } from 'drizzle-orm';
 import { type DrizzleSqliteDODatabase, drizzle } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
+import type { Programme, Status } from '../shared/domain.ts';
+import { FIRST_MONTHS, monthsBack, STAGES } from '../shared/exchange.ts';
 import type {
   CommunicationPatch,
   FollowUpPatch,
+  ImportedTalk,
   NewCommunication,
   NewFollowUp,
-  Programme,
-  Status,
-} from '../shared/domain.ts';
-import { FIRST_MONTHS, monthsBack, STAGES } from '../shared/exchange.ts';
-import type { ImportedTalk } from '../shared/import.ts';
+} from '../shared/input.ts';
 import { formerMember } from '../ui/copy.ts';
 import migrations from './db/migrations/migrations.js';
 import * as t from './db/schema.ts';

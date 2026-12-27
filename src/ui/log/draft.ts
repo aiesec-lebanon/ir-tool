@@ -1,5 +1,5 @@
-import type { NewCommunication, Programme } from '../../shared/domain.ts';
-import { PROGRAMMES } from '../../shared/domain.ts';
+import { PROGRAMMES, type Programme } from '../../shared/domain.ts';
+import type { NewCommunication } from '../../shared/input.ts';
 import type { FollowUp, Partner, Partnership } from '../api.ts';
 
 export type Draft = {

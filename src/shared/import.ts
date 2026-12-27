@@ -1,19 +1,9 @@
-import { z } from 'zod';
-import { day, newCommunication, newFollowUp } from './domain.ts';
-
 export const MOST_ROWS = 2000;
 
 /** A conversation has one open follow-up at most. */
 export function oneOpen(followUps: { doneOn: string | null }[]) {
   return followUps.filter(({ doneOn }) => !doneOn).length <= 1;
 }
-
-/** Finished work comes along with its day, so a download can come back. */
-const imported = newCommunication.omit({ followUp: true }).extend({
-  followUps: z.array(newFollowUp.extend({ doneOn: day.nullable() })).refine(oneOpen),
-});
-export type ImportedTalk = z.infer<typeof imported>;
-export const newImport = z.object({ talks: z.array(imported).min(1).max(MOST_ROWS) });
 
 const NEXT = 'Next: ';
 

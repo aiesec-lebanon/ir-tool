@@ -1,5 +1,6 @@
 import { and, count, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
-import { allOf, gist, type ImportedTalk } from '../shared/import.ts';
+import { allOf, gist } from '../shared/import.ts';
+import type { ImportedTalk } from '../shared/input.ts';
 import * as t from './db/schema.ts';
 import type { Db } from './office-store.ts';
 

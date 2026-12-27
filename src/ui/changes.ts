@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import type { NewCommunication, Programme, Status } from '../shared/domain.ts';
-import type { ImportedTalk } from '../shared/import.ts';
+import type { Programme, Status } from '../shared/domain.ts';
+import type { ImportedTalk, NewCommunication } from '../shared/input.ts';
 import { api, ask, client, type FollowUp, type Home, home, imports } from './api.ts';
 
 const office = api.offices[':officeId'];
