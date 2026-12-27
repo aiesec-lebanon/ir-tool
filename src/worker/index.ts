@@ -7,9 +7,9 @@ import { routePath } from 'hono/route';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 import { canEdit, canPartner, canView } from '../shared/access.ts';
-import { PROGRAMMES, STATUSES } from '../shared/domain.ts';
+import { BUG_STATUSES, PROGRAMMES, STATUSES } from '../shared/domain.ts';
 import { PERIODS } from '../shared/exchange.ts';
-import { communicationPatch, followUpPatch, newCommunication, newImport, wholeId } from '../shared/input.ts';
+import { communicationPatch, followUpPatch, newBug, newCommunication, newImport, wholeId } from '../shared/input.ts';
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
 import { csvOf } from './export.ts';
@@ -24,7 +24,7 @@ export { OfficeStore } from './office-store.ts';
 const OFFICES_PER_ANSWER = 40;
 
 // A refusal names fields, never values: notes must not end up in a log.
-const valid = <T extends z.ZodType, From extends 'json' | 'query'>(from: From, schema: T) =>
+const valid = <T extends z.ZodType, From extends 'json' | 'query' | 'form'>(from: From, schema: T) =>
   zValidator(from, schema, (result, c) => {
     if (result.success) return;
     const fields = [...new Set(result.error.issues.map((issue) => issue.path.join('.')))];
@@ -33,6 +33,10 @@ const valid = <T extends z.ZodType, From extends 'json' | 'query'>(from: From, s
 const body = <T extends z.ZodType>(schema: T) => valid('json', schema);
 
 const notFound = (c: Context<App>) => c.json({ error: 'not_found' as const }, 404);
+
+const isAdmin = ({ session, directory: { runBy } }: App['Variables']) =>
+  runBy !== undefined && (session.admin?.includes(runBy) ?? false);
+const JPEG = [0xff, 0xd8, 0xff];
 
 const api = new Hono<App>()
   .use(secureHeaders(), csrf(), bodyLimit({ maxSize: 1024 * 1024 }))
@@ -55,7 +59,40 @@ const api = new Hono<App>()
     c.set('store', storeFor(officeId.data, all));
     await next();
   })
-  .get('/me', (c) => c.json(c.var.session))
+  // Reports go to the MC that runs the tool. Anyone signed in may send one, only its admins read them all.
+  .use('/bugs/*', async (c, next) => {
+    const { all, runBy } = c.var.directory;
+    if (runBy === undefined) throw new Error('RUN_BY names no MC');
+    c.set('store', storeFor(runBy, all));
+    await next();
+  })
+  .get('/bugs', async (c) => c.json(await c.var.store.bugs(isAdmin(c.var) ? null : c.var.session.id)))
+  .post('/bugs', valid('form', newBug), async (c) => {
+    const { what, page = null, picture } = c.req.valid('form');
+    const bytes = picture ? await picture.arrayBuffer() : null;
+    if (bytes && !JPEG.every((byte, i) => new Uint8Array(bytes)[i] === byte))
+      return c.json({ error: 'invalid' as const, fields: ['picture'] }, 422);
+    const { id: reporterId, name: reporterName } = c.var.session;
+    const browser = c.req.header('user-agent')?.slice(0, 300) ?? null;
+    const result = await c.var.store.reportBug({ what, page, picture: bytes, browser, reporterId, reporterName });
+    return 'error' in result ? c.json(result, 422) : c.json(result, 201);
+  })
+  .use('/bugs/:id/*', async (c, next) => {
+    if (!isAdmin(c.var)) throw new HTTPException(403);
+    await next();
+  })
+  .put('/bugs/:id/status', body(z.object({ status: z.enum(BUG_STATUSES) })), async (c) => {
+    const id = wholeId.safeParse(c.req.param('id'));
+    if (!id.success) return notFound(c);
+    return c.json(await c.var.store.setBugStatus(c.var.session.id, id.data, c.req.valid('json').status));
+  })
+  .get('/bugs/:id/picture', async (c) => {
+    const id = wholeId.safeParse(c.req.param('id'));
+    const picture = id.success ? await c.var.store.bugPicture(id.data) : null;
+    if (!picture) return notFound(c);
+    return c.body(picture, 200, { 'content-type': 'image/jpeg', 'content-security-policy': "default-src 'none'" });
+  })
+  .get('/me', (c) => c.json({ ...c.var.session, admin: isAdmin(c.var) }))
   .get('/offices', (c) => {
     if (c.var.session.held.length === 0) throw new HTTPException(403);
     const { all, open } = c.var.directory;

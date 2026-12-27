@@ -102,22 +102,22 @@ type Person = {
   id: number;
   name: string;
   note: string;
-  positions: { role: string; officeId: number; endedOn?: string }[];
+  positions: { role: string; officeId: number; endedOn: string | null; title: string }[];
 };
 const at = (
   id: number,
   name: string,
   note: string,
-  ...positions: [role: string, officeId: number, endedOn?: string][]
+  ...positions: [role: string, officeId: number, endedOn?: string | null, title?: string][]
 ): Person => ({
   id,
   name,
   note,
-  positions: positions.map(([role, officeId, endedOn]) => ({ role, officeId, ...(endedOn ? { endedOn } : {}) })),
+  positions: positions.map(([role, officeId, endedOn = null, title = role]) => ({ role, officeId, endedOn, title })),
 });
 export const PEOPLE: Record<string, Person> = {
   lina: at(1, 'Lina Haddad', 'MC Lebanon', ['MCVP', mc('Lebanon')]),
-  omar: at(2, 'Omar Khoury', 'MC Lebanon', ['Manager', mc('Lebanon')]),
+  omar: at(2, 'Omar Khoury', 'MC Lebanon, gets the bug reports', ['Manager', mc('Lebanon'), null, 'MCM IM']),
   maya: at(3, 'Maya Saad', 'MC Lebanon', ['Manager', mc('Lebanon')]),
   yara: at(10, 'Yara Khalil', 'LCVP in Beirut', ['LCVP', lc('Beirut')]),
   rami: at(9, 'Rami Aoun', 'LCP in Beirut', ['LCP', lc('Beirut')]),

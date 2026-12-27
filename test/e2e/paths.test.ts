@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { lc } from '../fake-expa/world.ts';
+import type { Office } from '../../src/shared/access.ts';
+import { lc, mc } from '../fake-expa/world.ts';
 import { expect, test } from './test.ts';
 
 const [BEIRUT, BYBLOS, LIMA] = [lc('Beirut'), lc('Byblos'), lc('Lima')];
@@ -72,4 +73,22 @@ test('an LC finds no way to a sister LC', async ({ open }) => {
 
   for (const path of ['home', `partners/${LIMA}`, 'insights?months=12', 'export'])
     expect((await page.request.get(`/api/offices/${BYBLOS}/${path}`)).status(), path).toBe(403);
+});
+
+test('with one MC to read, its LCs stand on the same page', async ({ open }) => {
+  const page = await open('aiko', '/choose');
+  await expect(page.getByRole('heading', { name: 'Europe' })).toBeVisible();
+  const lebanon = mc('Lebanon');
+  await page.route('**/api/offices', async (route) => {
+    const offices: (Office & { open: boolean })[] = await (await route.fetch()).json();
+    const isOpen = ({ id, type, parentId }: Office) =>
+      type === 'ai' || type === 'region' || id === lebanon || parentId === lebanon;
+    await route.fulfill({ json: offices.map((office) => ({ ...office, open: isOpen(office) })) });
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'AIESEC in Lebanon and its LCs' })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(7);
+  await expect(page.getByRole('row', { name: /^Zahle/ })).toContainText('Nobody has signed in yet');
+  await page.getByRole('row').getByRole('link', { name: 'Beirut' }).click();
+  await expect(page).toHaveURL(new RegExp(`/o/${lc('Beirut')}`));
 });

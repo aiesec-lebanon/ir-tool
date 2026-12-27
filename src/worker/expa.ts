@@ -30,15 +30,17 @@ export async function graphql<T>(url: string, token: string, query: string, vari
 const PERSON = `query Person {
   currentPerson {
     id full_name
-    current_positions { status start_date end_date role { name } office { id } }
+    current_positions { title status start_date end_date role { name } function { name } office { id } }
   }
 }`;
 
 type ExpaPosition = {
+  title: string | null;
   status: string | null;
   start_date: string | null;
   end_date: string | null;
   role: { name: string } | null;
+  function: { name: string | null } | null;
   office: { id: string } | null;
 };
 
@@ -64,7 +66,18 @@ export async function fetchPerson(
     name: currentPerson.full_name?.trim() || `Person ${id}`,
     positions: (currentPerson.current_positions ?? [])
       .filter(holdsToday)
-      .flatMap(({ role, office }) => (office ? [{ officeId: Number(office.id), role: role?.name ?? '' }] : [])),
+      .flatMap(({ title, role, function: team, office }) =>
+        office
+          ? [
+              {
+                officeId: Number(office.id),
+                role: role?.name ?? '',
+                title: title?.trim() ?? '',
+                team: team?.name ?? '',
+              },
+            ]
+          : [],
+      ),
   };
 }
 

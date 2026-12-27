@@ -5,8 +5,8 @@ import { storeFor } from '../../src/worker/stores.ts';
 import { mc } from '../fake-expa/world.ts';
 
 /** Asks the API as someone who holds these offices. */
-export async function as(held: number[], id = 1, exp = Date.now() + 60_000) {
-  const session = JSON.stringify({ id, name: 'Test', held, exp });
+export async function as(held: number[], id = 1, exp = Date.now() + 60_000, admin?: number[]) {
+  const session = JSON.stringify({ id, name: 'Test', held, exp, admin });
   const cookie = await generateSignedCookie('session', session, env.SESSION_SECRET, {
     prefix: 'host',
     path: '/',
@@ -18,9 +18,9 @@ export async function as(held: number[], id = 1, exp = Date.now() + 60_000) {
       headers: {
         cookie: cookie.split(';')[0] as string,
         origin: 'https://ir.test',
-        'content-type': 'application/json',
+        ...(body instanceof FormData ? {} : { 'content-type': 'application/json' }),
       },
-      ...(body ? { body: JSON.stringify(body) } : {}),
+      ...(body ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
     });
 }
 export const store = async (officeId: number) => storeFor(officeId, (await loadDirectory(env)).all);

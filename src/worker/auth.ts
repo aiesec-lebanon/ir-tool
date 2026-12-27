@@ -2,14 +2,14 @@ import { type Context, Hono } from 'hono';
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
 import { csrf } from 'hono/csrf';
 import { secureHeaders } from 'hono/secure-headers';
-import { canEdit, mcOf, officesHeld } from '../shared/access.ts';
+import { canEdit, isAdmin, mcOf, officesHeld } from '../shared/access.ts';
 import { type Directory, loadDirectory } from './directory.ts';
 import { fetchPerson, fetchToken } from './expa.ts';
 import { logError, logEvent } from './log.ts';
 import { storeFor } from './stores.ts';
 
 /** What someone may open is looked up on every request, so a session only says where they hold a position. */
-export type Session = { id: number; name: string; held: number[]; exp: number };
+export type Session = { id: number; name: string; held: number[]; admin?: number[]; exp: number };
 export type App = {
   Bindings: Env;
   Variables: { session: Session; directory: Directory; officeId: number; store: ReturnType<typeof storeFor> };
@@ -79,7 +79,8 @@ export const auth = new Hono<App>()
         const self = { id: officeId, type, mcId: mcOf(officeId, all)?.id ?? officeId } as const;
         await storeFor(officeId, all).enter(self, { id, name });
       }
-      await writeCookie(c, 'session', { id, name, held }, SIGNED_IN_FOR);
+      const admin = positions.filter(isAdmin).map(({ officeId }) => officeId);
+      await writeCookie(c, 'session', { id, name, held, admin }, SIGNED_IN_FOR);
       return c.redirect(pending.to);
     } catch (error) {
       logError('sign_in_failed', error);

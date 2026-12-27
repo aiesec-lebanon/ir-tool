@@ -2,7 +2,8 @@ import { mcOf, type Office, type Offices } from '../shared/access.ts';
 import { fetchOffices } from './expa.ts';
 import { placeOf } from './stores.ts';
 
-export type Directory = { all: Offices; open: Offices };
+/** `runBy`: the MC that runs the tool, and gets the bug reports. */
+export type Directory = { all: Offices; open: Offices; runBy: number | undefined };
 
 const KEY = 'offices';
 const FRESH_FOR = 5 * 60_000;
@@ -15,7 +16,8 @@ export async function loadDirectory(env: Env): Promise<Directory> {
   if (memory && memory.until > Date.now()) return memory.directory;
   const offices = (await env.DIRECTORY.get<Office[]>(KEY, 'json')) ?? (await refreshDirectory(env));
   const all = byId(offices);
-  memory = { until: Date.now() + FRESH_FOR, directory: { all, open: openTo(env.OPEN_TO, all) } };
+  const runBy = offices.find(({ type, name }) => type === 'mc' && name === env.RUN_BY)?.id;
+  memory = { until: Date.now() + FRESH_FOR, directory: { all, open: openTo(env.OPEN_TO, all), runBy } };
   return memory.directory;
 }
 

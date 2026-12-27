@@ -31,6 +31,14 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('signing in', () => {
   it.each([
+    ['omar', 'the MCM IM of the MC that runs the tool', true],
+    ['lina', 'another MCVP there', false],
+    ['nour', 'the MCP of another MC', false],
+  ])('knows %s, %s, as an admin: %s', async (person, _, admin) => {
+    expect(await me(await signIn(person))).toMatchObject({ admin });
+  });
+
+  it.each([
     ['lina', [mc('Lebanon')]],
     ['omar', [mc('Lebanon')]],
     ['maya', [mc('Lebanon')]],

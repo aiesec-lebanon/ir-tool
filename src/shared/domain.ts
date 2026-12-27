@@ -6,5 +6,12 @@ export const TOPICS = ['relationship', 'ep_case', 'partnership_deal'] as const;
 export type Programme = (typeof PROGRAMMES)[number];
 export type Status = (typeof STATUSES)[number];
 
+export const BUG_STATUSES = ['new', 'looking', 'fixed', 'wont_fix'] as const;
+export type BugStatus = (typeof BUG_STATUSES)[number];
+export const isOpenBug = (status: BugStatus) => status === 'new' || status === 'looking';
+
 export const MOST_NOTES = 4000;
 export const MOST_WHAT = 80;
+export const MOST_BUG = 3000;
+export const MOST_PICTURE = 900_000;
+export const BUGS_PER_DAY = 5;

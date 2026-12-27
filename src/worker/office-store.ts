@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { and, asc, count, desc, eq, getTableColumns, inArray, isNull, lt, ne, sql } from 'drizzle-orm';
 import { type DrizzleSqliteDODatabase, drizzle } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
-import type { Programme, Status } from '../shared/domain.ts';
+import type { BugStatus, Programme, Status } from '../shared/domain.ts';
 import { FIRST_MONTHS, monthsBack, STAGES } from '../shared/exchange.ts';
 import type {
   CommunicationPatch,
@@ -12,6 +12,7 @@ import type {
   NewFollowUp,
 } from '../shared/input.ts';
 import { formerMember } from '../ui/copy.ts';
+import { addBug, bugsOf, forgetOldBugs, type NewBug, pictureOf, sentEnough, setBugStatus } from './bugs.ts';
 import migrations from './db/migrations/migrations.js';
 import * as t from './db/schema.ts';
 import {
@@ -217,6 +218,25 @@ export class OfficeStore extends DurableObject<Env> {
     });
   }
 
+  bugs(by: number | null) {
+    return bugsOf(this.db, by);
+  }
+
+  reportBug(bug: NewBug) {
+    if (sentEnough(this.db, bug.reporterId)) return { error: 'enough_today' as const };
+    this.change(bug.reporterId, () => addBug(this.db, bug));
+    return { sent: true };
+  }
+
+  setBugStatus(by: number, id: number, status: BugStatus) {
+    this.change(by, () => setBugStatus(this.db, id, status));
+    return bugsOf(this.db, null);
+  }
+
+  bugPicture(id: number) {
+    return pictureOf(this.db, id);
+  }
+
   override async alarm() {
     const self = this.ctx.storage.kv.get<Sender>('self');
     if (!self) return;
@@ -240,6 +260,7 @@ export class OfficeStore extends DurableObject<Env> {
     const finished = state.jobs.length === 0;
     this.change(null, () => {
       this.fadeNames();
+      forgetOldBugs(this.db);
       saveMonths(this.db, answered);
       if (finished && !state.lastOkAt) drawPartners(this.db, self);
       if (finished) refreshApproved(this.db);

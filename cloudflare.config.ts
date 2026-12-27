@@ -26,6 +26,8 @@ export default defineConfig(({ mode }) => {
         VERSION: bindings.versionMetadata(),
         // MCs that may use the tool, separated by commas. Empty opens all.
         OPEN_TO: bindings.text(invented ? '' : 'Lebanon'),
+        // The MC that runs the tool. Its MCP, MCVP oGX and IM team get the bug reports.
+        RUN_BY: bindings.text('Lebanon'),
         // Never change this once an office in Europe has signed in. The local runtime has no EU.
         EU_STORAGE: bindings.text(mode === 'staging' || mode === 'production' ? 'on' : 'off'),
         AIESEC_AUTH_URL: bindings.text(aiesec.auth),

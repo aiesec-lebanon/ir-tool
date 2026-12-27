@@ -1,11 +1,12 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import { PROGRAMMES, STATUSES, TOPICS, TYPES } from '../../shared/domain.ts';
+import { customType, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { BUG_STATUSES, PROGRAMMES, STATUSES, TOPICS, TYPES } from '../../shared/domain.ts';
 import type { Months } from '../../shared/exchange.ts';
 
 // One database per office, so no table says whose it is.
 
 const moment = () => integer({ mode: 'timestamp_ms' });
+const bytes = customType<{ data: ArrayBuffer }>({ dataType: () => 'blob' });
 const status = () => text({ enum: STATUSES });
 
 export const members = sqliteTable('members', {
@@ -73,4 +74,21 @@ export const exchange = sqliteTable(
     months: text({ mode: 'json' }).$type<Months>().notNull(),
   },
   (t) => [index('exchange_by_mc').on(t.hostMcId)],
+);
+
+/** Only the MC that runs the tool has any. */
+export const bugs = sqliteTable(
+  'bugs',
+  {
+    id: integer().primaryKey(),
+    reporterId: integer().notNull(),
+    reporterName: text().notNull(),
+    what: text().notNull(),
+    page: text(),
+    browser: text(),
+    status: text({ enum: BUG_STATUSES }).notNull().default('new'),
+    createdAt: moment().notNull(),
+    picture: bytes(),
+  },
+  (t) => [index('bugs_by_reporter').on(t.reporterId)],
 );

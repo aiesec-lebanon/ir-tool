@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MOST_NOTES, MOST_WHAT, PROGRAMMES, TOPICS, TYPES } from './domain.ts';
+import { MOST_BUG, MOST_NOTES, MOST_PICTURE, MOST_WHAT, PROGRAMMES, TOPICS, TYPES } from './domain.ts';
 import { MOST_ROWS, oneOpen } from './import.ts';
 
 export const wholeId = z.coerce.number().int().positive();
@@ -33,6 +33,16 @@ export const followUpPatch = z
   .partial()
   .refine((p) => Object.keys(p).length > 0);
 export type FollowUpPatch = z.infer<typeof followUpPatch>;
+
+/** The browser makes every picture a JPEG, which leaves out where it was taken. */
+export const newBug = z.object({
+  what: z.string().trim().min(1).max(MOST_BUG),
+  page: z.string().startsWith('/').max(200).optional(),
+  picture: z
+    .instanceof(File)
+    .refine(({ size }) => size <= MOST_PICTURE)
+    .optional(),
+});
 
 /** Finished work comes along with its day, so a download can come back. */
 const imported = newCommunication.omit({ followUp: true }).extend({
