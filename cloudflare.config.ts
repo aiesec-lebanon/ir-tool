@@ -8,12 +8,11 @@ const EXPA = {
 };
 
 export default defineConfig(({ mode }) => {
-  const staging = mode === 'staging';
-  const deployed = staging || mode === 'production';
+  const deployed = mode === 'staging' || mode === 'production';
   const expa = deployed ? EXPA.real : EXPA.fake;
   return {
     worker: {
-      name: staging ? 'aiesec-ir-staging' : 'aiesec-ir',
+      name: mode === 'production' ? 'aiesec-ir' : `aiesec-ir-${mode}`,
       compatibilityDate: '2026-12-17',
       entrypoint,
       assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*', '/auth/*'] },

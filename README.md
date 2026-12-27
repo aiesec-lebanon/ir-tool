@@ -68,7 +68,7 @@ The tool runs on [Cloudflare](https://workers.cloudflare.com)'s free plan. Every
 
 `pnpm deploy:staging` puts a second copy online, with its own data and secrets, to try things first.
 
-To release later versions from GitHub, run **Release** under Actions. It needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and the variable `APP_URL`.
+To release later versions from GitHub, run **Release** under Actions. It uses the environment `production`: let only `main` use it, and give it the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` and the variable `APP_URL`.
 
 ## Privacy
 
