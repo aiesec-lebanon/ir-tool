@@ -36,7 +36,7 @@ async function officeOpens(env: Env): Promise<boolean> {
 
 /** The page itself. `/oauth/authorize` answers 500 to anyone without a real client. */
 async function signsIn(env: Env): Promise<boolean> {
-  const url = new URL('/users/sign_in', env.EXPA_AUTH_URL);
+  const url = new URL('/users/sign_in', env.AIESEC_AUTH_URL);
   const answer = await fetch(url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(EXPA_WAIT) });
   return answer.status < 500;
 }

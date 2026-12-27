@@ -41,8 +41,8 @@ Open http://localhost:5173 in Chrome, Edge or Firefox. An invented AIESEC runs n
 
    | Name | What it is |
    | --- | --- |
-   | `EXPA_CLIENT_ID`, `EXPA_CLIENT_SECRET` | Your app at AIESEC, for signing in |
-   | `EXPA_SERVICE_TOKEN` | Reads offices and numbers from EXPA. Used only on the server |
+   | `AIESEC_CLIENT_ID`, `AIESEC_CLIENT_SECRET` | Your app at AIESEC, for signing in |
+   | `GIS_SERVICE_TOKEN` | Reads offices and numbers from GIS. Used only on the server |
    | `SESSION_SECRET` | Signs the session cookie. At least 32 random characters |
 3. Name your MC in `OPEN_TO` in `cloudflare.config.ts`, as EXPA spells it.
 4. Run `pnpm dev`.
@@ -68,11 +68,11 @@ The tool runs on [Cloudflare](https://workers.cloudflare.com)'s free plan. Every
 
    ```bash
    SESSION_SECRET=<openssl rand -hex 32>
-   EXPA_CLIENT_ID=...
-   EXPA_CLIENT_SECRET=...
-   EXPA_SERVICE_TOKEN=...
+   AIESEC_CLIENT_ID=...
+   AIESEC_CLIENT_SECRET=...
+   GIS_SERVICE_TOKEN=...
    ```
-4. Check that EXPA answers as expected: with `EXPA_SERVICE_TOKEN` in `.env`, run `pnpm expa:check <EXPA office ID of your MC>`.
+4. Check that EXPA answers as expected: with `GIS_SERVICE_TOKEN` in `.env`, run `pnpm expa:check <EXPA office ID of your MC>`.
 5. Deploy.
 
    ```bash

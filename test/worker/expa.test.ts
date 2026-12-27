@@ -83,7 +83,7 @@ describe('from a person in EXPA to the offices they hold', () => {
     ['aiko', [1626]],
     ['jana', [mc('Czechia'), 1629]],
   ])('%s', async (person, held) => {
-    const { name, positions } = await fetchPerson(env.EXPA_API_URL, `person-${person}`);
+    const { name, positions } = await fetchPerson(env.GIS_GRAPHQL_URL, `person-${person}`);
     expect(name).toBe(PEOPLE[person]?.name);
     expect(officesHeld(positions, (await loadDirectory(env)).all)).toEqual(held);
   });

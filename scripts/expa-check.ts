@@ -4,17 +4,17 @@ import { monthsBack, STAGES, type Stage } from '../src/shared/exchange.ts';
 import { addTo, type Tally } from '../src/worker/exchange.ts';
 import { FILTERS, fetchOffices, fetchPerson, graphql, outgoingPage, type Sender } from '../src/worker/expa.ts';
 
-// Put EXPA_SERVICE_TOKEN in .env, then: pnpm expa:check <EXPA office ID of your MC>
+// Put GIS_SERVICE_TOKEN in .env, then: pnpm expa:check <EXPA office ID of your MC>
 
 const env = {
-  EXPA_API_URL: process.env.EXPA_API_URL ?? 'https://gis-api.aiesec.org/graphql',
-  EXPA_SERVICE_TOKEN: process.env.EXPA_SERVICE_TOKEN ?? '',
+  GIS_GRAPHQL_URL: process.env.GIS_GRAPHQL_URL ?? 'https://gis-api.aiesec.org/graphql',
+  GIS_SERVICE_TOKEN: process.env.GIS_SERVICE_TOKEN ?? '',
 };
 const ANALYTICS = process.env.EXPA_ANALYTICS_URL ?? 'https://analytics.api.aiesec.org/v2/applications/analyze.json';
 const EXPA_ID = { gv: 7, gta: 8, gte: 9 } as const;
 const mcId = Number(process.argv[2]);
-if (!env.EXPA_SERVICE_TOKEN || !mcId) {
-  console.error('Usage: EXPA_SERVICE_TOKEN in .env, then: pnpm expa:check <EXPA office ID of your MC>');
+if (!env.GIS_SERVICE_TOKEN || !mcId) {
+  console.error('Usage: GIS_SERVICE_TOKEN in .env, then: pnpm expa:check <EXPA office ID of your MC>');
   process.exit(1);
 }
 
@@ -47,7 +47,7 @@ async function sentBy(from: Sender, stage: Stage) {
 }
 
 await ask('Does EXPA accept the token?', async () => {
-  const { positions } = await fetchPerson(env.EXPA_API_URL, env.EXPA_SERVICE_TOKEN);
+  const { positions } = await fetchPerson(env.GIS_GRAPHQL_URL, env.GIS_SERVICE_TOKEN);
   const roles = [...new Set(positions.map((position) => position.role))];
   return [true, `Yes. Its owner's roles today: ${roles.join(', ') || 'none'}`];
 });
@@ -58,8 +58,8 @@ await ask('Do the names we use exist?', async () => {
     filter: { inputFields: Named } | null;
     opportunity: { fields: Named } | null;
   }>(
-    env.EXPA_API_URL,
-    env.EXPA_SERVICE_TOKEN,
+    env.GIS_GRAPHQL_URL,
+    env.GIS_SERVICE_TOKEN,
     `query Names {
       filter: __type(name: "ApplicationFilter") { inputFields { name } }
       opportunity: __type(name: "Opportunity") { fields { name } }
@@ -123,7 +123,7 @@ await ask('Do our numbers match EXPA Analytics?', async () => {
   const [year, m] = month.split('-').map(Number) as [number, number];
   const url = new URL(ANALYTICS);
   url.search = new URLSearchParams({
-    access_token: env.EXPA_SERVICE_TOKEN,
+    access_token: env.GIS_SERVICE_TOKEN,
     start_date: `${month}-01`,
     end_date: `${month}-${new Date(Date.UTC(year, m, 0)).getUTCDate()}`,
     'performance_v3[office_id]': String(mcId),

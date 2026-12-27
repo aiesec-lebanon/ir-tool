@@ -3,14 +3,14 @@ import * as entrypoint from './src/worker/index.ts' with { type: 'cf-worker' };
 import { FAKE } from './test/fake-expa/expa.ts';
 
 // `pnpm demo` and the tests live in an invented AIESEC. Everything else signs in at the real one.
-const EXPA = {
-  real: { auth: 'https://auth.aiesec.org', api: 'https://gis-api.aiesec.org/graphql' },
-  fake: { auth: 'http://localhost:4300', api: 'http://localhost:4300/graphql' },
+const AIESEC = {
+  real: { auth: 'https://auth.aiesec.org/oauth', gis: 'https://gis-api.aiesec.org/graphql' },
+  fake: { auth: 'http://localhost:4300/oauth', gis: 'http://localhost:4300/graphql' },
 };
 
 export default defineConfig(({ mode }) => {
   const invented = mode === 'demo' || mode === 'test';
-  const expa = invented ? EXPA.fake : EXPA.real;
+  const aiesec = invented ? AIESEC.fake : AIESEC.real;
   const secret = (made: string) => (invented ? bindings.text(made) : bindings.secret());
   return {
     worker: {
@@ -27,11 +27,11 @@ export default defineConfig(({ mode }) => {
         OPEN_TO: bindings.text(invented ? '' : 'Lebanon'),
         // Never change this once an office in Europe has signed in. The local runtime has no EU.
         EU_STORAGE: bindings.text(mode === 'staging' || mode === 'production' ? 'on' : 'off'),
-        EXPA_AUTH_URL: bindings.text(expa.auth),
-        EXPA_API_URL: bindings.text(expa.api),
-        EXPA_CLIENT_ID: secret(FAKE.clientId),
-        EXPA_CLIENT_SECRET: secret(FAKE.clientSecret),
-        EXPA_SERVICE_TOKEN: secret(FAKE.serviceToken),
+        AIESEC_AUTH_URL: bindings.text(aiesec.auth),
+        GIS_GRAPHQL_URL: bindings.text(aiesec.gis),
+        AIESEC_CLIENT_ID: secret(FAKE.clientId),
+        AIESEC_CLIENT_SECRET: secret(FAKE.clientSecret),
+        GIS_SERVICE_TOKEN: secret(FAKE.serviceToken),
         SESSION_SECRET: secret('only-for-the-invented-aiesec-on-localhost'),
       },
       exports: { OfficeStore: exports.durableObject({ storage: 'sqlite' }) },

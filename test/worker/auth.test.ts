@@ -55,10 +55,10 @@ describe('signing in', () => {
   it('asks EXPA the way it wants to be asked', async () => {
     const { login } = await begin();
     const { origin, pathname, searchParams } = new URL(where(login));
-    expect(origin + pathname).toBe(`${env.EXPA_AUTH_URL}/oauth/authorize`);
+    expect(origin + pathname).toBe(`${env.AIESEC_AUTH_URL}/authorize`);
     expect(Object.fromEntries(searchParams)).toEqual({
       response_type: 'code',
-      client_id: env.EXPA_CLIENT_ID,
+      client_id: env.AIESEC_CLIENT_ID,
       redirect_uri: `${SITE}/auth/callback`,
       state: expect.stringMatching(/^[\w-]{36}$/),
     });
@@ -169,7 +169,7 @@ describe('what EXPA says', () => {
   ])('a position %s', async (_, change, count) => {
     const currentPerson = { id: '5', full_name: null, current_positions: [position(change)] };
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: { currentPerson } }));
-    const person = await fetchPerson(env.EXPA_API_URL, 'token');
+    const person = await fetchPerson(env.GIS_GRAPHQL_URL, 'token');
     expect(person.name).toBe('Person 5');
     expect(person.positions).toHaveLength(count);
   });

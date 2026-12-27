@@ -51,10 +51,10 @@ export const auth = new Hono<App>()
   .get('/login', async (c) => {
     const state = crypto.randomUUID();
     await writeCookie(c, 'login', { state, to: pathHere(c.req.query('to')) }, TO_SIGN_IN);
-    const url = new URL('/oauth/authorize', c.env.EXPA_AUTH_URL);
+    const url = new URL(`${c.env.AIESEC_AUTH_URL}/authorize`);
     url.search = new URLSearchParams({
       response_type: 'code',
-      client_id: c.env.EXPA_CLIENT_ID,
+      client_id: c.env.AIESEC_CLIENT_ID,
       redirect_uri: callback(c),
       state,
     }).toString();
@@ -67,7 +67,7 @@ export const auth = new Hono<App>()
     if (!pending || !code || state !== pending.state) return c.redirect('/signin?failed=1');
     try {
       const token = await fetchToken(c.env, code, callback(c));
-      const { id, name, positions } = await fetchPerson(c.env.EXPA_API_URL, token);
+      const { id, name, positions } = await fetchPerson(c.env.GIS_GRAPHQL_URL, token);
       const { all, open } = await loadDirectory(c.env);
       const held = officesHeld(positions, all);
       if (held.length === 0) {

@@ -2,7 +2,7 @@ import type { Office, Position } from '../shared/access.ts';
 import type { Programme } from '../shared/domain.ts';
 import type { Stage } from '../shared/exchange.ts';
 
-type Expa = { EXPA_API_URL: string; EXPA_SERVICE_TOKEN: string };
+type Gis = { GIS_GRAPHQL_URL: string; GIS_SERVICE_TOKEN: string };
 
 const PROGRAMME_BY_EXPA_ID: Record<string, Programme> = { '7': 'gv', '8': 'gta', '9': 'gte' };
 // The dates EXPA itself counts by.
@@ -69,17 +69,17 @@ export async function fetchPerson(
 }
 
 export async function fetchToken(
-  env: { EXPA_AUTH_URL: string; EXPA_CLIENT_ID: string; EXPA_CLIENT_SECRET: string },
+  env: { AIESEC_AUTH_URL: string; AIESEC_CLIENT_ID: string; AIESEC_CLIENT_SECRET: string },
   code: string,
   redirectUri: string,
 ): Promise<string> {
-  const res = await fetch(`${env.EXPA_AUTH_URL}/oauth/token`, {
+  const res = await fetch(`${env.AIESEC_AUTH_URL}/token`, {
     method: 'POST',
     body: new URLSearchParams({
       grant_type: 'authorization_code',
       code,
-      client_id: env.EXPA_CLIENT_ID,
-      client_secret: env.EXPA_CLIENT_SECRET,
+      client_id: env.AIESEC_CLIENT_ID,
+      client_secret: env.AIESEC_CLIENT_SECRET,
       redirect_uri: redirectUri,
     }),
     signal: AbortSignal.timeout(10_000),
@@ -106,7 +106,7 @@ export const placeName = (name: string) =>
     .replace(/^(AIESEC in|MC|LC)\s+/i, '')
     .replace(/\s*\(exp\)$/i, '');
 
-export async function fetchOffices(env: Expa): Promise<Office[]> {
+export async function fetchOffices(env: Gis): Promise<Office[]> {
   const offices: Office[] = [AI];
   let parents = [AI.id];
   for (const type of ['region', 'mc', 'lc'] as const) {
@@ -117,7 +117,7 @@ export async function fetchOffices(env: Expa): Promise<Office[]> {
           paging: { total_pages: number };
           data: { id: string; name: string; parent: { id: string } | null }[];
         };
-      }>(env.EXPA_API_URL, env.EXPA_SERVICE_TOKEN, OFFICES, { parents, page });
+      }>(env.GIS_GRAPHQL_URL, env.GIS_SERVICE_TOKEN, OFFICES, { parents, page });
       pages = committees.paging.total_pages;
       for (const { id, name, parent } of committees.data)
         level.push({ id: Number(id), name: placeName(name), type, parentId: parent ? Number(parent.id) : null });
@@ -147,7 +147,7 @@ export type Sender = { id: number; type: 'mc' | 'lc'; mcId: number };
 export type Sent = { programme: Programme; hostId: number; hostMcId: number };
 
 export async function outgoingPage(
-  env: Expa,
+  env: Gis,
   from: Sender,
   month: string,
   stage: Stage,
@@ -155,7 +155,7 @@ export async function outgoingPage(
 ): Promise<{ sent: Sent[]; done: boolean }> {
   const [year, m] = month.split('-').map(Number) as [number, number];
   const lastDay = new Date(Date.UTC(year, m, 0)).getUTCDate();
-  const data = await graphql<OutgoingPage>(env.EXPA_API_URL, env.EXPA_SERVICE_TOKEN, OUTGOING, {
+  const data = await graphql<OutgoingPage>(env.GIS_GRAPHQL_URL, env.GIS_SERVICE_TOKEN, OUTGOING, {
     page,
     filters: {
       [SENDER_FIELD[from.type]]: [from.id],
