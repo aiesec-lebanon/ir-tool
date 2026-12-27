@@ -46,6 +46,7 @@ export type FollowUp = Home['openFollowUps'][number];
 export type Partner = Home['partners'][number];
 export type Overview = InferResponseType<typeof office.overview.$get, 200>;
 export type Insights = InferResponseType<typeof office.insights.$get, 200>;
+export type Bug = InferResponseType<typeof api.bugs.$get, 200>[number];
 export type Health = InferResponseType<typeof api.health.$get>;
 export type Partnership = InferResponseType<(typeof office.partners)[':partnerId']['$get'], 200>;
 
@@ -70,6 +71,11 @@ export const me = queryOptions({
   queryKey: ['me'],
   queryFn: () => ask(api.me.$get()),
   staleTime: Number.POSITIVE_INFINITY,
+});
+/** All of them for an admin, for everyone else their own. */
+export const bugs = queryOptions({
+  queryKey: ['bugs'],
+  queryFn: () => ask(api.bugs.$get()),
 });
 /** Also an answer when the tool is down. */
 export const health = queryOptions({

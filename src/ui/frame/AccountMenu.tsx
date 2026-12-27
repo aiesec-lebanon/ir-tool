@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { Download, FileUp, LogOut, Moon, Sun } from 'lucide-react';
+import { useLocation, useNavigate } from '@tanstack/react-router';
+import { Bug, Download, FileUp, LogOut, Moon, Sun } from 'lucide-react';
 import { type ReactNode, type RefObject, useState } from 'react';
 import { Dialog, Popover } from 'react-aria-components';
 import { Avatar } from '../aiesec/Avatar.tsx';
@@ -11,6 +11,9 @@ import { switchTheme, theme } from './theme.ts';
 
 type Props = {
   name: string;
+  admin: boolean;
+  /** Bug reports nobody has looked at yet. */
+  fresh: number;
   office: string;
   officeId?: number | undefined;
   button: RefObject<HTMLButtonElement | null>;
@@ -35,18 +38,20 @@ export default function AccountMenu({ button, open, onOpen, ...props }: Props) {
   );
 }
 
-function Menu({
-  name,
-  office,
-  officeId,
-  onDone,
-}: Pick<Props, 'name' | 'office' | 'officeId'> & { onDone: () => void }) {
+type MenuProps = Omit<Props, 'button' | 'open' | 'onOpen'> & { onDone: () => void };
+
+function Menu({ name, admin, fresh, office, officeId, onDone }: MenuProps) {
   const [dark, setDark] = useState(theme() === 'dark');
   const navigate = useNavigate();
+  const from = useLocation({ select: ({ pathname }) => pathname });
   const toast = useToast();
   const bring = (officeId: number) => {
     onDone();
     navigate({ to: '/o/$officeId/import', params: { officeId } });
+  };
+  const report = () => {
+    onDone();
+    if (from !== '/bugs') navigate({ to: '/bugs', search: { from } });
   };
   const take = useMutation({
     mutationFn: (officeId: number) => download(officeId, office),
@@ -79,6 +84,9 @@ function Menu({
         )}
         <Item icon={dark ? <Sun size={20} /> : <Moon size={20} />} onPress={change}>
           {dark ? account.light : account.dark}
+        </Item>
+        <Item icon={<Bug size={20} />} onPress={report}>
+          {admin ? account.bugs(fresh) : account.report}
         </Item>
       </ul>
       <ul className="ae-profile-menu__end">

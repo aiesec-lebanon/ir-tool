@@ -1,6 +1,6 @@
 import { tour as words } from '../copy.ts';
 
-export const PAGES = ['choose', 'network', 'lcs', 'partner', 'insights', 'import'] as const;
+export const PAGES = ['choose', 'bugs', 'network', 'lcs', 'partner', 'insights', 'import'] as const;
 export type Page = (typeof PAGES)[number];
 
 type Text = { title: string; body: string };
@@ -17,6 +17,11 @@ const TOURS: Record<Page, Step[]> = {
     { target: '.own', ...words.choose.own },
     { target: '.nations', ...words.choose.all },
     { target: '.below', ...words.choose.below },
+  ],
+  bugs: [
+    { target: 'main h1', ...words.bugs.intro },
+    { target: '.report', ...words.bugs.report },
+    { target: '.reports', ...words.bugs.reports },
   ],
   network: [
     { target: 'main h1', for: 'edit', ...words.network.intro },

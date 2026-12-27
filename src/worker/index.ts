@@ -59,8 +59,9 @@ const api = new Hono<App>()
     c.set('store', storeFor(officeId.data, all));
     await next();
   })
-  // Reports go to the MC that runs the tool. Anyone signed in may send one, only its admins read them all.
+  // Reports go to the MC that runs the tool. Whoever holds an office may send one, only its admins read them all.
   .use('/bugs/*', async (c, next) => {
+    if (c.var.session.held.length === 0) throw new HTTPException(403);
     const { all, runBy } = c.var.directory;
     if (runBy === undefined) throw new Error('RUN_BY names no MC');
     c.set('store', storeFor(runBy, all));

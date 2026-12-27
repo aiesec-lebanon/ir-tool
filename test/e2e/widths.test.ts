@@ -7,6 +7,7 @@ const PAGES: [keyof typeof PEOPLE | null, string][] = [
   [null, '/status'],
   [null, '/how-it-works/lc'],
   ['sara', '/choose'],
+  ['yara', '/bugs'],
   ['lina', `${LEBANON}?view=list`],
   ['yara', `${BEIRUT}?view=list`],
   ['lina', `${LEBANON}/lcs`],

@@ -11,6 +11,7 @@ const Overlay = lazy(() => import('./Overlay.tsx'));
 
 const PAGE_OF: Record<string, Page> = {
   '/signed-in/choose': 'choose',
+  '/signed-in/bugs': 'bugs',
   '/signed-in/o/$officeId/': 'network',
   '/signed-in/o/$officeId/lcs': 'lcs',
   '/signed-in/o/$officeId/partners/$partnerId': 'partner',

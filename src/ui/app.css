@@ -292,6 +292,14 @@ html:has(.tabs) {
 .account .ae-avatar {
   --_size: 36px;
 }
+.account .drawn {
+  position: relative;
+  display: block;
+}
+.account .count {
+  position: absolute;
+  inset: -4px -6px auto auto;
+}
 .account__card {
   width: 288px;
   max-height: none;
@@ -1787,6 +1795,7 @@ abbr[title] {
 }
 .bubble {
   display: inline-block;
+  max-width: 100%;
   vertical-align: middle;
   border-radius: 50%;
   background: var(--ae-ink);
@@ -1809,6 +1818,55 @@ abbr[title] {
 }
 .nations a:hover {
   text-decoration: underline;
+}
+.report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--ae-space-4);
+  margin-top: var(--ae-space-5);
+}
+.report > .ae-field {
+  width: 100%;
+}
+.report textarea:focus-visible {
+  outline: none;
+}
+.report__picture {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-2);
+  max-width: 100%;
+}
+.report__picture span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reports {
+  max-width: 880px;
+  padding: var(--ae-space-7);
+}
+.reports ul + h2 {
+  margin-top: var(--ae-space-7);
+}
+.bug {
+  display: grid;
+  justify-items: start;
+  gap: var(--ae-space-2);
+  padding-block: var(--ae-space-5);
+  border-bottom: 1px solid var(--ae-border);
+}
+.bug__what {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.bug img {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  border: 1px solid var(--ae-border);
+  border-radius: var(--ae-radius-md);
 }
 .below {
   padding: var(--ae-space-7);
@@ -2622,7 +2680,8 @@ abbr[title] {
   .below th a {
     min-height: 44px;
   }
-  .below {
+  .below,
+  .reports {
     padding: var(--ae-space-5) 0 0;
   }
   .below :is(th, td) {

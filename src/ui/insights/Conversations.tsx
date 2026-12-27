@@ -54,7 +54,12 @@ export function Conversations({ officeId, months, rows, few }: Props) {
                 return (
                   <td key={months[i]} className="mid">
                     {count > 0 && (
-                      <i className="bubble" role="img" aria-label={`${count}`} style={{ width: size, height: size }} />
+                      <i
+                        className="bubble"
+                        role="img"
+                        aria-label={`${count}`}
+                        style={{ width: size, aspectRatio: 1 }}
+                      />
                     )}
                   </td>
                 );

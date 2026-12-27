@@ -15,3 +15,5 @@ export const MOST_WHAT = 80;
 export const MOST_BUG = 3000;
 export const MOST_PICTURE = 900_000;
 export const BUGS_PER_DAY = 5;
+/** An admin gets it as a link, so it has to be a page of this tool. */
+export const REPORTED_PAGE = /^\/(o\/\d|choose)[\w/]*$/;

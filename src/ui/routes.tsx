@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import { canEdit, canPartner, canView } from '../shared/access.ts';
+import { REPORTED_PAGE } from '../shared/domain.ts';
 import { idOf, oneOf, readAddress, writeAddress } from './address.ts';
 import { ApiError, client, me, network } from './api.ts';
 import { BottomBar, OfficeBar } from './frame/Bar.tsx';
@@ -93,6 +94,15 @@ const choose = createRoute({
   component: Choose,
 });
 
+const bugs = createRoute({
+  getParentRoute: () => signedIn,
+  path: '/bugs',
+  validateSearch: ({ from }: Raw): { from?: string | undefined } => ({
+    from: typeof from === 'string' && REPORTED_PAGE.test(from) ? from : undefined,
+  }),
+  component: lazyRouteComponent(() => import('./bugs/page.tsx'), 'BugsPage'),
+});
+
 const LogPanel = lazy(() => import('./log/LogPanel.tsx'));
 
 const office = createRoute({
@@ -174,7 +184,7 @@ const tree = root.addChildren([
   howItWorks,
   guide,
   noAccess,
-  signedIn.addChildren([start, choose, office.addChildren([waiting, lcs, partner, insights, importer])]),
+  signedIn.addChildren([start, choose, bugs, office.addChildren([waiting, lcs, partner, insights, importer])]),
 ]);
 
 export const router = createRouter({

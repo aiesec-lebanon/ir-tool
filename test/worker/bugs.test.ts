@@ -9,10 +9,10 @@ const SOON = Date.now() + 60_000;
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const WHAT = 'The map of Rana stays white';
 
-const report = (what: string, picture?: Uint8Array<ArrayBuffer>) => {
+const report = (what: string, picture?: Uint8Array<ArrayBuffer>, page = `/o/${BEIRUT}`) => {
   const form = new FormData();
   form.set('what', what);
-  form.set('page', `/o/${BEIRUT}`);
+  form.set('page', page);
   if (picture) form.set('picture', new File([picture], 'picture.jpg', { type: 'image/jpeg' }));
   return form;
 };
@@ -70,6 +70,18 @@ describe('a bug report', () => {
     ])
       expect((await yara('POST', '/bugs', wrong)).status).toBe(422);
     expect(await read(yara)).toEqual([]);
+  });
+
+  it('leads an admin only to a page of this tool', async () => {
+    const yara = await as([BEIRUT], 10);
+    for (const page of ['//evil.test', 'https://evil.test', '/api/auth/logout', '/o/1/../../evil'])
+      expect([page, (await yara('POST', '/bugs', report(WHAT, undefined, page))).status]).toEqual([page, 422]);
+  });
+
+  it('is not for someone who holds no office', async () => {
+    const karim = await as([], 8);
+    expect((await karim('POST', '/bugs', report(WHAT))).status).toBe(403);
+    expect((await karim('GET', '/bugs')).status).toBe(403);
   });
 
   it('can be sent five times a day', async () => {

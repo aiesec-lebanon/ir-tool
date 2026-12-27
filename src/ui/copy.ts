@@ -1,4 +1,4 @@
-import type { Programme, Status } from '../shared/domain.ts';
+import type { BugStatus, Programme, Status } from '../shared/domain.ts';
 
 // Every word people read. `*word*` is the one a headline sets in bold.
 
@@ -41,6 +41,8 @@ export const account = {
   notDownloaded: 'Not downloaded. Try again.',
   dark: 'Dark theme',
   light: 'Light theme',
+  report: 'Report a bug',
+  bugs: (fresh: number) => (fresh > 0 ? `Bug reports, ${fresh} new` : 'Bug reports'),
   signOut: 'Sign out',
 };
 
@@ -64,6 +66,7 @@ export const privacy = {
     'Your name and EXPA ID, so every follow-up has an owner. Your name goes two years after your last visit.',
     'The conversations your team writes down. Only your own office and the teams above it can read them.',
     'Monthly EXPA counts per IR partner, without EP names or contact details.',
+    'The bug reports you send, for a year. Only the MC that runs this tool reads them.',
     'One cookie that keeps you signed in for 24 hours. No tracking.',
     'Everything is stored with Cloudflare. What you delete is gone from backups after 30 days.',
   ],
@@ -129,6 +132,35 @@ export const choose = {
   own: 'Yours',
   below: (mc: string) => `AIESEC in ${mc} and its LCs`,
   columns: { office: 'Office', partners: 'IR partners', late: 'Late', lastTalked: 'Last talked' },
+};
+
+export const bugs = {
+  title: 'Report a *bug*',
+  what: 'What went wrong',
+  whatHint: 'What you did, what you expected, and what happened instead.',
+  whatMissing: 'Say what went wrong.',
+  addPicture: 'Add a picture',
+  withoutPicture: 'Take the picture out',
+  noPicture: 'That is not a picture we can open.',
+  send: 'Send report',
+  goes: 'The MCP, the MCVP oGX and the IM team of the MC that runs this tool read it, with your name, page and browser.',
+  sent: 'Sent. Its status stands on this page.',
+  notSent: 'Not sent. Try again.',
+  enough: 'Five reports a day is the most. Try again tomorrow.',
+  yours: 'Your reports',
+  when: (ago: string) => `Sent ${ago}`,
+  all: (open: number) => (open > 0 ? `${plural(open, 'open report', 'open reports')}` : 'No open reports'),
+  closed: 'Closed',
+  picture: (name: string) => `Picture from ${name}`,
+  statusOf: 'Status',
+  status: { new: 'New', looking: 'In work', fixed: 'Fixed', wont_fix: 'Not fixing' } satisfies Record<
+    BugStatus,
+    string
+  >,
+  examples: [
+    { what: 'The map stays white after I tick a follow-up.', status: 'looking' },
+    { what: 'My sheet does not import on my phone.', status: 'fixed' },
+  ] satisfies { what: string; status: BugStatus }[],
 };
 
 export const lcs = {
@@ -409,6 +441,11 @@ export const tour = {
       body: 'How many IR partners each has, what is late, and when somebody last talked. Press one to open it.',
     },
   },
+  bugs: {
+    intro: { title: 'Something broken?', body: 'Say it here. It goes to the people who can fix it.' },
+    report: { title: 'Your report', body: 'A picture helps. Add a file, or paste one into the text.' },
+    reports: { title: 'What became of it', body: 'Every report stands here with its status, the open ones first.' },
+  },
   network: {
     intro: {
       title: 'Your network',
@@ -547,6 +584,7 @@ export const spoken = {
   main: 'Main',
   close: 'Close',
   account: (name: string) => `Account, ${name}`,
+  accountWithBugs: (name: string, n: number) => `Account, ${name}, ${plural(n, 'new bug report', 'new bug reports')}`,
   lateCount: (n: number) => `${n} late`,
   programmes: 'Show programmes',
   view: 'View',

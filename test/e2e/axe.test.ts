@@ -51,6 +51,8 @@ const PAGES: Record<
       await expect(page.getByRole('dialog').getByLabel('Notes')).toBeVisible();
     },
   ],
+  'report a bug': ['yara', '/bugs'],
+  'bug reports': ['omar', '/bugs'],
   search: ['lina', MC, opens('Search')],
   account: ['lina', MC, opens('Account, Lina Haddad')],
   tour: ['lina', MC, opens('Tour this page')],
