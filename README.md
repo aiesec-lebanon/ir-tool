@@ -1,11 +1,11 @@
 # AIESEC IR Tool
 
-LCs and MCs of AIESEC keep every promise they make to partners abroad, and see what those partnerships produce.
+LCs and MCs of AIESEC keep every promise they make to IR partners abroad, and see what those partnerships produce.
 
-- **Network:** every partner on one map. The closer to the middle, the more recent the last conversation.
+- **Network:** every IR partner on one map. The closer to the middle, the more recent the last conversation.
 - **Follow-ups:** each has one owner and one day, and shows when it is late.
 - **LCs:** an MC sees all its LCs on one page.
-- **Insights:** late follow-ups, active partners, EPs sent and conversations.
+- **Insights:** late follow-ups, active IR partners, EPs sent and conversations.
 - **Import and download:** paste your sheet to start, take everything out as CSV.
 
 ## Who can use it
@@ -32,7 +32,7 @@ pnpm install
 pnpm demo
 ```
 
-Open http://localhost:5173 in Chrome, Edge or Firefox. An invented AIESEC runs next to it, so you need no account and can sign in as anyone. For partners with conversations, run `pnpm seed` in a second window.
+Open http://localhost:5173 in Chrome, Edge or Firefox. An invented AIESEC runs next to it, so you need no account and can sign in as anyone. For IR partners with conversations, run `pnpm seed` in a second window.
 
 ### With your AIESEC account
 

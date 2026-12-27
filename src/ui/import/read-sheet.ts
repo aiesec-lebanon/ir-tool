@@ -14,7 +14,7 @@ export type Sheet = { headers: string[]; rows: string[][] };
 
 const NAMES = {
   date: ['date', 'day', 'when'],
-  partner: ['partner', 'country', 'mc', 'lc', 'entity', 'office'],
+  partner: ['ir partner', 'partner', 'country', 'mc', 'lc', 'entity', 'office'],
   how: ['how', 'type', 'channel'],
   about: ['about', 'topic', 'subject'],
   for: ['for', 'programme', 'program', 'product'],

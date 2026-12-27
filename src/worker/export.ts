@@ -8,7 +8,7 @@ import type { Db } from './office-store.ts';
 
 // The import knows these names, so a download can come back.
 const HEADERS = [
-  ...['Date', 'Partner', 'How', 'About', 'For', 'Notes', 'By'],
+  ...['Date', 'IR partner', 'How', 'About', 'For', 'Notes', 'By'],
   ...['Follow-up', 'Follow-up day', 'Follow-up person', 'Done on'],
 ];
 

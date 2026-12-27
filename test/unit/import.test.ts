@@ -79,7 +79,7 @@ describe('columns', () => {
   });
 
   it('know those of our own download', () => {
-    const ours = 'Date,Partner,How,About,For,Notes,By,Follow-up,Follow-up day,Follow-up person,Done on'.split(',');
+    const ours = 'Date,IR partner,How,About,For,Notes,By,Follow-up,Follow-up day,Follow-up person,Done on'.split(',');
     expect(columnsOf(ours)).toEqual([
       ...['date', 'partner', 'how', 'about', 'for', 'notes', null, 'next', 'due', 'who'],
       'done',

@@ -48,7 +48,7 @@ export const account = {
 export const formerMember = 'Former member';
 
 export const signIn = {
-  title: 'Every partner, every *promise*.',
+  title: 'Every IR partner, every *promise*.',
   action: 'Sign in with AIESEC',
   who: 'For LCPs, LCVPs, MC, Region and AI teams.',
   failed: 'AIESEC did not let us in. Try again.',
@@ -63,7 +63,7 @@ export const privacy = {
   lines: [
     'Your name and EXPA ID, so every follow-up has an owner. Your name goes two years after your last visit.',
     'The conversations your team writes down. Only your own office and the teams above it can read them.',
-    'Monthly EXPA counts per partner, without EP names or contact details.',
+    'Monthly EXPA counts per IR partner, without EP names or contact details.',
     'One cookie that keeps you signed in for 24 hours. No tracking.',
     'Everything is stored with Cloudflare. What you delete is gone from backups after 30 days.',
   ],
@@ -129,7 +129,7 @@ export const followUps = {
   today: (n: number) => (n === 1 ? '1 follow-up for *today*' : `${n} follow-ups for *today*`),
   later: 'Nothing due *today*',
   none: 'You are all *caught up*',
-  quietest: 'Quietest partner:',
+  quietest: 'Quietest IR partner:',
   mine: 'Mine',
   team: 'Team',
   markDone: (what: string) => `Mark done: ${what}`,
@@ -154,10 +154,10 @@ export const ago = {
 export const network = {
   map: 'Map',
   list: 'List',
-  partners: 'Partners',
+  partners: 'IR partners',
   rings: ['This week', 'This month', '3 months', 'Longer'],
   neverTalked: 'No conversation yet',
-  columns: { partner: 'Partner', lastTalked: 'Last talked', approved: 'Approved, 12 months' },
+  columns: { partner: 'IR partner', lastTalked: 'Last talked', approved: 'Approved, 12 months' },
   open: {
     none: 'Nothing open',
     soon: 'Follow-up coming up',
@@ -171,8 +171,8 @@ export const firstDay = {
   drawing: 'Drawing your *network*',
   progress: (month: number, of: number) => `Month ${month} of ${of} from EXPA. You can start logging now.`,
   ready: 'Your network is *ready*',
-  from: (partners: number) => `${plural(partners, 'partner', 'partners')}, drawn from two years of EXPA.`,
-  hint: 'Log a conversation and that partner moves closer.',
+  from: (partners: number) => `${plural(partners, 'IR partner', 'IR partners')}, drawn from two years of EXPA.`,
+  hint: 'Log a conversation and that IR partner moves closer.',
   empty: 'Start your *network*',
   emptyHint: 'EXPA shows no approved EPs in two years. Log your first conversation.',
   import: 'Import your sheet',
@@ -219,8 +219,8 @@ export const partner = {
   markDone: 'Mark done',
   reopen: (what: string) => `Open again: ${what}`,
   due: (who: string, day: string) => `${who}, due ${day}`,
-  notYet: 'Not a partner yet',
-  remove: 'Remove partner',
+  notYet: 'Not an IR partner yet',
+  remove: 'Remove IR partner',
   removeTitle: (name: string) => `Remove ${name}?`,
   removeWhy: (n: number) =>
     n === 0
@@ -259,7 +259,7 @@ export const log = {
   savedNext: (who: string, day: string) => `Saved. ${who} follows up ${day}.`,
   savedNextYou: (day: string) => `Saved. You follow up ${day}.`,
   errors: {
-    with: 'Choose a partner.',
+    with: 'Choose an IR partner.',
     how: 'Choose how you talked.',
     about: 'Choose what it was about.',
     next: 'Choose a day, or Nothing.',
@@ -290,29 +290,29 @@ export const insights = {
   person: 'Person',
   due: 'Due',
   nothingDue: 'Nothing open',
-  standing: 'Partners by status and programme',
+  standing: 'IR partners by status and programme',
   status: 'Status',
-  active: (n: number) => `*${plural(n, 'partner', 'partners')}* ${n === 1 ? 'is' : 'are'} active in a programme`,
+  active: (n: number) => `*${plural(n, 'IR partner', 'IR partners')}* ${n === 1 ? 'is' : 'are'} active in a programme`,
   outcomes: (approved: string, realized: string, applied: string) =>
     `*${approved} approved* and ${realized} realized from ${applied} applications`,
   source: (when: string) => `EXPA, ${when}`,
   columns: {
-    partner: 'Partner',
+    partner: 'IR partner',
     eps: 'EPs sent',
     conversations: 'Conversations',
     approved: '% approved',
     realized: '% realized',
   },
-  outcomesTable: 'EPs sent by partner, most approved first',
-  talksTable: 'Conversations by partner and month',
+  outcomesTable: 'EPs sent by IR partner, most approved first',
+  talksTable: 'Conversations by IR partner and month',
   eps: (applied: number, approved: number, realized: number) =>
     `${applied} applied, ${approved} approved, ${realized} realized`,
   drawing: 'EPs from EXPA are *on their way*',
-  all: (n: number) => `Show all ${n} partners`,
+  all: (n: number) => `Show all ${n} IR partners`,
   byMonth: 'by month',
   talks: (n: number, most: string) => `*${plural(n, 'conversation', 'conversations')}*, most with ${most}`,
   talksWith: (n: number, whom: string) => `*${plural(n, 'conversation', 'conversations')}* with ${whom}`,
-  partners: (n: number) => plural(n, 'partner', 'partners'),
+  partners: (n: number) => plural(n, 'IR partner', 'IR partners'),
   noEps: '*No EPs* in this period',
   noTalks: '*No conversations* in this period',
 };
@@ -324,7 +324,7 @@ export const importer = {
   file: 'Choose a CSV file',
   found: (n: number) => `*${n}* ${n === 1 ? 'conversation' : 'conversations'} found`,
   look: (partners: number, rows: number) =>
-    `With ${plural(partners, 'partner', 'partners')}.${rows ? ` ${plural(rows, 'row needs', 'rows need')} a look.` : ''}`,
+    `With ${plural(partners, 'IR partner', 'IR partners')}.${rows ? ` ${plural(rows, 'row needs', 'rows need')} a look.` : ''}`,
   action: (n: number) => `Import ${plural(n, 'conversation', 'conversations')}`,
   again: 'Paste another sheet',
   skip: 'Leave out',
@@ -338,14 +338,14 @@ export const importer = {
   tooMuch: 'Too much text for one go. Paste it in parts.',
   table: 'Pasted rows. Each column shows where it goes.',
   fields: {
-    ...{ date: 'Date', partner: 'Partner', how: 'How', about: 'About', for: 'For', notes: 'Notes' },
+    ...{ date: 'Date', partner: 'IR partner', how: 'How', about: 'About', for: 'For', notes: 'Notes' },
     ...{ next: 'Follow-up', due: 'Follow-up day', who: 'Follow-up person', done: 'Done on' },
   },
   unused: 'Not used',
   noHeader: 'No header',
   goes: (header: string) => `${header} goes to`,
   goesTo: (header: string, field: string) => `${header} goes to ${field}. Change`,
-  missing: { date: 'Choose the column with the date.', partner: 'Choose the column with the partner.' },
+  missing: { date: 'Choose the column with the date.', partner: 'Choose the column with the IR partner.' },
   offer: (what: string) => `${what}?`,
   leaveOut: (row: number) => `Leave out row ${row}`,
   takeBack: (row: number) => `Take row ${row} back`,
@@ -361,7 +361,7 @@ export const importer = {
   undone: 'Import undone.',
 };
 
-export const search = { label: 'Find an MC or LC', none: 'No office with that name', notYet: 'Not a partner yet' };
+export const search = { label: 'Find an MC or LC', none: 'No office with that name', notYet: 'Not an IR partner yet' };
 
 export const sync = {
   stale: (day: string) => `EXPA numbers are from ${day}. We try again every hour.`,
@@ -392,11 +392,11 @@ export const tour = {
   network: {
     intro: {
       title: 'Your network',
-      body: 'What you promised to partners abroad. The headline says what needs you first.',
+      body: 'What you promised to IR partners abroad. The headline says what needs you first.',
     },
     introRead: {
       title: 'Their network',
-      body: 'What this office promised to partners abroad. You can read all of it.',
+      body: 'What this office promised to IR partners abroad. You can read all of it.',
     },
     followUps: {
       title: 'Follow-ups',
@@ -411,18 +411,18 @@ export const tour = {
       body: 'The closer to the middle, the more recent the last talk. A line is an open follow-up, a thick black one is late.',
     },
     rings: {
-      title: 'The ring around a partner',
+      title: 'The ring around an IR partner',
       body: 'One colour per programme. The stroke says how it stands: agreed, still talking, stopped for now, or ended.',
     },
     partners: {
-      title: 'Partners as a list',
+      title: 'IR partners as a list',
       body: 'Late ones first, then the quietest. Open one to see everything about it.',
     },
     log: {
       title: 'Log a conversation',
-      body: 'Write what was said and what comes next. The partner moves closer to the middle.',
+      body: 'Write what was said and what comes next. The IR partner moves closer to the middle.',
     },
-    search: { title: 'Search', body: 'Finds every MC and LC abroad, partner or not, from any page.' },
+    search: { title: 'Search', body: 'Finds every MC and LC abroad, IR partner or not, from any page.' },
     account: {
       title: 'Your sheet and your data',
       body: 'Import the sheet you keep today, or download everything as a file.',
@@ -436,11 +436,11 @@ export const tour = {
     },
     rows: {
       title: 'One row per office',
-      body: 'Left are partners it talked to this week, right those it has not talked to for longer. Open an office by its name.',
+      body: 'Left are IR partners it talked to this week, right those it has not talked to for longer. Open an office by its name.',
     },
   },
   partner: {
-    intro: { title: 'One partner', body: 'How it stands, the EPs sent there, and every conversation.' },
+    intro: { title: 'One IR partner', body: 'How it stands, the EPs sent there, and every conversation.' },
     stands: {
       title: 'How it stands',
       body: 'One status per programme. Press it to change it when something is agreed or ends.',
@@ -455,7 +455,7 @@ export const tour = {
       title: 'The chain',
       body: 'Every conversation and the follow-up it led to. Open one to read it in full.',
     },
-    next: { title: 'What happened next?', body: 'Adds the next conversation with this partner.' },
+    next: { title: 'What happened next?', body: 'Adds the next conversation with this IR partner.' },
   },
   insights: {
     intro: {
@@ -466,12 +466,15 @@ export const tour = {
       title: 'Who has what open',
       body: 'One line per person. Left of Today is late. The right side says how fast they usually finish.',
     },
-    standing: { title: 'How partners stand', body: 'One ring per partner, by status and programme.' },
+    standing: { title: 'How IR partners stand', body: 'One ring per IR partner, by status and programme.' },
     outcomes: {
       title: 'EPs sent',
-      body: 'Applied, approved and realized per partner. Press a partner for its months.',
+      body: 'Applied, approved and realized per IR partner. Press one for its months.',
     },
-    talks: { title: 'Conversations', body: 'A dot per partner and month. The bigger the dot, the more conversations.' },
+    talks: {
+      title: 'Conversations',
+      body: 'A dot per IR partner and month. The bigger the dot, the more conversations.',
+    },
   },
   import: {
     intro: {
@@ -491,13 +494,13 @@ export const tour = {
       body: 'Yellow cells need a look and stand first. Press what is offered, or leave the row out.',
     },
     save: { title: 'Import', body: 'Saves all rows at once. A row that is here already is not saved twice.' },
-    earlier: { title: 'Earlier imports', body: 'Take a whole import back, with the partners only it added.' },
+    earlier: { title: 'Earlier imports', body: 'Take a whole import back, with the IR partners only it added.' },
   },
 };
 
 export const guide = {
   title: 'How it *works*',
-  idea: 'Log what was said with a partner abroad, and who does what by when. It stays in sight until it is done.',
+  idea: 'Log what was said with an IR partner abroad, and who does what by when. It stays in sight until it is done.',
   roles: {
     lc: {
       name: 'LC',
@@ -534,7 +537,7 @@ export const spoken = {
   period: 'Period',
   chain: 'Conversations, oldest first',
   chainDown: 'Conversations, newest first',
-  list: 'Partners, longest without a conversation first',
+  list: 'IR partners, longest without a conversation first',
   lcs: 'Who works with whom, and when they last talked',
   change: (what: string) => `${what}. Change`,
   column: (from: string, to: string) => `${from} goes to ${to}. Change`,

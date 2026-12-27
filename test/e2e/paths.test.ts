@@ -7,7 +7,7 @@ const NOTE = 'They can host three EPs in March.';
 const NEXT = 'Send the three profiles';
 
 async function expectNoWayToChange(page: Page) {
-  const ways = /mark done|log a conversation|what happened next|remove partner|change|import|download/i;
+  const ways = /mark done|log a conversation|what happened next|remove ir partner|change|import|download/i;
   for (const role of ['button', 'link'] as const) await expect(page.getByRole(role, { name: ways })).toHaveCount(0);
 }
 
