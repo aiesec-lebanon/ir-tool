@@ -21,6 +21,8 @@ You sign in with EXPA. You change your own office and read everything below it.
 
 Everyone else can sign in but sees no office.
 
+Three pages are open to all: `/how-it-works` has a guide for each role, with a PDF, `/status` says whether the tool works, and `/privacy` what it keeps. Inside, the **?** at the top explains the page you are on.
+
 ## Run it on your computer
 
 You need [Node](https://nodejs.org) 22.18 or newer and [pnpm](https://pnpm.io/installation) 12.
@@ -31,11 +33,12 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173 in Chrome, Edge or Firefox. A fake EXPA with invented people runs next to it, so you can sign in as anyone.
+Open http://localhost:5173 in Chrome, Edge or Firefox. A fake EXPA with invented people runs next to it, so you can sign in as anyone. For partners with conversations, run `pnpm seed` in a second window.
 
 | Command | Does |
 | --- | --- |
 | `pnpm dev` | Starts the app and the fake EXPA |
+| `pnpm seed` | Fills the running app with invented conversations |
 | `pnpm check` | Types, lint and tests |
 | `pnpm e2e` | Walks through the app in a browser. Once before: `pnpm exec playwright install chromium` |
 | `pnpm build` | Builds the app |
