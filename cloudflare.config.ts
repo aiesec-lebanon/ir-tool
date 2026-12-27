@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => {
       entrypoint,
       assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*'] },
       observability: { enabled: true },
-      triggers: [triggers.scheduled({ schedule: '17 0 * * *' })],
+      // Checks the health of the tool. The one at 00:15 brings the office list instead.
+      triggers: [triggers.scheduled({ schedule: '*/15 * * * *' })],
       env: {
         DIRECTORY: bindings.kv(),
         VERSION: bindings.versionMetadata(),

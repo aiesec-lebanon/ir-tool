@@ -396,50 +396,53 @@ html:has(.tabs) {
 .parts__state[data-state="down"] svg {
   color: var(--ae-danger-text);
 }
-.nights {
+.days {
   display: grid;
   grid-template-columns: repeat(14, minmax(0, 1fr));
   gap: var(--ae-space-1);
   margin-top: var(--ae-space-2);
 }
-.night {
+.day {
   display: grid;
   place-items: center;
   height: 32px;
   border: 1px solid var(--ae-border);
   border-radius: 6px;
 }
-.night[data-outcome="updated"] {
+.day[data-outcome="ok"] {
   border-color: transparent;
   background: var(--ae-success-soft);
   color: var(--ae-success-text);
 }
-.night[data-outcome="failed"] {
+.day[data-outcome="down"] {
   border-color: transparent;
   background: var(--ae-danger-soft);
   color: var(--ae-danger-text);
 }
-.night[data-outcome="missed"] {
+.day[data-outcome="part"] {
   border-color: transparent;
   background: var(--ae-warning-soft);
   color: var(--ae-warning-text);
 }
-.nights__ends {
+.day svg {
+  width: min(100%, 16px);
+}
+.days__ends {
   display: flex;
   justify-content: space-between;
 }
-.nights__key {
+.days__key {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ae-space-2) var(--ae-space-5);
   margin-top: var(--ae-space-3);
 }
-.nights__key li {
+.days__key li {
   display: flex;
   align-items: center;
   gap: var(--ae-space-2);
 }
-.nights__key .night {
+.days__key .day {
   width: 24px;
   height: 24px;
 }

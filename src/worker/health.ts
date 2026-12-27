@@ -5,25 +5,49 @@ import { loadDirectory } from './directory.ts';
 import { logError } from './log.ts';
 import { storeFor } from './stores.ts';
 
-const HOUR = 3_600_000;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const FRESH_FOR = 60_000;
 const DATABASE_WAIT = 3_000;
 const EXPA_WAIT = 4_000;
 // The list comes once a night. Two hours of slack.
 const LATE_AFTER = 26 * HOUR;
-export const NIGHTS = 14;
-const KEY = 'nights';
+export const DAYS = 14;
+/** As in `cloudflare.config.ts`. */
+const CHECK_EVERY = 15 * MINUTE;
 
 type Night = { at: number; ok: boolean };
-type Outcome = 'updated' | 'failed' | 'missed' | 'waiting';
+/** How often it was asked on a day, and how often a part did not answer. */
+type Tally = { day: string; at: number; asked: number; databases: number; signIn: number };
+type Day = { day: string; asked: number; failed: number };
+type Outcome = 'ok' | 'part' | 'down' | 'missed' | 'waiting';
 
-const readNights = async (env: Env) => (await env.DIRECTORY.get<Night[]>(KEY, 'json')) ?? [];
-
+const dayOf = (at: number) => new Date(at).toISOString().slice(0, 10);
+const read = async <T>(env: Env, key: 'nights' | 'tallies') => (await env.DIRECTORY.get<T[]>(key, 'json')) ?? [];
 /** One more than is shown, so a day before the first of them is one without the tool. */
-export async function recordNight(env: Env, ok: boolean, now = Date.now()) {
-  const nights = [...(await readNights(env)), { at: now, ok }];
-  await env.DIRECTORY.put(KEY, JSON.stringify(nights.slice(-NIGHTS - 1)));
+const keep = (env: Env, key: 'nights' | 'tallies', all: unknown[]) =>
+  env.DIRECTORY.put(key, JSON.stringify(all.slice(-DAYS - 1)));
+
+export const recordNight = async (env: Env, ok: boolean, now = Date.now()) =>
+  keep(env, 'nights', [...(await read<Night>(env, 'nights')), { at: now, ok }]);
+
+/** Adds what was just seen, unless somebody looked a moment ago. */
+async function tally(env: Env, opens: boolean, signs: boolean, now: number): Promise<Tally[]> {
+  const before = await read<Tally>(env, 'tallies');
+  const last = before.at(-1);
+  // A schedule is never on the second.
+  if (last && now - last.at < CHECK_EVERY - MINUTE) return before;
+  const today = last?.day === dayOf(now) ? last : { day: dayOf(now), asked: 0, databases: 0, signIn: 0 };
+  const tallies = [
+    ...before.filter(({ day }) => day !== today.day),
+    {
+      ...{ day: today.day, at: now, asked: today.asked + 1 },
+      ...{ databases: today.databases + Number(!opens), signIn: today.signIn + Number(!signs) },
+    },
+  ];
+  await keep(env, 'tallies', tallies);
+  return tallies;
 }
 
 async function officeOpens(env: Env): Promise<boolean> {
@@ -48,15 +72,15 @@ function listState(nights: Night[], now: number) {
   return now - last.at > LATE_AFTER ? 'late' : 'ok';
 }
 
-const dayOf = (at: number) => new Date(at).toISOString().slice(0, 10);
-
-function shownNights(nights: Night[], now: number): { day: string; outcome: Outcome }[] {
-  const first = dayOf(nights[0]?.at ?? now);
-  return Array.from({ length: NIGHTS }, (_, i) => {
-    const day = dayOf(now - (NIGHTS - 1 - i) * DAY);
-    const that = nights.filter(({ at }) => dayOf(at) === day);
-    if (that.length > 0) return { day, outcome: that.some(({ ok }) => ok) ? 'updated' : 'failed' };
-    return { day, outcome: day < first || day === dayOf(now) ? 'waiting' : 'missed' };
+function lastDays(days: Day[], now: number): { day: string; outcome: Outcome; downFor: number }[] {
+  const first = days[0]?.day ?? dayOf(now);
+  return Array.from({ length: DAYS }, (_, i) => {
+    const day = dayOf(now - (DAYS - 1 - i) * DAY);
+    const that = days.findLast((one) => one.day === day);
+    if (!that) return { day, downFor: 0, outcome: day < first || day === dayOf(now) ? 'waiting' : 'missed' };
+    const { asked, failed } = that;
+    const outcome = failed === 0 ? 'ok' : failed < asked ? 'part' : 'down';
+    return { day, downFor: (failed * CHECK_EVERY) / MINUTE, outcome };
   });
 }
 
@@ -70,8 +94,17 @@ export async function checkHealth(env: Env, now = Date.now()) {
   const [opens, signs, nights] = await Promise.all([
     works(officeOpens(env), 'health_databases'),
     works(signsIn(env), 'health_sign_in'),
-    readNights(env).catch(() => null),
+    read<Night>(env, 'nights').catch(() => null),
   ]);
+  const tallies = await tally(env, opens, signs, now).catch((error) => {
+    logError('health_tally', error);
+    return [];
+  });
+  const daysOf = (part: 'databases' | 'signIn') =>
+    lastDays(
+      tallies.map(({ day, asked, [part]: failed }) => ({ day, asked, failed })),
+      now,
+    );
   const officeList = nights ? listState(nights, now) : 'unknown';
   const healthy = signs && (officeList === 'ok' || officeList === 'none');
   return {
@@ -79,7 +112,14 @@ export async function checkHealth(env: Env, now = Date.now()) {
     checkedAt: now,
     checks: { databases: opens ? 'ok' : 'down', signIn: signs ? 'ok' : 'down', officeList },
     lastListAt: nights?.findLast(({ ok }) => ok)?.at ?? null,
-    nights: nights?.length ? shownNights(nights, now) : [],
+    days: {
+      databases: daysOf('databases'),
+      signIn: daysOf('signIn'),
+      officeList: lastDays(
+        (nights ?? []).map(({ at, ok }) => ({ day: dayOf(at), asked: 1, failed: Number(!ok) })),
+        now,
+      ),
+    },
   } as const;
 }
 

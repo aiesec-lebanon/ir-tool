@@ -101,8 +101,16 @@ export const status = {
     },
   },
   lastList: (day: string, clock: string) => `Last came in on ${day} at ${clock}.`,
-  nights: (n: number) => `Last ${n} nights`,
-  outcome: { updated: 'Came in', failed: 'Failed', missed: 'Did not run', waiting: 'Not yet' },
+  days: (n: number) => `Last ${n} days`,
+  outcome: {
+    ok: 'Worked',
+    part: 'Down for a while',
+    down: 'Did not work',
+    missed: 'Did not run',
+    waiting: 'Not yet',
+  },
+  downFor: (minutes: number) =>
+    `Down for about ${minutes < 60 ? `${minutes} minutes` : plural(Math.round(minutes / 60), 'hour', 'hours')}`,
 };
 
 export const noAccess = {

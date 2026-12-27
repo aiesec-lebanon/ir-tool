@@ -13,7 +13,7 @@ import { communicationPatch, followUpPatch, newCommunication, newImport, wholeId
 import { type App, auth, readSession } from './auth.ts';
 import { loadDirectory, refreshDirectory } from './directory.ts';
 import { csvOf } from './export.ts';
-import { health, recordNight } from './health.ts';
+import { checkHealth, health, recordNight } from './health.ts';
 import { logError, logEvent } from './log.ts';
 import { SLOW_DOWN } from './office-store.ts';
 import { storeFor } from './stores.ts';
@@ -177,7 +177,9 @@ app.onError((error, c) => {
 export type Api = typeof app;
 export default {
   fetch: app.fetch,
-  scheduled: async (_event, env) => {
+  scheduled: async ({ scheduledTime }, env) => {
+    const at = new Date(scheduledTime);
+    if (at.getUTCHours() !== 0 || at.getUTCMinutes() !== 15) return void (await checkHealth(env));
     const ok = await refreshDirectory(env)
       .then(() => true)
       .catch((error) => {
