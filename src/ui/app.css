@@ -46,7 +46,7 @@ button {
   color: inherit;
   cursor: pointer;
 }
-:is(a, button, input, textarea, [tabindex]):focus-visible {
+:is(a, button, input, textarea, [tabindex]:not(h1)):focus-visible {
   outline: 2px solid var(--ae-focus);
   outline-offset: 2px;
   border-radius: var(--ae-radius-sm);
@@ -324,6 +324,9 @@ html:has(.tabs) {
   gap: var(--ae-space-6);
   max-width: 720px;
   min-height: 100dvh;
+}
+.plain__middle {
+  padding-bottom: calc(var(--ae-space-8) + var(--ae-space-6));
 }
 .plain__middle .ae-btn {
   margin-top: var(--ae-space-4);
@@ -1431,7 +1434,7 @@ textarea.field {
   text-align: start;
   font-weight: inherit;
 }
-.lanes thead th {
+.lanes thead :is(th, td) {
   height: 24px;
 }
 .lanes :is(th, td):first-child {

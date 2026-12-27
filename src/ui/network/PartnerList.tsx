@@ -59,7 +59,7 @@ export function PartnerRows({ officeId, partners }: Pick<Props, 'officeId' | 'pa
 }
 
 const Name = ({ of: { name, country } }: { of: PartnerView }) => (
-  <span className="partners__name ae-body" title={country ? `${name}, ${country}` : undefined}>
+  <span className="partners__name" title={country ? `${name}, ${country}` : undefined}>
     {name}
     {country && <small className="muted"> {country}</small>}
   </span>
