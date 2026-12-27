@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
       name: mode === 'production' ? 'aiesec-ir' : `aiesec-ir-${mode}`,
       compatibilityDate: '2026-12-17',
       entrypoint,
-      assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*', '/auth/*'] },
+      assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*'] },
       observability: { enabled: true },
       triggers: [triggers.scheduled({ schedule: '17 0 * * *' })],
       env: {

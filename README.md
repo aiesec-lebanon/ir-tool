@@ -10,7 +10,7 @@ LCs and MCs of AIESEC keep every promise they make to partners abroad, and see w
 
 ## Who can use it
 
-You sign in with EXPA. You change your own office and read everything below it.
+You sign in with your AIESEC account. You change your own office and read everything below it.
 
 | Position in EXPA | Reads | Changes |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Open http://localhost:5173 in Chrome, Edge or Firefox. An invented AIESEC runs n
 
 ### With your AIESEC account
 
-1. Add `http://localhost:5173/auth/callback` to the callback addresses of your app at AIESEC.
+1. Add `http://localhost:3000/api/auth/callback` to the callback addresses of your app at AIESEC.
 2. Copy `.env.example` to `.env` and fill in all four.
 
    | Name | What it is |
@@ -45,7 +45,7 @@ Open http://localhost:5173 in Chrome, Edge or Firefox. An invented AIESEC runs n
    | `GIS_SERVICE_TOKEN` | Reads offices and numbers from GIS. Used only on the server |
    | `SESSION_SECRET` | Signs the session cookie. At least 32 random characters |
 3. Name your MC in `OPEN_TO` in `cloudflare.config.ts`, as EXPA spells it.
-4. Run `pnpm dev`.
+4. Run `pnpm dev` and open http://localhost:3000.
 
 A file `.dev.vars` wins over `.env`: delete it if you have one.
 
@@ -53,7 +53,7 @@ A file `.dev.vars` wins over `.env`: delete it if you have one.
 | --- | --- |
 | `pnpm demo` | Starts the app with an invented AIESEC |
 | `pnpm seed` | Fills the running demo with invented conversations |
-| `pnpm dev` | Starts the app with the real AIESEC |
+| `pnpm dev` | Starts the app with the real AIESEC, on port 3000 |
 | `pnpm check` | Types, lint and tests |
 | `pnpm e2e` | Walks through the app in a browser. Once before: `pnpm exec playwright install chromium` |
 | `pnpm build` | Builds the app |
@@ -62,7 +62,7 @@ A file `.dev.vars` wins over `.env`: delete it if you have one.
 
 The tool runs on [Cloudflare](https://workers.cloudflare.com)'s free plan. Every office gets its own database.
 
-1. Add `https://<your address>/auth/callback` to your app in EXPA.
+1. Add `https://<your address>/api/auth/callback` to the callback addresses of your app at AIESEC.
 2. Name the MCs that may use it in `OPEN_TO` in `cloudflare.config.ts`.
 3. Write the secrets into `.secrets.production`. Git ignores the file.
 

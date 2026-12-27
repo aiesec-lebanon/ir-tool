@@ -24,7 +24,7 @@ export async function fakeExpa(request: Request): Promise<Response> {
 }
 
 function signInPage(query: URLSearchParams) {
-  const back = new URL(query.get('redirect_uri') ?? 'http://localhost:5173/auth/callback');
+  const back = new URL(query.get('redirect_uri') ?? 'http://localhost:5173/api/auth/callback');
   const choice = (code: string, text: string) => {
     back.search = new URLSearchParams({ code, state: query.get('state') ?? '' }).toString();
     return `<li><a href="${back.href.replaceAll('&', '&amp;')}">${text}</a></li>`;

@@ -53,7 +53,7 @@ async function shoot(shot: string) {
     colorScheme: 'light',
     reducedMotion: 'reduce',
   });
-  await page.goto(`${APP}/auth/login?to=${encodeURIComponent(path)}`);
+  await page.goto(`${APP}/api/auth/login?to=${encodeURIComponent(path)}`);
   await page.locator(`a[href*="code=${person}&"]`).click();
   await page.waitForURL(APP + path);
   await page.locator('main h1').waitFor();

@@ -166,7 +166,7 @@ const api = new Hono<App>()
     return 'error' in result ? c.json(result, result.error === 'not_found' ? 404 : 422) : c.json(result);
   });
 
-const app = new Hono<App>().route('/api/health', health).route('/api', api).route('/auth', auth);
+const app = new Hono<App>().route('/api/health', health).route('/api/auth', auth).route('/api', api);
 app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse();
   if (error.message === SLOW_DOWN) return c.json({ error: SLOW_DOWN }, 429);

@@ -49,9 +49,9 @@ export const formerMember = 'Former member';
 
 export const signIn = {
   title: 'Every partner, every *promise*.',
-  action: 'Sign in with EXPA',
+  action: 'Sign in with AIESEC',
   who: 'For LCPs, LCVPs, MC, Region and AI teams.',
-  failed: 'EXPA did not let us in. Try again.',
+  failed: 'AIESEC did not let us in. Try again.',
   expired: 'Signed out after 24 hours. Sign in to go on.',
   how: 'How it works',
   status: 'Is it working?',
@@ -85,8 +85,8 @@ export const status = {
     state: { ok: 'Working', down: 'Down' },
   },
   signIn: {
-    name: 'EXPA sign-in',
-    about: 'The EXPA page you sign in with.',
+    name: 'AIESEC sign-in',
+    about: 'The AIESEC page you sign in with.',
     state: { ok: 'Working', down: 'Does not answer' },
   },
   officeList: {

@@ -17,12 +17,12 @@ const go = (path: string, cookie = '') =>
 const where = (response: Response) => response.headers.get('location') ?? '';
 
 async function begin(to = '/') {
-  const login = await go(`/auth/login?to=${encodeURIComponent(to)}`);
+  const login = await go(`/api/auth/login?to=${encodeURIComponent(to)}`);
   return { state: new URL(where(login)).searchParams.get('state') ?? '', cookie: jar(login), login };
 }
 async function signIn(code: string, to = '/') {
   const { state, cookie } = await begin(to);
-  return go(`/auth/callback?code=${code}&state=${state}`, cookie);
+  return go(`/api/auth/callback?code=${code}&state=${state}`, cookie);
 }
 const me = async (response: Response) =>
   (await exports.default.fetch(`${SITE}/api/me`, { headers: { cookie: jar(response) } })).json<Session>();
@@ -59,7 +59,7 @@ describe('signing in', () => {
     expect(Object.fromEntries(searchParams)).toEqual({
       response_type: 'code',
       client_id: env.AIESEC_CLIENT_ID,
-      redirect_uri: `${SITE}/auth/callback`,
+      redirect_uri: `${SITE}/api/auth/callback`,
       state: expect.stringMatching(/^[\w-]{36}$/),
     });
   });
@@ -75,15 +75,15 @@ describe('signing in', () => {
 
   it('refuses a wrong, used, missing or old state', async () => {
     const { state, cookie } = await begin();
-    const callback = `/auth/callback?code=yara&state=${state}`;
+    const callback = `/api/auth/callback?code=yara&state=${state}`;
     const refused = async (path: string, cookies: string) => {
       const response = await go(path, cookies);
       expect(where(response)).toBe('/signin?failed=1');
       expect(jar(response)).not.toMatch(/__Host-session=[^;]/);
     };
-    await refused('/auth/callback?code=yara&state=other', cookie);
-    await refused('/auth/callback?code=yara', cookie);
-    await refused(`/auth/callback?state=${state}`, cookie);
+    await refused('/api/auth/callback?code=yara&state=other', cookie);
+    await refused('/api/auth/callback?code=yara', cookie);
+    await refused(`/api/auth/callback?state=${state}`, cookie);
     await refused(callback, '');
     const used = await go(callback, cookie);
     expect(where(used)).toBe('/');
@@ -102,7 +102,7 @@ describe('signing in', () => {
     '/%2e//evil.test',
     '/./\\evil.test',
     'javascript:alert(1)',
-    '/auth/login',
+    '/api/auth/login',
     '',
   ])('never sends people to "%s"', async (to) => {
     expect(pathHere(to)).toBe('/');
@@ -137,7 +137,7 @@ describe('signing in', () => {
 
 describe('signing out', () => {
   const logout = (origin: string) =>
-    exports.default.fetch(`${SITE}/auth/logout`, { method: 'POST', headers: { origin } });
+    exports.default.fetch(`${SITE}/api/auth/logout`, { method: 'POST', headers: { origin } });
   it('clears the session', async () => {
     const response = await logout(SITE);
     expect(response.status).toBe(204);

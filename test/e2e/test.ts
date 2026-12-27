@@ -16,7 +16,7 @@ export const test = base.extend<Fixtures>({
       const page = await context.newPage();
       if (person === null) await page.goto(path);
       else {
-        await page.goto(`/auth/login?to=${encodeURIComponent(path)}`);
+        await page.goto(`/api/auth/login?to=${encodeURIComponent(path)}`);
         await page.locator(`a[href*="code=${person}&"]`).click();
       }
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

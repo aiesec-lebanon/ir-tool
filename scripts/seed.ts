@@ -37,11 +37,11 @@ const cookies = (response: Response) =>
     .join('; ');
 
 async function signIn(person: string) {
-  const login = await fetch(`${APP}/auth/login`, { redirect: 'manual' });
+  const login = await fetch(`${APP}/api/auth/login`, { redirect: 'manual' });
   const to = new URL(login.headers.get('location') ?? '');
   if (to.hostname !== 'localhost') throw new Error('This app signs in at the real AIESEC. Start it with `pnpm demo`.');
   const state = to.searchParams.get('state');
-  const back = await fetch(`${APP}/auth/callback?code=${person}&state=${state}`, {
+  const back = await fetch(`${APP}/api/auth/callback?code=${person}&state=${state}`, {
     headers: { cookie: cookies(login) },
     redirect: 'manual',
   });

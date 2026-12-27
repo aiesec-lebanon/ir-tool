@@ -41,10 +41,10 @@ export function pathHere(to: string | undefined): string {
   if (!to?.startsWith('/') || !URL.canParse(to, site)) return '/';
   const { origin, pathname, search } = new URL(to, site);
   // "/.//evil.test" stays on this site until it is written without its dot.
-  return origin !== site || /^\/(\/|(auth|api|signin)(\/|$))/.test(pathname) ? '/' : pathname + search;
+  return origin !== site || /^\/(\/|(api|signin)(\/|$))/.test(pathname) ? '/' : pathname + search;
 }
 
-const callback = (c: Context<App>) => `${new URL(c.req.url).origin}/auth/callback`;
+const callback = (c: Context<App>) => `${new URL(c.req.url).origin}/api/auth/callback`;
 
 export const auth = new Hono<App>()
   .use(secureHeaders(), csrf())

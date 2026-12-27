@@ -5,7 +5,7 @@ const NOTE = 'They want two more places in spring.';
 
 // Without `open`, because a browser rightly complains about a refused or an offline request.
 test('what somebody wrote survives everything but throwing it away', async ({ page }) => {
-  await page.goto(`/auth/login?to=${encodeURIComponent(`/o/${lc('Beirut')}?log=1&with=${lc('Cairo')}`)}`);
+  await page.goto(`/api/auth/login?to=${encodeURIComponent(`/o/${lc('Beirut')}?log=1&with=${lc('Cairo')}`)}`);
   await page.locator('a[href*="code=yara&"]').click();
   const panel = page.getByRole('dialog', { name: 'Log a conversation' });
   const notes = panel.getByLabel('Notes');
@@ -37,7 +37,7 @@ test('what somebody wrote survives everything but throwing it away', async ({ pa
   await page.context().clearCookies();
   await save.click();
   await expect(page).toHaveURL(/signin/);
-  await page.getByRole('link', { name: 'Sign in with EXPA' }).click();
+  await page.getByRole('link', { name: 'Sign in with AIESEC' }).click();
   await page.locator('a[href*="code=yara&"]').click();
   await expect(notes).toHaveValue(NOTE);
 
@@ -49,7 +49,7 @@ test('what somebody wrote survives everything but throwing it away', async ({ pa
 
 test('signing out takes along what was not sent', async ({ page }) => {
   const office = `/o/${lc('Beirut')}`;
-  await page.goto(`/auth/login?to=${encodeURIComponent(`${office}?log=1`)}`);
+  await page.goto(`/api/auth/login?to=${encodeURIComponent(`${office}?log=1`)}`);
   await page.locator('a[href*="code=rami&"]').click();
   await page.getByLabel('Notes').fill(NOTE);
   await page.goto(office);

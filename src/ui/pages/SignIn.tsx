@@ -35,7 +35,12 @@ export function SignIn() {
               {why}
             </p>
           )}
-          <Button as="a" variant="primary" size="lg" href={`/auth/login${to ? `?to=${encodeURIComponent(to)}` : ''}`}>
+          <Button
+            as="a"
+            variant="primary"
+            size="lg"
+            href={`/api/auth/login${to ? `?to=${encodeURIComponent(to)}` : ''}`}
+          >
             {signIn.action}
           </Button>
           <p className="ae-body muted">{signIn.who}</p>
