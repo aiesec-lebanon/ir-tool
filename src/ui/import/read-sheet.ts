@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
 import { MOST_NOTES, MOST_WHAT, type Programme } from '../../shared/domain.ts';
-import { oneOpen, withNext } from '../../shared/import.ts';
+import { oneOpen, undoDefuse, withNext } from '../../shared/import.ts';
 import type { ImportedTalk, NewCommunication } from '../../shared/input.ts';
 import { addDays, daysBetween } from '../days.ts';
 import { firstName } from '../offices.ts';
@@ -52,7 +52,7 @@ export function parse(text: string): Sheet {
   return {
     headers,
     // Our own download marks what a spreadsheet would run.
-    rows: data.map((row) => headers.map((header) => (row[header] ?? '').trim().replace(/^'(?='*[=+\-@])/, ''))),
+    rows: data.map((row) => headers.map((header) => (row[header] ?? '').trim())).map((row) => row.map(undoDefuse)),
   };
 }
 

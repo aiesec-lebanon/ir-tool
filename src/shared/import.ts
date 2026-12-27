@@ -19,3 +19,7 @@ export function withNext(notes: string, what: string) {
   const next = NEXT + what + (/[.!?]$/.test(what) ? '' : '.');
   return notes ? `${notes}\n${next}` : next;
 }
+
+// A ' makes a spreadsheet show a formula instead of running it. Also inside a text: Excel splits at ; in much of Europe.
+export const defuse = (text: string) => text.replace(/(^|[;\t\r\n])(?='*[=+\-@＝＋－＠])/g, "$1'");
+export const undoDefuse = (text: string) => text.replace(/(^|[;\t\r\n])'(?='*[=+\-@＝＋－＠])/g, '$1');

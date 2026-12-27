@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { mcOf, type Offices } from '../shared/access.ts';
+import { defuse } from '../shared/import.ts';
 import { PROGRAMME, TOPIC, TYPE } from '../ui/copy.ts';
 import * as t from './db/schema.ts';
 import type { Db } from './office-store.ts';
@@ -29,8 +30,7 @@ export function talksOf(db: Db) {
     .all();
 }
 
-// A leading ' makes a spreadsheet show a formula instead of running it.
-const cell = (text: string) => `"${text.replace(/^(?='*[=+\-@])/, "'").replaceAll('"', '""')}"`;
+const cell = (text: string) => `"${defuse(text).replaceAll('"', '""')}"`;
 
 export function csvOf(talks: ReturnType<typeof talksOf>, offices: Offices): string {
   const nameOf = (id: number) => {

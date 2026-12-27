@@ -11,7 +11,7 @@ vi.mock('react', () => ({ useSyncExternalStore: null }));
 
 const [BEIRUT, BYBLOS] = [lc('Beirut'), lc('Byblos')];
 const TODAY = '2026-12-27';
-const NASTY = '=1+1\n"quoted", with; tabs\tand, commas';
+const NASTY = '=1+1\n"quoted", with; tabs\tand, commas;=3+3\n-one; ＝4';
 
 const talk = { type: 'call', topic: 'relationship', programme: null, followUp: null };
 const TALKS = [
@@ -19,7 +19,7 @@ const TALKS = [
   { ...talk, partnerId: mc('Egypt'), occurredOn: '2026-12-20', notes: "'=2+2 stays as it is", type: 'meeting' },
   { ...talk, partnerId: lc('Hanoi'), occurredOn: '2026-12-21', notes: '', type: 'message', topic: 'partnership_deal' },
   {
-    ...{ ...talk, partnerId: lc('Hanoi'), occurredOn: '2026-01-05', notes: '-10 places', programme: 'gv' },
+    ...{ ...talk, partnerId: lc('Hanoi'), occurredOn: '2026-01-05', notes: '＝10 places', programme: 'gv' },
     followUp: { what: '@Omar: ask again', dueOn: '2026-01-10', assigneeId: 1 },
   },
 ];
@@ -54,8 +54,10 @@ describe('a download', () => {
     const csv = await response.text();
     expect(csv).toContain('"Cairo, Egypt"');
     expect(csv).toContain(`"'=1+1\n""quoted""`);
+    expect(csv).toContain("commas;'=3+3\n'-one");
     expect(csv).toContain(`"''=2+2`);
     expect(csv).toContain(`"'@Omar`);
+    expect(csv).toContain(`"'＝10 places`);
 
     const sheet = parse(csv);
     const columns = columnsOf(sheet.headers);
