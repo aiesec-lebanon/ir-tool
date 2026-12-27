@@ -82,7 +82,13 @@ export default function Chain({ officeId, home, mayEdit, talks, total, onMore }:
           zoomOnDoubleClick={false}
           preventScrolling={false}
         >
-          <Sideways {...{ newest, oldest, total, onMore }} chain={ref} loaded={talks.length} width={size.width} />
+          <Sideways
+            {...{ newest, oldest, total, onMore }}
+            then={`talk-${talks.at(-1)?.id}`}
+            chain={ref}
+            loaded={talks.length}
+            width={size.width}
+          />
         </ReactFlow>
       )}
     </div>
@@ -98,11 +104,12 @@ type SidewaysProps = {
   width: number;
   loaded: number;
   total: number;
+  then: string;
   onMore: () => void;
 };
 
 /** Moves by wheel, by focus and by "7 earlier", never up or down. */
-function Sideways({ chain, newest, oldest, width, loaded, total, onMore }: SidewaysProps) {
+function Sideways({ chain, newest, oldest, width, loaded, total, then, onMore }: SidewaysProps) {
   const { getViewport, setViewport } = useReactFlow();
   const earlier = useViewportStore(({ transform: [x] }) => Math.max(0, total - 1 - Math.floor(x / STEP)));
   const go = (x: number) => setViewport({ x: Math.min(oldest, Math.max(newest, x)), y: 0, zoom: 1 });
@@ -144,7 +151,12 @@ function Sideways({ chain, newest, oldest, width, loaded, total, onMore }: Sidew
   if (earlier === 0) return null;
   const page = Math.max(1, Math.floor((width - LEFT) / STEP)) * STEP;
   return (
-    <button type="button" className="chain__earlier back ae-body-sm" onClick={() => go(getViewport().x + page)}>
+    <button
+      type="button"
+      className="chain__earlier back ae-body-sm"
+      data-then={then}
+      onClick={() => go(getViewport().x + page)}
+    >
       <ArrowLeft size={16} aria-hidden />
       {words.earlier(earlier)}
     </button>

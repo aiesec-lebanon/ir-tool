@@ -31,7 +31,8 @@ export const nav = {
   logShort: 'Log',
   viewOnly: 'View only',
   office: (name: string) => `AIESEC in ${name}`,
-  tabTitle: (late: number) => (late > 0 ? `(${late}) AIESEC IR` : 'AIESEC IR'),
+  skip: 'Skip to the page',
+  tabTitle: (page = '', late = 0) => `${late > 0 ? `(${late}) ` : ''}${page && `${page}, `}AIESEC IR`,
 };
 
 export const account = {

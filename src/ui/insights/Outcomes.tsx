@@ -52,12 +52,13 @@ export function Outcomes({ rows, few }: { rows: Outcome[]; few: number }) {
           </tr>
         </thead>
         <tbody>
-          {(all ? rows : rows.slice(0, few)).map((row) => (
+          {(all ? rows : rows.slice(0, few)).map((row, index) => (
             <Fragment key={row.id}>
               <tr>
                 <th scope="row">
                   <button
                     type="button"
+                    id={`outcome-${index}`}
                     className="opens"
                     aria-expanded={opened === row.id}
                     onClick={() => setOpened(opened === row.id ? null : row.id)}
@@ -88,7 +89,7 @@ export function Outcomes({ rows, few }: { rows: Outcome[]; few: number }) {
           ))}
         </tbody>
       </table>
-      <More all={all} few={few} count={rows.length} onAll={() => setAll(true)} />
+      <More all={all} few={few} count={rows.length} then={`outcome-${few}`} onAll={() => setAll(true)} />
     </>
   );
 }

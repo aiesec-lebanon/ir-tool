@@ -9,10 +9,12 @@ export const Who = ({ name, country }: Pick<Place, 'name' | 'country'>) => (
   </span>
 );
 
-export function More({ all, few, count, onAll }: { all: boolean; few: number; count: number; onAll: () => void }) {
+type MoreProps = { all: boolean; few: number; count: number; then: string; onAll: () => void };
+
+export function More({ all, few, count, then, onAll }: MoreProps) {
   if (all || count <= few) return null;
   return (
-    <button type="button" className="link more ae-body" onClick={onAll}>
+    <button type="button" className="link more ae-body" data-then={then} onClick={onAll}>
       {words.all(count)}
     </button>
   );

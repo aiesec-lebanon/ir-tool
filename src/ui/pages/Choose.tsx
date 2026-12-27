@@ -6,6 +6,7 @@ import { me, network } from '../api.ts';
 import { choose } from '../copy.ts';
 import { ChooseBar } from '../frame/Bar.tsx';
 import { Frame } from '../frame/Frame.tsx';
+import { useTitle } from '../frame/focus.ts';
 import { Headline } from '../frame/Headline.tsx';
 import { fullName, placeOf } from '../offices.ts';
 import { REGIONS } from '../regions.ts';
@@ -17,6 +18,7 @@ export function Choose() {
   const offices = useSuspenseQuery(network).data;
   const { all, open } = offices;
   const navigate = useNavigate();
+  useTitle(choose.title);
   const own = held.filter((id) => canView(held, id, open));
   const mcs = [...open.values()]
     .filter((office) => office.type === 'mc' && canView(held, office.id, open))

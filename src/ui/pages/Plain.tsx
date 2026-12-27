@@ -4,10 +4,12 @@ import type { ReactNode } from 'react';
 import { Button } from '../aiesec/Button.tsx';
 import { me, network, signOut } from '../api.ts';
 import { noAccess, privacy, problems } from '../copy.ts';
+import { useTitle } from '../frame/focus.ts';
 import { Headline } from '../frame/Headline.tsx';
 import { mayOpenAny } from '../offices.ts';
 
 export function Plain({ title, children }: { title: string; children?: ReactNode }) {
+  useTitle(title);
   return (
     <main className="plain">
       <Link to="/">

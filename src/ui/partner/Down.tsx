@@ -15,7 +15,7 @@ export function Down({ officeId, home, mayEdit, talks, total, onMore }: ChainPro
         ))}
       </ol>
       {earlier > 0 && (
-        <button type="button" className="link ae-body" onClick={onMore}>
+        <button type="button" className="link ae-body" data-then={`talk-${talks.at(-1)?.id}`} onClick={onMore}>
           {words.earlier(earlier)}
         </button>
       )}

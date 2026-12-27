@@ -34,6 +34,7 @@ export function Talk({ officeId, home, mayEdit, talk, opens = false }: TalkProps
         <h2 className="ae-h4">
           {opens ? (
             <Link
+              id={`talk-${talk.id}`}
               className="step__open"
               to="."
               search={(old) => ({ ...old, edit: talk.id })}
@@ -93,11 +94,19 @@ function Next({ officeId, followUp, open, mayReopen, who, mayEdit }: NextProps) 
   const phone = usePhone();
   const { what, dueOn } = followUp;
   const late = daysBetween(dueOn, today);
+  // Done or open again, the other button takes its place.
+  const same = { id: `next-${followUp.id}`, 'data-then': `next-${followUp.id}` };
   if (!open)
     return (
       <div className="step__next">
         {mayReopen ? (
-          <button type="button" className="bead-done" aria-label={words.reopen(what)} onClick={() => reopen(followUp)}>
+          <button
+            {...same}
+            type="button"
+            className="bead-done"
+            aria-label={words.reopen(what)}
+            onClick={() => reopen(followUp)}
+          >
             <Check size={16} strokeWidth={2.5} aria-hidden />
           </button>
         ) : (
@@ -123,13 +132,13 @@ function Next({ officeId, followUp, open, mayReopen, who, mayEdit }: NextProps) 
           <p className="muted">{words.due(who, late > 0 ? dayName(dueOn, today) : dueName(dueOn, today))}</p>
         )}
         {mayEdit && !phone && (
-          <Button size="sm" iconStart={<Check size={16} aria-hidden />} onClick={() => done(followUp)}>
+          <Button {...same} size="sm" iconStart={<Check size={16} aria-hidden />} onClick={() => done(followUp)}>
             {words.markDone}
           </Button>
         )}
       </div>
       {mayEdit && phone && (
-        <Button size="lg" iconOnly aria-label={told.markDone(what)} onClick={() => done(followUp)}>
+        <Button {...same} size="lg" iconOnly aria-label={told.markDone(what)} onClick={() => done(followUp)}>
           <Check size={20} aria-hidden />
         </Button>
       )}

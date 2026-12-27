@@ -29,9 +29,10 @@ export function FollowUps({ officeId, followUps, members, mayTick, showWho, poin
   );
   return (
     <ul className="dues">
-      {rows.map((followUp) => (
+      {rows.map((followUp, index) => (
         <Due
           key={followUp.id}
+          tickId={`tick-${index}`}
           officeId={officeId}
           followUp={followUp}
           who={showWho ? members.find(({ id }) => id === followUp.assigneeId)?.name : undefined}
@@ -65,6 +66,8 @@ function useTicks(officeId: number, onGone: () => void) {
 }
 
 type DueProps = {
+  /** By place: when a row goes, the next one has it. */
+  tickId: string;
   officeId: number;
   followUp: FollowUp;
   who: string | undefined;
@@ -74,13 +77,14 @@ type DueProps = {
   onTick: (() => void) | undefined;
 };
 
-function Due({ officeId, followUp, who, ticked, dim, onPoint, onTick }: DueProps) {
+function Due({ tickId, officeId, followUp, who, ticked, dim, onPoint, onTick }: DueProps) {
   const offices = useSuspenseQuery(network).data;
   const today = useToday();
   const { what, dueOn, partnerId } = followUp;
   return (
     <li
       className="due"
+      data-then={tickId}
       data-late={dueOn < today || undefined}
       data-dim={dim || undefined}
       onPointerEnter={() => onPoint(partnerId)}
@@ -91,6 +95,7 @@ function Due({ officeId, followUp, who, ticked, dim, onPoint, onTick }: DueProps
       {onTick && (
         <button
           type="button"
+          id={tickId}
           className="tick"
           aria-label={words.markDone(what)}
           aria-pressed={ticked}

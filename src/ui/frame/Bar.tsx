@@ -1,16 +1,16 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Link, type LinkProps, useLocation, useParams } from '@tanstack/react-router';
 import { ArrowLeft, Building2, ChartScatter, ChevronDown, Orbit } from 'lucide-react';
-import { useEffect } from 'react';
 import { canEdit, canView, mcOf } from '../../shared/access.ts';
 import { home, me, network } from '../api.ts';
-import { nav, spoken } from '../copy.ts';
+import { account, nav, spoken } from '../copy.ts';
 import { useToday } from '../days.ts';
 import { lateOnes } from '../network/headline.ts';
-import { officeName } from '../offices.ts';
+import { officeName, placeOf } from '../offices.ts';
 import { Search } from '../search/Search.tsx';
 import { TourButton } from '../tour/Tours.tsx';
 import { Account } from './Account.tsx';
+import { focusTitle, useTitle } from './focus.ts';
 import { usePhone } from './media.ts';
 
 const Mark = ({ alt = '' }: { alt?: string }) => (
@@ -34,6 +34,14 @@ function useHome(officeId: number): { to: LinkProps; choose: boolean } {
 /** There the blue button is the one that imports. */
 const useImporting = () => useLocation({ select: ({ pathname }) => pathname.endsWith('/import') });
 
+const PAGE: Record<string, string> = { lcs: nav.lcs, insights: nav.insights, import: account.import };
+function usePageName() {
+  const { partnerId } = useParams({ strict: false });
+  const offices = useSuspenseQuery(network).data;
+  const page = useLocation({ select: ({ pathname }) => PAGE[pathname.split('/')[3] ?? ''] });
+  return partnerId ? placeOf(partnerId, offices).name : (page ?? nav.network);
+}
+
 /** How many of my own follow-ups are late, here and in the browser's tab. */
 function useLate(officeId: number, own: boolean) {
   const { id } = useSuspenseQuery(me).data;
@@ -41,12 +49,7 @@ function useLate(officeId: number, own: boolean) {
   const today = useToday();
   const mine = own ? (data?.openFollowUps.filter(({ assigneeId }) => assigneeId === id) ?? []) : [];
   const late = lateOnes(mine, today).length;
-  useEffect(() => {
-    document.title = nav.tabTitle(late);
-    return () => {
-      document.title = nav.tabTitle(0);
-    };
-  }, [late]);
+  useTitle(usePageName(), late);
   return late;
 }
 
@@ -79,6 +82,9 @@ export function OfficeBar({ officeId }: { officeId: number }) {
     );
   return (
     <header className="bar ae-body">
+      <button type="button" className="skip ae-btn ae-btn--primary" onClick={focusTitle}>
+        {nav.skip}
+      </button>
       <div className="bar__who">
         <Link className="bar__home" {...to}>
           {phone && !choose ? (

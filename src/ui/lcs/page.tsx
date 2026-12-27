@@ -101,9 +101,14 @@ function Late({ late, few }: { late: LateOne[]; few: boolean }) {
   return (
     <>
       <ul className="dues">
-        {shown.map(({ id, officeId, partnerId, what, dueOn }) => (
+        {shown.map(({ id, officeId, partnerId, what, dueOn }, index) => (
           <li key={`${officeId}-${id}`} className="due" data-late>
-            <Link className="due__text" to="/o/$officeId/partners/$partnerId" params={{ officeId, partnerId }}>
+            <Link
+              id={`late-${index}`}
+              className="due__text"
+              to="/o/$officeId/partners/$partnerId"
+              params={{ officeId, partnerId }}
+            >
               <span className="ae-body">{what}</span>
               <span className="ae-body-sm muted">
                 {words.with(nameOf(officeId), nameOf(partnerId))}, <b>{dueName(dueOn, today)}</b>
@@ -113,7 +118,12 @@ function Late({ late, few }: { late: LateOne[]; few: boolean }) {
         ))}
       </ul>
       {shown.length < late.length && (
-        <button type="button" className="link late__all ae-body" onClick={() => setAll(true)}>
+        <button
+          type="button"
+          className="link late__all ae-body"
+          data-then={`late-${LATE_ON_A_PHONE}`}
+          onClick={() => setAll(true)}
+        >
           {words.allLate(late.length)}
         </button>
       )}

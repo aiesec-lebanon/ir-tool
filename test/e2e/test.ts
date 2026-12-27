@@ -5,11 +5,11 @@ type Fixtures = { open: (person: keyof typeof PEOPLE | null, path: string) => Pr
 
 /** Opens a page as someone, or signed out. The test fails if a browser complains, also about the security policy. */
 export const test = base.extend<Fixtures>({
-  open: async ({ browser, contextOptions, colorScheme }, use) => {
+  open: async ({ browser, contextOptions, colorScheme, viewport }, use) => {
     const complaints: string[] = [];
     const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
     await use(async (person, path) => {
-      const context = await browser.newContext({ ...contextOptions, colorScheme });
+      const context = await browser.newContext({ ...contextOptions, colorScheme, viewport });
       contexts.push(context);
       context.on('console', (message) => message.type() === 'error' && complaints.push(message.text()));
       context.on('weberror', (problem) => complaints.push(problem.error().message));

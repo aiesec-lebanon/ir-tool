@@ -105,25 +105,22 @@ function Shown({ officeId, home }: { officeId: number; home: Home }) {
       picture={
         home.partners.length === 0 && (view === 'list' || home.members.length === 0) ? null : phone ? (
           <PartnerRows officeId={officeId} partners={partners} />
-        ) : view === 'map' ? (
-          <div className="map">
-            {home.partners.length > 0 && toolbar}
-            <Suspense fallback={<div aria-busy="true" />}>
-              <NetworkMap {...{ officeId, everyone, partners, regionName, pointed }} onPoint={setPointed} />
-            </Suspense>
-          </div>
         ) : (
-          <>
-            {toolbar}
-            <div className="listed">
+          <div className={view === 'map' ? 'map' : 'listed'}>
+            {home.partners.length > 0 && toolbar}
+            {view === 'map' ? (
+              <Suspense fallback={<div aria-busy="true" />}>
+                <NetworkMap {...{ officeId, everyone, partners, regionName, pointed }} onPoint={setPointed} />
+              </Suspense>
+            ) : (
               <PartnerList
                 officeId={officeId}
                 partners={partners}
                 sort={sort}
                 onSort={(next) => change({ sort: next === 'lastTalked' ? undefined : next })}
               />
-            </div>
-          </>
+            )}
+          </div>
         )
       }
     />

@@ -1,5 +1,6 @@
 import { Link, useParams } from '@tanstack/react-router';
 import { guide as words } from '../copy.ts';
+import { useTitle } from '../frame/focus.ts';
 import { Headline } from '../frame/Headline.tsx';
 import { Plain } from '../pages/Plain.tsx';
 import { partsOf, ROLES } from './roles.ts';
@@ -34,6 +35,7 @@ export function HowItWorks() {
 
 export function Guide() {
   const { role } = useParams({ from: '/how-it-works/$role' });
+  useTitle(words.roles[role].title);
   return (
     <main className="guide">
       <header className="guide__head">

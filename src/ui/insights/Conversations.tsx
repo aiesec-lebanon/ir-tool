@@ -38,10 +38,14 @@ export function Conversations({ officeId, months, rows, few }: Props) {
           </tr>
         </thead>
         <tbody>
-          {(all ? rows : rows.slice(0, few)).map(({ byMonth, ...place }) => (
+          {(all ? rows : rows.slice(0, few)).map(({ byMonth, ...place }, index) => (
             <tr key={place.id}>
               <th scope="row">
-                <Link to="/o/$officeId/partners/$partnerId" params={{ officeId, partnerId: place.id }}>
+                <Link
+                  id={`talks-${index}`}
+                  to="/o/$officeId/partners/$partnerId"
+                  params={{ officeId, partnerId: place.id }}
+                >
                   <Who {...place} />
                 </Link>
               </th>
@@ -59,7 +63,7 @@ export function Conversations({ officeId, months, rows, few }: Props) {
           ))}
         </tbody>
       </table>
-      <More all={all} few={few} count={rows.length} onAll={() => setAll(true)} />
+      <More all={all} few={few} count={rows.length} then={`talks-${few}`} onAll={() => setAll(true)} />
     </>
   );
 }

@@ -403,6 +403,7 @@ function DayButton({ className, label, name, value, onPick, children, ...range }
         <Dialog className="ae-calendar-dialog" aria-label={label}>
           {({ close }) => (
             <Calendar
+              autoFocus
               aria-label={label}
               value={value}
               {...range}

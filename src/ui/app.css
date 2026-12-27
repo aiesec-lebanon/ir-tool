@@ -51,6 +51,9 @@ button {
   outline-offset: 2px;
   border-radius: var(--ae-radius-sm);
 }
+h1[tabindex="-1"] {
+  outline: none;
+}
 .muted {
   color: var(--ae-text-muted);
 }
@@ -93,6 +96,14 @@ h1.ae-h1 {
   padding-inline: var(--ae-space-7) var(--ae-space-5);
   background: var(--ae-bg);
   border-bottom: 1px solid var(--ae-border);
+}
+.skip {
+  position: absolute;
+  z-index: var(--ae-z-sticky);
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 .bar__home {
   display: flex;
@@ -198,6 +209,11 @@ h1.ae-h1 {
 .tabs a[aria-current]:not(.ae-btn) {
   color: var(--ae-text);
   font-weight: 700;
+}
+
+/* What has the focus is never behind the tabs. */
+html:has(.tabs) {
+  scroll-padding-bottom: 96px;
 }
 
 /* Frame */
@@ -1235,6 +1251,7 @@ h1.ae-h1 {
   padding: var(--ae-space-5) var(--ae-space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-block: var(--ae-space-7);
 }
 .panel__close {
   margin-inline-start: auto;
@@ -1292,7 +1309,9 @@ h1.ae-h1 {
   flex-wrap: wrap;
   gap: var(--ae-space-2);
 }
+/* The input inside is placed by it, so the panel scrolls to what has the focus. */
 .pick {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2193,7 +2212,7 @@ abbr[title] {
     min-height: 0;
     padding-bottom: var(--ae-space-6);
   }
-  .frame:has(~ .tabs) {
+  :is(.frame, .insights):has(~ .tabs) {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
   .words {
