@@ -1,37 +1,41 @@
 import { bindings, defineConfig, exports, triggers } from 'cf/config';
 import * as entrypoint from './src/worker/index.ts' with { type: 'cf-worker' };
+import { FAKE } from './test/fake-expa/expa.ts';
 
-// Only a deploy reaches the real EXPA.
-const EXPA = {
-  real: { auth: 'https://auth.aiesec.org', api: 'https://gis-api.aiesec.org/graphql' },
-  fake: { auth: 'http://localhost:4300', api: 'http://localhost:4300/graphql' },
+// `pnpm demo` and the tests live in an invented AIESEC. Everything else signs in at the real one.
+const AIESEC = {
+  real: { auth: 'https://auth.aiesec.org/oauth', gis: 'https://gis-api.aiesec.org/graphql' },
+  fake: { auth: 'http://localhost:4300/oauth', gis: 'http://localhost:4300/graphql' },
 };
 
 export default defineConfig(({ mode }) => {
-  const staging = mode === 'staging';
-  const deployed = staging || mode === 'production';
-  const expa = deployed ? EXPA.real : EXPA.fake;
+  const invented = mode === 'demo' || mode === 'test';
+  const aiesec = invented ? AIESEC.fake : AIESEC.real;
+  const secret = (made: string) => (invented ? bindings.text(made) : bindings.secret());
   return {
     worker: {
-      name: staging ? 'aiesec-ir-staging' : 'aiesec-ir',
+      name: mode === 'production' ? 'aiesec-ir' : `aiesec-ir-${mode}`,
       compatibilityDate: '2026-12-17',
       entrypoint,
-      assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*', '/auth/*'] },
+      assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*'] },
       observability: { enabled: true },
-      triggers: [triggers.scheduled({ schedule: '17 0 * * *' })],
+      // Checks the health of the tool. The one at 00:15 brings the office list instead.
+      triggers: [triggers.scheduled({ schedule: '*/15 * * * *' })],
       env: {
         DIRECTORY: bindings.kv(),
         VERSION: bindings.versionMetadata(),
         // MCs that may use the tool, separated by commas. Empty opens all.
-        OPEN_TO: bindings.text(deployed ? 'Lebanon' : ''),
-        // Never change this once an office in Europe has signed in.
-        EU_STORAGE: bindings.text(deployed ? 'on' : 'off'),
-        EXPA_AUTH_URL: bindings.text(expa.auth),
-        EXPA_API_URL: bindings.text(expa.api),
-        EXPA_CLIENT_ID: bindings.secret(),
-        EXPA_CLIENT_SECRET: bindings.secret(),
-        EXPA_SERVICE_TOKEN: bindings.secret(),
-        SESSION_SECRET: bindings.secret(),
+        OPEN_TO: bindings.text(invented ? '' : 'Lebanon'),
+        // The MC that runs the tool. Its MCP, MCVP oGX and IM team get the bug reports.
+        RUN_BY: bindings.text('Lebanon'),
+        // Never change this once an office in Europe has signed in. The local runtime has no EU.
+        EU_STORAGE: bindings.text(mode === 'staging' || mode === 'production' ? 'on' : 'off'),
+        AIESEC_AUTH_URL: bindings.text(aiesec.auth),
+        GIS_GRAPHQL_URL: bindings.text(aiesec.gis),
+        AIESEC_CLIENT_ID: secret(FAKE.clientId),
+        AIESEC_CLIENT_SECRET: secret(FAKE.clientSecret),
+        GIS_SERVICE_TOKEN: secret(FAKE.serviceToken),
+        SESSION_SECRET: secret('only-for-the-invented-aiesec-on-localhost'),
       },
       exports: { OfficeStore: exports.durableObject({ storage: 'sqlite' }) },
     },

@@ -3,6 +3,7 @@ import {
   canEdit,
   canPartner,
   canView,
+  isAdmin,
   LC_ROLES,
   type Office,
   type Offices,
@@ -96,4 +97,22 @@ describe('who can be a partner', () => {
     ['a Region', 101, 1629, false],
     ['nobody we know', 101, 999, false],
   ])('%s', (_, from, to, allowed) => expect(canPartner(from, to, offices)).toBe(allowed));
+});
+
+describe('the bug reports go to', () => {
+  it.each([
+    ['MCP', 'MCP', 'Presidency', true],
+    ['MCVP', 'MCVP IM', '', true],
+    ['MCVP', 'MCVP', 'IM - Information Management', true],
+    ['MCVP', 'MCVP oGX', 'oGX - Outgoing Exchange', true],
+    ['MCVP', 'MCVP oGX & BD', '', true],
+    ['MCVP', 'MCVP iGV', 'Incoming Global Volunteer', false],
+    ['MCVP', 'MCVP TIM', 'Talent and Impact', false],
+    ['Manager', 'MCM IM', '', true],
+    ['Manager', 'MCM oGX', 'Outgoing Exchange', false],
+    ['Manager', 'Manager', 'Information Management', false],
+    ['Manager', 'Assistant to the MCP', '', false],
+  ])('%s, %s, %s: %s', (role, title, team, gets) => {
+    expect(isAdmin({ officeId: 10, role, title, team })).toBe(gets);
+  });
 });

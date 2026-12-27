@@ -24,7 +24,7 @@ export async function fakeExpa(request: Request): Promise<Response> {
 }
 
 function signInPage(query: URLSearchParams) {
-  const back = new URL(query.get('redirect_uri') ?? 'http://localhost:5173/auth/callback');
+  const back = new URL(query.get('redirect_uri') ?? 'http://localhost:5173/api/auth/callback');
   const choice = (code: string, text: string) => {
     back.search = new URLSearchParams({ code, state: query.get('state') ?? '' }).toString();
     return `<li><a href="${back.href.replaceAll('&', '&amp;')}">${text}</a></li>`;
@@ -48,7 +48,7 @@ function token(form: URLSearchParams) {
 
 type Variables = {
   page?: number;
-  tag?: string;
+  parents?: number[];
   filters?: Partial<Record<(typeof SENDER_FILTERS)[number], number[]>> &
     Partial<Record<keyof typeof STAGE_BY_FILTER, { from: string; to: string }>>;
 };
@@ -63,11 +63,16 @@ function graphql(authorization: string, { query, variables = {} }: { query: stri
       return json({
         data: {
           currentPerson: {
-            id: String(person?.id ?? 0),
+            id: String(person?.id ?? 999),
             full_name: person?.name ?? 'Service account',
             current_positions: (person?.positions ?? []).map((p, i) => ({
               id: String(i + 1),
+              status: 'active',
+              start_date: '2026-08-01',
+              end_date: p.endedOn,
+              title: p.title,
               role: { name: p.role },
+              function: null,
               office: { id: String(p.officeId), name: OFFICES.find((o) => o.id === p.officeId)?.name },
             })),
           },
@@ -77,10 +82,9 @@ function graphql(authorization: string, { query, variables = {} }: { query: stri
       return json({
         data: {
           committees: page(
-            OFFICES.filter((o) => o.type.toUpperCase() === variables.tag?.toUpperCase()).map((o) => ({
+            OFFICES.filter((o) => variables.parents?.includes(o.parentId ?? 0)).map((o) => ({
               id: String(o.id),
-              name: o.name,
-              tag: o.type.toUpperCase(),
+              name: o.type === 'mc' ? `MC ${o.name}` : o.type === 'lc' ? `AIESEC in ${o.name}` : o.name,
               parent: o.parentId ? { id: String(o.parentId) } : null,
             })),
             variables.page,

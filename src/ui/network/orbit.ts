@@ -17,6 +17,7 @@ export type Orbit = {
 
 const TURN = Math.PI * 2;
 const RING_DAYS = [7, 30, 90];
+export const RINGS = RING_DAYS.length + 1;
 const FIRST_RADIUS = 104;
 const ROOM = { mcs: { slot: 78, ring: 74, row: 66 }, lcs: { slot: 96, ring: 88, row: 82 } };
 const RING_NAME = 60;
@@ -36,7 +37,7 @@ export function ringOf(lastOn: string | null, today: string): number {
 
 export function orbit(partners: OrbitPartner[], regionOrder: number[], today: string): Orbit {
   const room = partners.some((p) => p.country) ? ROOM.lcs : ROOM.mcs;
-  const radiusFor = (count: number) => (Math.ceil(count) * room.slot + RING_NAME) / TURN;
+  const radiusFor = (count: number, rows: number) => (((count - 1) * room.slot) / rows + room.slot + RING_NAME) / TURN;
   const home = new Map<number, number>();
   const present = regionOrder.filter((id) => partners.some((p) => p.regionId === id));
   const free = TURN - LABEL_WEDGE - (present.length - 1) * REGION_GAP;
@@ -62,8 +63,8 @@ export function orbit(partners: OrbitPartner[], regionOrder: number[], today: st
   const nodes = rings.flatMap((members, ring) => {
     const base = ring === 0 ? FIRST_RADIUS : outer + room.ring;
     let rows = 1;
-    while (radiusFor(members.length / rows) > base * STRETCH) rows++;
-    const radius = Math.max(base, radiusFor(members.length / rows));
+    while (radiusFor(members.length, rows) > base * STRETCH) rows++;
+    const radius = Math.max(base, radiusFor(members.length, rows));
     radii.push(radius);
     outer = radius + (rows - 1) * room.row;
 

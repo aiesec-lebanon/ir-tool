@@ -1,7 +1,7 @@
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canEdit, canView, officesHeld } from '../../src/shared/access.ts';
+import { canEdit, canView, type Office, officesHeld } from '../../src/shared/access.ts';
 import { count, monthsBack } from '../../src/shared/exchange.ts';
 import { loadDirectory, openTo, refreshDirectory } from '../../src/worker/directory.ts';
 import { fetchPerson } from '../../src/worker/expa.ts';
@@ -27,11 +27,32 @@ describe('the office list', () => {
   });
   it('stays as it was when EXPA leaves out the LCs', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, init) => {
-      const { tag } = JSON.parse(String(init?.body)).variables;
-      const data = tag === 'LC' ? [] : [{ id: '1', name: tag, parent: null }];
+      const [parent] = JSON.parse(String(init?.body)).variables.parents;
+      const child = { 1626: '1', 1: '2' }[parent as number];
+      const data = child ? [{ id: child, name: 'A', parent: { id: String(parent) } }] : [];
       return Response.json({ data: { committees: { paging: { total_pages: 1 }, data } } });
     });
     await expect(refreshDirectory(env)).rejects.toThrow('no office of type lc');
+  });
+  it.each([
+    ['is much shorter than the last', (known: Office[]) => [...known, ...known.map((o) => ({ ...o, id: o.id + 1e6 }))]],
+    [
+      'moves an office into or out of Europe',
+      (known: Office[]) => known.map((o) => (o.id === mc('Germany') ? { ...o, parentId: null } : o)),
+    ],
+  ])('stays as it was when the new one %s', async (_, change) => {
+    await env.DIRECTORY.delete('offices');
+    const before = JSON.stringify(change(await refreshDirectory(env)));
+    await env.DIRECTORY.put('offices', before);
+    await expect(refreshDirectory(env)).rejects.toThrow(/lists 185 offices|into or out of Europe/);
+    expect(await env.DIRECTORY.get('offices')).toBe(before);
+    await env.DIRECTORY.delete('offices');
+  });
+  it('keeps an LC closed whose MC it does not know', async () => {
+    const { all } = await loadDirectory(env);
+    const cairo = { id: lc('Cairo'), name: 'Cairo', type: 'lc', parentId: null } as const;
+    const pilot = openTo('Lebanon', new Map([...all, [cairo.id, cairo]]));
+    expect(canEdit([cairo.id], cairo.id, pilot)).toBe(false);
   });
   it('opens the MCs named with their LCs, also for those above, and nothing else', async () => {
     const { all } = await loadDirectory(env);
@@ -62,7 +83,7 @@ describe('from a person in EXPA to the offices they hold', () => {
     ['aiko', [1626]],
     ['jana', [mc('Czechia'), 1629]],
   ])('%s', async (person, held) => {
-    const { name, positions } = await fetchPerson(env.EXPA_API_URL, `person-${person}`);
+    const { name, positions } = await fetchPerson(env.GIS_GRAPHQL_URL, `person-${person}`);
     expect(name).toBe(PEOPLE[person]?.name);
     expect(officesHeld(positions, (await loadDirectory(env)).all)).toEqual(held);
   });
@@ -122,13 +143,13 @@ describe('the first day', () => {
     expect(await approved(lc('Cairo'))).toBe(9);
     expect(await approved(lc('Alexandria'))).toBe(3);
     expect(await approved(mc('Egypt'))).toBe(12);
-    const { partners } = await beirut.setStatus(mc('Egypt'), 'gv', 'prospect');
+    const { partners } = await beirut.setStatus(1, mc('Egypt'), 'gv', 'prospect');
     expect(partners.find((p) => p.id === mc('Egypt'))).toMatchObject({ gv: 'prospect', approved: 12 });
   });
 
   it('keeps what people set before EXPA had answered', async () => {
     const byblos = storeFor(lc('Byblos'), (await loadDirectory(env)).all);
-    await byblos.setStatus(lc('Cairo'), 'gv', 'inactive');
+    await byblos.setStatus(1, lc('Cairo'), 'gv', 'inactive');
     await firstDay(lc('Byblos'), 'lc');
     expect((await byblos.home()).partners.find((p) => p.id === lc('Cairo'))).toMatchObject({ gv: 'inactive' });
   });
@@ -193,6 +214,19 @@ describe('every night after', () => {
     );
     await runDurableObjectAlarm(store);
     expect((await store.home()).partners).toMatchObject([{ approved: 0 }, { approved: 0 }]);
+  });
+
+  it('goes on when somebody signs in after the nights have stopped', async () => {
+    const store = exports.OfficeStore.getByName('80');
+    const enter = () => store.enter({ id: 80, type: 'lc', mcId: 7 }, { id: 1, name: 'A' });
+    expaAnswers();
+    await enter();
+    await vi.waitFor(async () => expect((await store.home()).sync.lastOkAt).not.toBeNull(), { timeout: 10_000 });
+    const night = () => runInDurableObject(store, (_, { storage }) => storage.getAlarm());
+    await runInDurableObject(store, (_, { storage }) => storage.deleteAlarm());
+    expect(await night()).toBeNull();
+    await enter();
+    await vi.waitFor(async () => expect(await night()).toBeGreaterThan(Date.now()));
   });
 
   it('keeps the last good numbers when EXPA fails', async () => {

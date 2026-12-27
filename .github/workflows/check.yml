@@ -1,6 +1,7 @@
 name: Check
 on:
   pull_request:
+  workflow_call:
   push:
     branches: [main]
 permissions:
@@ -18,3 +19,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e

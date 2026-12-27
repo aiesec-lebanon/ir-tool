@@ -42,6 +42,18 @@ describe('orbit', () => {
       if (n > 1) expect(closest(nodes)).toBeGreaterThan(64);
     }
   });
+  it('keeps partners off the names of the rings', () => {
+    for (const country of [null, 'Egypt'])
+      for (let n = 1; n <= 110; n++) {
+        const { nodes, radii } = orbit(
+          make(n, () => null, country),
+          REGIONS,
+          TODAY,
+        );
+        const name = { x: Math.cos(LABEL_ANGLE) * (radii[3] ?? 0), y: Math.sin(LABEL_ANGLE) * (radii[3] ?? 0) };
+        for (const node of nodes) expect(Math.hypot(node.x - name.x, node.y - name.y)).toBeGreaterThan(60);
+      }
+  });
   it('fits 40 partners in the 836 pixels left on a 900 pixel screen', () => {
     const { radii } = orbit(
       make(40, (i) => LAST[i % 5] ?? null),

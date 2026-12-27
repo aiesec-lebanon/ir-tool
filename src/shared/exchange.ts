@@ -1,6 +1,10 @@
 import { PROGRAMMES, type Programme } from './domain.ts';
 
 export const STAGES = ['applied', 'approved', 'realized'] as const;
+/** How far back the first sync goes. */
+export const FIRST_MONTHS = 24;
+/** The periods Insights can show, in months. */
+export const PERIODS = [3, 6, 12, 24] as const;
 export type Stage = (typeof STAGES)[number];
 
 export type Counts = Record<Stage, number>;

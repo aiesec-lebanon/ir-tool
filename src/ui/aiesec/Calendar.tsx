@@ -20,11 +20,13 @@ export interface CalendarProps {
   min?: string;
   max?: string;
   disabled?: boolean;
+  /** Puts the focus on the selected day, or today. For a calendar that opens in a popover. */
+  autoFocus?: boolean;
   className?: string;
 }
 
 /** A calendar on the page (DatePicker shows the same one in a popover): the month and year in its header zoom out for quick jumps. */
-export function Calendar({ value, defaultValue, onChange, min, max, disabled, className, ...rest }: CalendarProps) {
+export function Calendar({ value, defaultValue, onChange, min, max, disabled, autoFocus, className, ...rest }: CalendarProps) {
   return (
     <AriaCalendar
       aria-label={rest['aria-label']}
@@ -35,6 +37,7 @@ export function Calendar({ value, defaultValue, onChange, min, max, disabled, cl
       minValue={toDate(min) ?? undefined}
       maxValue={toDate(max) ?? undefined}
       isDisabled={disabled}
+      autoFocus={autoFocus}
     >
       <CalendarViews />
     </AriaCalendar>
