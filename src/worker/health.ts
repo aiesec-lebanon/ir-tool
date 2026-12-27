@@ -84,8 +84,13 @@ export async function checkHealth(env: Env, now = Date.now()) {
 }
 
 let memory: Awaited<ReturnType<typeof checkHealth>> | null = null;
+let askedAt = 0;
 
 export const health = new Hono<App>().use(secureHeaders()).get('/', async (c) => {
-  if (!memory || Date.now() - memory.checkedAt >= FRESH_FOR) memory = await checkHealth(c.env);
+  // While one request asks again, the others get the last answer.
+  if (!memory || Date.now() - askedAt >= FRESH_FOR) {
+    askedAt = Date.now();
+    memory = await checkHealth(c.env);
+  }
   return c.json(memory, memory.status === 'down' ? 503 : 200, { 'cache-control': 'no-store' });
 });

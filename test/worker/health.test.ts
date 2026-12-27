@@ -84,6 +84,8 @@ describe('the health of the tool', () => {
     expect(await (await ask()).text()).toBe(text);
     const later = Date.now() + 61_000;
     vi.spyOn(Date, 'now').mockReturnValue(later);
+    await Promise.all([ask(), ask(), ask()]);
+    expect(fetch).toHaveBeenCalledTimes(1);
     const down = await ask('HEAD');
     expect([down.status, await down.text()]).toEqual([503, '']);
     expect(await (await ask()).text()).not.toContain('secret');
